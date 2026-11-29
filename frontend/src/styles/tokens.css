@@ -1,0 +1,56 @@
+/* Cool paper and ink. Amber always means "runs next"; teal always means "changed". */
+:root {
+  color-scheme: light;
+  --paper: #f3f5f8;
+  --surface: #ffffff;
+  --sunken: #e9edf3;
+  --ink: #172033;
+  --muted: #4d586d;
+  --line: #d3d9e3;
+  --line-strong: #8590a5;
+  --flow: #2d47b8;
+  --flow-hover: #223895;
+  --on-flow: #ffffff;
+  --flow-soft: #e6eafa;
+  --now: #b77900;
+  --now-soft: #fff0bd;
+  --changed: #0b6e60;
+  --changed-soft: #d9f1ec;
+  --error: #a62f28;
+  --error-soft: #fbe4e2;
+  --tok-keyword: #2d47b8;
+  --tok-string: #0b6e60;
+  --tok-number: #8a4b00;
+  --tok-comment: #5b667b;
+  --tok-builtin: #6b3a8c;
+  --font-ui: 'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-code: 'JetBrains Mono', 'Cascadia Code', Consolas, ui-monospace, monospace;
+  --radius-s: 4px;
+  --radius-m: 8px;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --paper: #141925;
+  --surface: #1b2231;
+  --sunken: #252d3f;
+  --ink: #e7ebf3;
+  --muted: #abb5c8;
+  --line: #313a4f;
+  --line-strong: #6f7a93;
+  --flow: #93a7ff;
+  --flow-hover: #b1c0ff;
+  --on-flow: #101628;
+  --flow-soft: #28325a;
+  --now: #e5ad32;
+  --now-soft: #4a3b12;
+  --changed: #62cdb9;
+  --changed-soft: #153f3a;
+  --error: #ff9b92;
+  --error-soft: #4b2527;
+  --tok-keyword: #a5b6ff;
+  --tok-string: #7fd6c4;
+  --tok-number: #f0bd78;
+  --tok-comment: #a6b0c4;
+  --tok-builtin: #d3a8ee;
+}

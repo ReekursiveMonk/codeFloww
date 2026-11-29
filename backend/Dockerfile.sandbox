@@ -1,0 +1,30 @@
+# The execution sandbox for CodeFlow.
+#
+# Build from the PROJECT ROOT so both files below are in the build context:
+#   docker build -f backend/Dockerfile.sandbox -t codeflow-sandbox:1 .
+#
+# The image holds CPython, the recorder and the runner, and nothing else: no
+# shell utilities to reach for, no package manager, no network tools.
+FROM python:3.13-slim
+
+WORKDIR /sandbox
+
+# The recorder is the same file the Phase 1 sample tool uses. One recorder, one
+# trace format: copied in rather than reimplemented.
+COPY tools/trace-recorder/recorder.py /sandbox/recorder.py
+COPY backend/app/sandbox/runner.py   /sandbox/runner.py
+
+# Nothing under /sandbox may be modified by the account that runs user code.
+RUN chmod -R a-w /sandbox && chmod a+rx /sandbox/runner.py /sandbox/recorder.py
+
+# 65534 is "nobody". The container also runs with --user, so this is a second
+# line of defence rather than the only one.
+USER 65534:65534
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PYTHONHASHSEED=0
+
+# -I isolates the interpreter: no site packages from the environment, no current
+# directory on sys.path, PYTHON* variables ignored.
+ENTRYPOINT ["python3", "-I", "-B", "/sandbox/runner.py"]
