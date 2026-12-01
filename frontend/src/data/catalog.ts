@@ -16,7 +16,7 @@ export const SAMPLES: Sample[] = [
   { id: 'countdown', title: 'Countdown', concept: 'Loops', arrayStyle: 'boxes', summary: 'Follow a while loop until its condition fails.' },
   { id: 'linear-search', title: 'Linear search', concept: 'Searching', arrayStyle: 'boxes', summary: 'Check one position at a time.' },
   { id: 'binary-search', title: 'Binary search', concept: 'Searching', arrayStyle: 'boxes', summary: 'Halve the search area with every check.', hints: { pointers: ['low', 'mid', 'high'], range: ['low', 'high'] } },
-  { id: 'bubble-sort', title: 'Bubble sort', concept: 'Sorting', arrayStyle: 'bars', summary: 'Neighbours swap until large values reach the end.' },
+  { id: 'bubble-sort', title: 'Bubble sort', concept: 'Sorting', arrayStyle: 'bars', summary: 'Neighbours swap until large values reach the end.', hints: { sorting: true } },
   { id: 'selection-sort', title: 'Selection sort', concept: 'Sorting', arrayStyle: 'bars', summary: 'Pick the smallest remaining value and place it.', hints: { pointers: ['start', 'smallest'] } },
   { id: 'factorial', title: 'Factorial', concept: 'Recursion', arrayStyle: 'boxes', summary: 'Calls stack up, then answers come back down.' },
   { id: 'fibonacci', title: 'Fibonacci', concept: 'Recursion', arrayStyle: 'boxes', summary: 'One call branches into two.' },

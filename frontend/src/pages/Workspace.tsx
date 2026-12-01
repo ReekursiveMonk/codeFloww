@@ -21,6 +21,7 @@ import { activeBranches, decisionsUpTo, pendingCheck } from '../core/controlFlow
 import { explain } from '../core/explain';
 import { editorLines } from '../core/lines';
 import { activeLoops } from '../core/loops';
+import { sortView } from '../core/sorting';
 import { stackAt } from '../core/stack';
 import { findSample, SAMPLES, type Sample } from '../data/catalog';
 import { LANGUAGES, type LanguageId } from '../data/languages';
@@ -264,7 +265,10 @@ export function Workspace({ sample }: { sample: Sample }) {
               {arrays.length > 0 && (
                 <section className="stage" aria-labelledby="lists-title">
                   <h2 id="lists-title">{arrays.length === 1 ? 'List' : 'Lists in memory'}</h2>
-                  {arrays.map((view) => <ArrayViz key={view.objectId} view={view} style={sample.arrayStyle} stepKey={index} />)}
+                  {arrays.map((view) => (
+                    <ArrayViz key={view.objectId} view={view} style={sample.arrayStyle} stepKey={index}
+                      sort={sample.hints?.sorting ? sortView(trace, index, view.objectId) : null} />
+                  ))}
                 </section>
               )}
               {hasDecisionPoints && (

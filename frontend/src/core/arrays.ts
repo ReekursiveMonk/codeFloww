@@ -7,6 +7,8 @@ export interface ViewHints {
   pointers?: string[];
   /** Two variables bounding the part of the list still being searched. */
   range?: [string, string];
+  /** Show comparisons, swaps and sorted positions for lists a condition compares. */
+  sorting?: boolean;
 }
 
 export interface ArrayView {
@@ -28,7 +30,8 @@ export interface ArrayView {
   range: [number, number] | null;
 }
 
-function lookup(frames: Frame[], name: string) {
+/** A name as the running code sees it: the active frame first, then module globals. */
+export function lookup(frames: Frame[], name: string) {
   const top = frames[frames.length - 1];
   return (top.locals.find((v) => v.name === name) ?? frames[0].locals.find((v) => v.name === name))?.value;
 }

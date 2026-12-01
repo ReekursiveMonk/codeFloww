@@ -357,6 +357,29 @@ top. It needs nothing new from the trace:
 
 `StackViz` draws it; the existing call tree and inspector are unchanged.
 
+## 5e. Sorting (Phase 5: bubble sort)
+
+`frontend/src/core/sorting.ts` describes what a program does to one list. It
+knows nothing about any sorting algorithm and needs nothing new from the trace:
+
+* a **comparison** is a condition (an `if` or `while` in `structure.branches`)
+  whose subscripts read two different positions of this list. The positions are
+  worked out from the index variables in that snapshot; the result is the
+  recorded decision from `controlFlow.ts`, shown only from the step where Python
+  revealed it. A condition that raised has no result, and none is shown;
+* a **swap** is the existing heap diff seeing two positions exchange values;
+* a position is **sorted** from the step after the recording last reads it with
+  a subscript or changes it, so it is never compared or moved again. This is
+  only claimed when the run completed and the list ended in order (ascending or
+  descending, read from the final snapshot). An error, a truncated recording or
+  a list that ended out of order marks nothing and says why.
+
+`ArrayViz` takes the result as an optional `sort` prop: amber outline for the
+pair being compared, teal for the pair just swapped, violet (a new token used
+for nothing else) for sorted positions, with `SortViz` putting the same facts
+into words. It is switched on by the `sorting` hint in `data/catalog.ts`, only
+for the bubble sort example, including when you edit and re-run that example.
+
 ## 6. Phase plan
 
 ### Phase 1 — Frontend (complete)

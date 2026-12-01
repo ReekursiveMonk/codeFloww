@@ -1,4 +1,5 @@
-/* Cool paper and ink. Amber always means "runs next"; teal always means "changed". */
+/* Cool paper and ink. Amber always means "runs next"; teal always means "changed";
+   violet only ever means "sorted". */
 :root {
   color-scheme: light;
   --paper: #f3f5f8;
@@ -18,6 +19,8 @@
   --changed-soft: #d9f1ec;
   --error: #a62f28;
   --error-soft: #fbe4e2;
+  --sorted: #6b3a8c;
+  --sorted-soft: #f1e7f8;
   --tok-keyword: #2d47b8;
   --tok-string: #0b6e60;
   --tok-number: #8a4b00;
@@ -48,6 +51,8 @@
   --changed-soft: #153f3a;
   --error: #ff9b92;
   --error-soft: #4b2527;
+  --sorted: #c79be6;
+  --sorted-soft: #392a4c;
   --tok-keyword: #a5b6ff;
   --tok-string: #7fd6c4;
   --tok-number: #f0bd78;

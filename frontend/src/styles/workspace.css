@@ -250,3 +250,24 @@ button.flow-entry:hover { border-color: var(--flow); }
 .frame-return { font-weight: 700; }
 @keyframes frame-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
 @media (max-width: 520px) { .frame-vars { grid-template-columns: minmax(0, 1fr); } }
+
+/* Phase 5: sorting. Amber cells are being compared, teal cells were just
+   swapped, violet cells are sorted: each colour keeps its one meaning. */
+.cell.is-compared .cell-body { box-shadow: 0 0 0 3px var(--now); }
+.cell.is-swapped .cell-body { border-color: var(--changed); box-shadow: 0 0 0 3px var(--changed); }
+.cell.is-sorted .cell-body { border-color: var(--sorted); background: var(--sorted-soft); }
+.cell.is-sorted .cell-bar { background: var(--sorted); }
+.cell-sorted { padding: 0 5px; border-radius: var(--radius-s); background: var(--sorted); color: var(--surface); font: 0.72rem/1.7 var(--font-code); }
+
+.sortviz { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; font-size: 0.9rem; }
+.sort-now { padding: 6px 10px; border-left: 3px solid var(--line-strong); background: var(--sunken); border-radius: 0 var(--radius-s) var(--radius-s) 0; overflow-wrap: anywhere; }
+.sort-comparing { border-left-color: var(--now); background: var(--now-soft); }
+.sort-swapped { border-left-color: var(--changed); background: var(--changed-soft); }
+.sort-count { font-variant-numeric: tabular-nums; }
+.sort-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; color: var(--muted); font-size: 0.8rem; }
+.sort-legend li { display: flex; align-items: center; gap: 6px; }
+.sort-legend li::before { content: ''; width: 12px; height: 12px; border-radius: 3px; }
+.key-compared::before { background: var(--now); }
+.key-swapped::before { background: var(--changed); }
+.key-sorted::before { background: var(--sorted); }
+.sort-note { font-size: 0.82rem; }

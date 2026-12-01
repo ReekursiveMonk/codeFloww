@@ -1,14 +1,18 @@
 import type { CSSProperties } from 'react';
 import type { ArrayView } from '../../core/arrays';
+import type { SortView } from '../../core/sorting';
+import { SortViz } from './SortViz';
 
 interface Props {
   view: ArrayView;
   style: 'bars' | 'boxes';
   /** Changes every step, so a swap animation can replay. */
   stepKey: number;
+  /** Comparisons, swaps and sorted positions, when this list is being sorted. */
+  sort?: SortView | null;
 }
 
-export function ArrayViz({ view, style, stepKey }: Props) {
+export function ArrayViz({ view, style, stepKey, sort }: Props) {
   const bars = style === 'bars' && view.numeric !== null && view.numeric.every((n) => n >= 0);
   const max = bars ? Math.max(1, ...view.numeric!) : 1;
   const label = `${view.type === 'tuple' ? 'Tuple' : 'List'} ${view.names.join(' and ')}`;
@@ -29,8 +33,12 @@ export function ArrayViz({ view, style, stepKey }: Props) {
             const referenced = view.referenced.includes(i);
             const outside = view.range !== null && (i < view.range[0] || i > view.range[1]);
             const markers = view.pointers.filter((p) => p.index === i);
+            const compared = sort?.comparing?.positions.includes(i) ?? false;
+            const swapped = sort?.swapped?.positions.includes(i) ?? false;
+            const sorted = sort?.sorted.includes(i) ?? false;
             const classes = ['cell', referenced && 'is-referenced', view.changed.includes(i) && 'is-changed',
-              outside && 'is-outside'].filter(Boolean).join(' ');
+              outside && 'is-outside', compared && 'is-compared', swapped && 'is-swapped', sorted && 'is-sorted']
+              .filter(Boolean).join(' ');
             return (
               <li key={i} className={classes} title={cell}>
                 <div
@@ -48,9 +56,11 @@ export function ArrayViz({ view, style, stepKey }: Props) {
                 <span className="cell-index">{i}</span>
                 <span className="cell-markers">
                   {markers.map((m) => <span key={m.name} className="marker">{m.name}</span>)}
+                  {sorted && <span className="cell-sorted" aria-hidden="true">sorted</span>}
                 </span>
                 <span className="sr-only">
                   {referenced ? ', used by the next line' : ''}{outside ? ', outside the search range' : ''}
+                  {compared ? ', being compared' : ''}{swapped ? ', just swapped' : ''}{sorted ? ', sorted' : ''}
                 </span>
               </li>
             );
@@ -63,6 +73,7 @@ export function ArrayViz({ view, style, stepKey }: Props) {
           {view.cells.length} {view.cells.length === 1 ? 'item' : 'items'}.
         </p>
       )}
+      {sort && <SortViz view={sort} />}
       {view.truncated && <p className="muted">Only the first 100 items are shown.</p>}
       {view.outOfRange.map((o) => (
         <p key={o.expression} className="array-warning">
