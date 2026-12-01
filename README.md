@@ -36,7 +36,7 @@ added later, its role is to describe a finished trace, never to produce one.
 | 1 | Frontend: UI, landing page, editor, workspace, visualizations | **Complete** |
 | 2 | Backend: API, sandboxed execution, trace validation, integration | **Complete, pending your review** |
 | 3 | Core visualizer: playback, variable inspector, line sync, control flow, arrays | **Complete, pending your review** |
-| 4 | Not yet defined | Not started |
+| 4 | Advanced visualizer: recursion and call stack | **Complete, pending your review** |
 
 ---
 
@@ -61,7 +61,7 @@ switched off.
 | Array visualization | Indices, pointer markers, cells the next line touches, search range; empty lists; growing and shrinking called out |
 | Sorting and searching | Bubble sort, selection sort, linear search, binary search |
 | Variable inspector | One scope per call; **new** and **changed** (with the old value) told apart; removed names and finished calls (with their return value) shown instead of vanishing |
-| Memory and recursion | Call tree, shared-object identity, aliasing |
+| Memory and recursion | Call tree, shared-object identity, aliasing; **stack frames**: each call as its own frame with parameters and locals, added on call, removed on return with its real return value, or marked as ended by an error |
 | Beginner explanations | Derived from the trace, rule-based |
 | Contextual questions | Generated from the trace; every answer checked against the next recorded step |
 | Explore / Challenge modes | Both work on samples and on your own code |
@@ -295,7 +295,7 @@ cd D:\Codefloww\backend
 cd D:\Codefloww
 .\backend\.venv\Scripts\python.exe -m unittest discover -s tools\trace-recorder\tests
 
-# Frontend: 57 tests, type check, build
+# Frontend: 65 tests, type check, build
 cd D:\Codefloww\frontend
 npm test
 npm run typecheck

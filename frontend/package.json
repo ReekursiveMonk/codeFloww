@@ -11,7 +11,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test tests/core.test.ts tests/visualizer.test.ts"
+    "test": "tsx --test tests/core.test.ts tests/visualizer.test.ts tests/stack.test.ts"
   },
   "dependencies": {
     "react": "^19.2.0",

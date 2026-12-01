@@ -342,6 +342,21 @@ Tests use only recorded traces: the bundled samples, and fixture programs in
 same recorder. A fixture may cap its own recording (`# record: max_steps=20`) to
 produce a genuinely truncated trace.
 
+## 5d. Stack frames (Phase 4)
+
+`frontend/src/core/stack.ts` turns a step into the call stack, newest call on
+top. It needs nothing new from the trace:
+
+* every call has its own frame id, so recursive calls never merge;
+* a frame's **parameters** are exactly the names it held at its own `call` step,
+  and every other name is a local;
+* a `return` step carries the real return value, shown on the frame as it
+  returns and again on the removed frame at the next step;
+* a frame that disappears without a `return` step was ended by an error, and is
+  shown that way rather than given a return value.
+
+`StackViz` draws it; the existing call tree and inspector are unchanged.
+
 ## 6. Phase plan
 
 ### Phase 1 — Frontend (complete)

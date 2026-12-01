@@ -10,6 +10,7 @@ import { Transport } from '../components/panels/Transport';
 import { ThemeToggle } from '../components/ThemeToggle';
 import { ArrayViz } from '../components/viz/ArrayViz';
 import { CallTreeViz } from '../components/viz/CallTreeViz';
+import { StackViz } from '../components/viz/StackViz';
 import { ControlFlowViz } from '../components/viz/ControlFlowViz';
 import { FlowMap } from '../components/viz/FlowMap';
 import { LoopViz } from '../components/viz/LoopViz';
@@ -20,6 +21,7 @@ import { activeBranches, decisionsUpTo, pendingCheck } from '../core/controlFlow
 import { explain } from '../core/explain';
 import { editorLines } from '../core/lines';
 import { activeLoops } from '../core/loops';
+import { stackAt } from '../core/stack';
 import { findSample, SAMPLES, type Sample } from '../data/catalog';
 import { LANGUAGES, type LanguageId } from '../data/languages';
 import { recordedTrace } from '../data/traces';
@@ -280,6 +282,12 @@ export function Workspace({ sample }: { sample: Sample }) {
                 <section className="stage" aria-labelledby="loops-title">
                   <h2 id="loops-title">Loops</h2>
                   <LoopViz loops={loops} frames={step.frames} />
+                </section>
+              )}
+              {hasCalls && (
+                <section className="stage" aria-labelledby="frames-title">
+                  <h2 id="frames-title">Stack frames</h2>
+                  <StackViz view={stackAt(trace, index)} />
                 </section>
               )}
               {hasCalls && (

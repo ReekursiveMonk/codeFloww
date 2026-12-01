@@ -225,3 +225,28 @@ button.flow-entry:hover { border-color: var(--flow); }
 .legend-state::before { display: none !important; }
 .legend-state-error { color: var(--error); }
 .array-size { color: var(--muted); font-size: 0.85rem; }
+
+/* Phase 4: stack frames. Newest call on top, like the stack itself. */
+.stackviz { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.frames { display: grid; gap: 6px; }
+.frame-card {
+  display: grid; gap: 6px; padding: 8px 10px; border: 1px solid var(--line-strong);
+  border-radius: var(--radius-m); background: var(--surface); overflow-wrap: anywhere;
+}
+.frame-card.is-active { border: 2px solid var(--now); background: var(--now-soft); }
+.frame-card.is-pushed { animation: frame-in 0.25s ease-out; }
+/* A sentence, not a grid: the card's grid would put every phrase on its own row. */
+.frame-popped { display: block; border-style: dashed; color: var(--muted); background: transparent; animation: frame-in 0.25s ease-out; }
+.frame-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 10px; }
+.frame-state { color: var(--muted); font-size: 0.8rem; }
+.frame-card.is-active .frame-state { color: var(--ink); }
+.frame-vars { display: grid; grid-template-columns: 9.5em minmax(0, 1fr); gap: 2px 8px; font-size: 0.88rem; }
+.frame-vars-label { color: var(--muted); font-size: 0.78rem; padding-top: 2px; }
+.frame-vars ul { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.frame-vars li code { padding: 0 4px; border-radius: var(--radius-s); }
+.frame-vars li.is-new code { background: var(--flow-soft); }
+.frame-vars li.is-modified code { background: var(--changed-soft); }
+.frame-tag { margin-left: 4px; font-size: 0.7rem; font-weight: 700; }
+.frame-return { font-weight: 700; }
+@keyframes frame-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+@media (max-width: 520px) { .frame-vars { grid-template-columns: minmax(0, 1fr); } }
