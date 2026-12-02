@@ -357,7 +357,7 @@ top. It needs nothing new from the trace:
 
 `StackViz` draws it; the existing call tree and inspector are unchanged.
 
-## 5e. Sorting (Phase 5: bubble sort)
+## 5e. Sorting and searching (Phase 5)
 
 `frontend/src/core/sorting.ts` describes what a program does to one list. It
 knows nothing about any sorting algorithm and needs nothing new from the trace:
@@ -377,8 +377,31 @@ knows nothing about any sorting algorithm and needs nothing new from the trace:
 `ArrayViz` takes the result as an optional `sort` prop: amber outline for the
 pair being compared, teal for the pair just swapped, violet (a new token used
 for nothing else) for sorted positions, with `SortViz` putting the same facts
-into words. It is switched on by the `sorting` hint in `data/catalog.ts`, only
-for the bubble sort example, including when you edit and re-run that example.
+into words.
+
+The same module covers the other sorts and the searches, still without knowing
+any algorithm:
+
+* a comparison may read **one** position (`numbers[i] == target`,
+  `numbers[j - 1] <= current`) as well as two. A negative index is not treated
+  as read, because a short-circuited condition never evaluates it;
+* a **shift** is one position receiving the value of a neighbour that the line
+  read; any other change is a **write** with its before and after values;
+* a **take** is the line copying one of the list's values into another list that
+  grew by exactly that value (merge sort's `merged`);
+* a search is **found** when a condition with `==` came out True, and **ended
+  without finding** once the recording has no further comparisons and none was
+  True. An error or truncated recording says the result cannot be stated.
+
+Catalog hints only name variables and choose what to count: `select`
+(`smallest`), `hold` (`current`), `search` (`target` in `numbers`), `counts`, and
+`rangeList`, which limits `range` dimming to one list so merge sort's buffers
+are not dimmed. Bubble sort's hint is unchanged apart from carrying its
+"they stay where they are" wording, which is shown only when the recording
+confirms neither value moved before the next comparison.
+
+Every algorithm has edge-case fixtures (empty list, duplicates, sorted input,
+an error, and for searches a missing target) recorded by the real recorder.
 
 ## 6. Phase plan
 

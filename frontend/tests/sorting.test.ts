@@ -147,7 +147,9 @@ test('order comes from how the list actually ended, and a sorted input needs no 
 });
 
 test('lists that no condition compares get no sorting view', () => {
-  for (const id of ['sum-list', 'binary-search', 'linear-search', 'shared-list']) {
+  // Searches compare one position at a time and get a view since the search
+  // algorithms were added; these programs never compare a list position at all.
+  for (const id of ['sum-list', 'find-largest', 'countdown', 'shared-list']) {
     const trace = read(samples, id);
     trace.steps.forEach((step, i) => {
       for (const key of Object.keys(step.heap)) assert.equal(sortView(trace, i, Number(key)), null, `${id} ${i}`);

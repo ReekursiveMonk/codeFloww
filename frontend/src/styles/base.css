@@ -1,24 +1,53 @@
 *, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.55 var(--font-ui); }
+html { background: var(--paper); }
+body {
+  margin: 0; min-height: 100vh; color: var(--ink); font: 16px/1.55 var(--font-ui);
+  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+  /* A faint wash of light from above gives the dark theme depth without decoration. */
+  background:
+    radial-gradient(120% 80% at 50% -20%, rgb(var(--fx-link) / calc(0.10 * var(--fx-strength))), transparent 60%),
+    var(--paper);
+  background-attachment: fixed;
+}
 h1, h2, h3, p, figure { margin: 0; }
+
+/* Display typography: Bricolage Grotesque for headlines only. Tight, large,
+   balanced; the type itself carries the page. */
+.display-1, .display-2, .display-3 { font-family: var(--font-display); font-weight: 700; text-wrap: balance; overflow-wrap: break-word; }
+.display-1 { font-size: var(--step-5); line-height: 0.98; letter-spacing: -0.035em; }
+.display-2 { font-size: var(--step-4); line-height: 1.02; letter-spacing: -0.03em; }
+.display-3 { font-size: var(--step-3); line-height: 1.1; letter-spacing: -0.02em; }
+.lede { max-width: var(--measure); color: var(--muted); font-size: var(--step-1); line-height: 1.6; }
 ul, ol, dl, dd { margin: 0; padding: 0; }
 ul, ol { list-style: none; }
 code, pre { font-family: var(--font-code); font-size: 0.9em; font-variant-ligatures: none; }
 a { color: var(--flow); }
+::selection { background: rgb(var(--fx-link) / 0.35); }
 :focus-visible { outline: 3px solid var(--flow); outline-offset: 2px; }
 .muted { color: var(--muted); }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
+/* Surfaces are matte: no translucency, no blur, anywhere.
+   .surface-glass is kept only as a solid alias for older markup. */
+.surface, .surface-glass {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-l);
+  box-shadow: var(--shadow-raised);
+}
+.surface-raised { background: var(--raised); border: 1px solid var(--line); border-radius: var(--radius-m); box-shadow: var(--shadow-raised); }
+
 .button {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
   min-height: 40px; padding: 0 14px; border: 1px solid var(--line-strong); border-radius: var(--radius-m);
-  background: var(--surface); color: var(--ink); font: 600 0.9rem var(--font-ui); text-decoration: none; cursor: pointer;
+  background: var(--raised); color: var(--ink); font: 600 0.9rem var(--font-ui); text-decoration: none; cursor: pointer;
+  transition: border-color var(--dur-fast), background-color var(--dur-fast), box-shadow var(--dur-base) var(--ease-out), transform var(--dur-fast);
 }
 .button:hover:not(:disabled) { border-color: var(--flow); }
+.button:active:not(:disabled) { transform: translateY(1px); }
 .button:disabled { opacity: 0.45; cursor: default; }
 .button-primary { background: var(--flow); border-color: var(--flow); color: var(--on-flow); }
-.button-primary:hover:not(:disabled) { background: var(--flow-hover); }
+.button-primary:hover:not(:disabled) { background: var(--flow-hover); border-color: var(--flow-hover); box-shadow: none; }
 .button-quiet { border-color: transparent; background: transparent; color: var(--muted); }
+.button-quiet:hover:not(:disabled) { color: var(--ink); background: rgb(var(--fx-link) / 0.08); border-color: transparent; box-shadow: none; }
 .button-icon { width: 40px; padding: 0; }
 .button-large { min-height: 48px; padding: 0 22px; font-size: 1rem; }
 .icon { width: 18px; height: 18px; fill: currentColor; }
@@ -26,13 +55,16 @@ a { color: var(--flow); }
 .field { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 0.85rem; color: var(--muted); }
 .field select {
   min-width: 0; min-height: 40px; padding: 0 8px; border: 1px solid var(--line-strong); border-radius: var(--radius-m);
-  background: var(--surface); color: var(--ink); font: 0.9rem var(--font-ui);
+  background: var(--raised); color: var(--ink); font: 0.9rem var(--font-ui);
+  transition: border-color var(--dur-fast);
 }
+.field select:hover { border-color: var(--flow); }
 
-.logo { display: inline-flex; align-items: center; gap: 9px; color: var(--ink); font-size: 1.1rem; font-weight: 700; text-decoration: none; }
-.logo svg { width: 28px; height: 28px; }
+.logo { display: inline-flex; align-items: center; gap: 9px; color: var(--ink); font-size: 1.1rem; font-weight: 700; text-decoration: none; letter-spacing: -0.01em; }
+.logo svg { width: 28px; height: 28px; overflow: visible; }
 .logo rect { fill: var(--flow); }
 .logo path { fill: none; stroke: var(--on-flow); stroke-width: 2.2; stroke-linejoin: round; }
+
 
 .tok-keyword { color: var(--tok-keyword); font-weight: 600; }
 .tok-string { color: var(--tok-string); }
@@ -81,8 +113,10 @@ a { color: var(--flow); }
 .cell.is-changed .cell-body { border-color: var(--changed); background: var(--changed-soft); }
 .cell.is-changed .cell-bar { background: var(--changed); }
 .cell.is-outside .cell-body { border-style: dashed; opacity: 0.55; }
-.cell-body.is-swapping { animation: swap 0.3s ease-in-out; }
-@keyframes swap { from { transform: translateX(calc(var(--swap-from) * 58px)); } to { transform: none; } }
+/* A value that moved glides in from where it came from. --glide-dx is measured
+   in ArrayViz; the 58px fallback is one cell at the default width. */
+.cell-body.is-swapping, .cell-body.is-gliding { animation: swap var(--step-dur, 0.3s) ease-in-out; }
+@keyframes swap { from { transform: translateX(var(--glide-dx, calc(var(--swap-from) * 58px))); } to { transform: none; } }
 .array-warning { padding: 10px 12px; border-radius: var(--radius-m); background: var(--error-soft); }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react';
+import { memo, useLayoutEffect, useRef, type CSSProperties } from 'react';
 import type { ArrayView } from '../../core/arrays';
 import type { SortView } from '../../core/sorting';
 import { SortViz } from './SortViz';
@@ -12,7 +12,21 @@ interface Props {
   sort?: SortView | null;
 }
 
-export function ArrayViz({ view, style, stepKey, sort }: Props) {
+export const ArrayViz = memo(function ArrayViz({ view, style, stepKey, sort }: Props) {
+  const list = useRef<HTMLOListElement>(null);
+  // Cells that received a value from another cell at this step glide in from
+  // where it came from. The distance is measured, so any cell width works.
+  useLayoutEffect(() => {
+    const cells = list.current?.children;
+    if (!cells) return;
+    for (const li of Array.from(cells) as HTMLElement[]) {
+      const from = li.dataset.from;
+      const body = li.firstElementChild as HTMLElement | null;
+      if (from === undefined || !body) continue;
+      const source = cells[Number(from)] as HTMLElement | undefined;
+      if (source) body.style.setProperty('--glide-dx', `${source.offsetLeft - li.offsetLeft}px`);
+    }
+  }, [stepKey]);
   const bars = style === 'bars' && view.numeric !== null && view.numeric.every((n) => n >= 0);
   const max = bars ? Math.max(1, ...view.numeric!) : 1;
   const label = `${view.type === 'tuple' ? 'Tuple' : 'List'} ${view.names.join(' and ')}`;
@@ -25,26 +39,34 @@ export function ArrayViz({ view, style, stepKey, sort }: Props) {
       </figcaption>
       <div className="array-scroll" tabIndex={0} role="group" aria-label={label}>
         {view.cells.length === 0 && <p className="muted">This {view.type === 'tuple' ? 'tuple' : 'list'} is empty.</p>}
-        <ol className="array-cells">
+        <ol className="array-cells" ref={list}>
           {view.cells.map((cell, i) => {
             const swapFrom = view.swapped?.includes(i)
               ? (view.swapped[0] === i ? view.swapped[1] : view.swapped[0]) - i
               : 0;
+            // An insertion-sort shift: this cell's value was copied from a neighbour.
+            const shiftFrom = !swapFrom && sort?.shifted?.to === i ? sort.shifted.from - i : 0;
+            const from = swapFrom || shiftFrom;
             const referenced = view.referenced.includes(i);
             const outside = view.range !== null && (i < view.range[0] || i > view.range[1]);
             const markers = view.pointers.filter((p) => p.index === i);
             const compared = sort?.comparing?.positions.includes(i) ?? false;
             const swapped = sort?.swapped?.positions.includes(i) ?? false;
+            const moved = sort?.shifted?.to === i || (sort?.written?.positions.includes(i) ?? false);
+            const selected = sort?.selected?.position === i || sort?.taken?.position === i;
             const sorted = sort?.sorted.includes(i) ?? false;
+            const found = sort?.search?.found?.position === i;
+            const checked = !found && (sort?.search?.checked.includes(i) ?? false);
             const classes = ['cell', referenced && 'is-referenced', view.changed.includes(i) && 'is-changed',
-              outside && 'is-outside', compared && 'is-compared', swapped && 'is-swapped', sorted && 'is-sorted']
+              outside && 'is-outside', compared && 'is-compared', swapped && 'is-swapped', moved && 'is-moved',
+              selected && 'is-selected', sorted && 'is-sorted', found && 'is-found', checked && 'is-checked']
               .filter(Boolean).join(' ');
             return (
-              <li key={i} className={classes} title={cell}>
+              <li key={i} className={classes} title={cell} data-from={from ? i + from : undefined}>
                 <div
-                  key={swapFrom ? `swap-${stepKey}` : 'still'}
-                  className={`cell-body${swapFrom ? ' is-swapping' : ''}`}
-                  style={{ '--swap-from': swapFrom } as CSSProperties}
+                  key={from ? `move-${stepKey}` : 'still'}
+                  className={`cell-body${swapFrom ? ' is-swapping' : shiftFrom ? ' is-gliding' : ''}`}
+                  style={{ '--swap-from': from } as CSSProperties}
                 >
                   {bars && (
                     <div className="cell-bar-track">
@@ -57,10 +79,12 @@ export function ArrayViz({ view, style, stepKey, sort }: Props) {
                 <span className="cell-markers">
                   {markers.map((m) => <span key={m.name} className="marker">{m.name}</span>)}
                   {sorted && <span className="cell-sorted" aria-hidden="true">sorted</span>}
+                  {found && <span className="cell-found" aria-hidden="true">found</span>}
                 </span>
                 <span className="sr-only">
                   {referenced ? ', used by the next line' : ''}{outside ? ', outside the search range' : ''}
-                  {compared ? ', being compared' : ''}{swapped ? ', just swapped' : ''}{sorted ? ', sorted' : ''}
+                  {compared ? ', being compared' : ''}{swapped ? ', just swapped' : ''}{moved ? ', just changed' : ''}
+                  {selected ? ', selected' : ''}{sorted ? ', sorted' : ''}{found ? ', found' : ''}{checked ? ', already checked' : ''}
                 </span>
               </li>
             );
@@ -82,4 +106,4 @@ export function ArrayViz({ view, style, stepKey, sort }: Props) {
       ))}
     </figure>
   );
-}
+});

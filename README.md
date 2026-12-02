@@ -37,7 +37,7 @@ added later, its role is to describe a finished trace, never to produce one.
 | 2 | Backend: API, sandboxed execution, trace validation, integration | **Complete, pending your review** |
 | 3 | Core visualizer: playback, variable inspector, line sync, control flow, arrays | **Complete, pending your review** |
 | 4 | Advanced visualizer: recursion and call stack | **Complete, pending your review** |
-| 5 | Algorithm visualizer: bubble sort (compare, swap, sorted) | **Complete, pending your review** |
+| 5 | Algorithm visualizer: bubble, selection, insertion and merge sort; linear and binary search | **Complete, pending your review** |
 
 ---
 
@@ -49,7 +49,7 @@ markers, the call stack, recursion as a tree, printed output, and a plain-langua
 explanation of every step. Challenge mode builds prediction questions from your
 program's real run.
 
-Eleven worked examples ship with pre-recorded traces and play with the backend
+Thirteen worked examples ship with pre-recorded traces and play with the backend
 switched off.
 
 | Feature | State |
@@ -60,7 +60,8 @@ switched off.
 | Loop visualization | Pass counter, per-pass values, nested loops shown nested; every pass and the final exit listed as decisions |
 | If / elif / else | Each decision with its real outcome and where execution went next; which side is running now, including `else` and `elif` chains |
 | Array visualization | Indices, pointer markers, cells the next line touches, search range; empty lists; growing and shrinking called out |
-| Sorting and searching | Bubble sort, selection sort, linear search, binary search. **Bubble sort**: the two values being compared, each swap, the result of every comparison, a running count, and positions marked sorted once the run never touches them again |
+| Sorting | Bubble, selection, insertion and merge sort. The values being compared and each result; swaps, shifts and writes; `smallest` (selection) and `current` (insertion) as the program holds them; the part of the list each merge-sort call works on and each value copied into `merged`; positions marked sorted once the run never touches them again |
+| Searching | Linear and binary search. The target, the position being checked and each result, positions already checked, the range still searched, and the result: found at a position, or ended without finding it |
 | Variable inspector | One scope per call; **new** and **changed** (with the old value) told apart; removed names and finished calls (with their return value) shown instead of vanishing |
 | Memory and recursion | Call tree, shared-object identity, aliasing; **stack frames**: each call as its own frame with parameters and locals, added on call, removed on return with its real return value, or marked as ended by an error |
 | Beginner explanations | Derived from the trace, rule-based |
@@ -296,7 +297,7 @@ cd D:\Codefloww\backend
 cd D:\Codefloww
 .\backend\.venv\Scripts\python.exe -m unittest discover -s tools\trace-recorder\tests
 
-# Frontend: 74 tests, type check, build
+# Frontend: 86 tests, type check, build
 cd D:\Codefloww\frontend
 npm test
 npm run typecheck

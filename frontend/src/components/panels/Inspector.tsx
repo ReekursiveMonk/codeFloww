@@ -1,7 +1,9 @@
+import { memo } from 'react';
 import type { Trace } from '../../../../shared/trace';
 import { topFrame } from '../../core/diff';
 import { frameLabel } from '../../core/format';
 import { scopeAt, type VariableView } from '../../core/scope';
+import { Section } from './Section';
 
 const STATUS_TEXT: Record<VariableView['status'], string> = {
   new: 'new',
@@ -9,8 +11,9 @@ const STATUS_TEXT: Record<VariableView['status'], string> = {
   unchanged: '',
 };
 
-export function Inspector({ trace, index }: { trace: Trace; index: number }) {
+export const Inspector = memo(function Inspector({ trace, index }: { trace: Trace; index: number }) {
   const step = trace.steps[index];
+  const previous = trace.steps[index - 1];
   const scope = scopeAt(trace, index);
   const active = topFrame(step);
   const nested = scope.frames.length > 1;
@@ -40,7 +43,8 @@ export function Inspector({ trace, index }: { trace: Trace; index: number }) {
             ) : (
               <dl>
                 {frame.variables.map((v) => (
-                  <div key={v.name} className={`variable is-${v.status}`}>
+                  // A changed row is re-keyed by step, so its flash replays whenever the value really changes.
+                  <div key={v.status === 'unchanged' ? v.name : `${v.name}@${index}`} className={`variable is-${v.status}`}>
                     <dt><code>{v.name}</code><span>{v.type}</span></dt>
                     <dd>
                       <code>{v.display}</code>
@@ -68,21 +72,30 @@ export function Inspector({ trace, index }: { trace: Trace; index: number }) {
         ))}
       </section>
 
-      <section className="panel" aria-labelledby="stack-title">
-        <h2 id="stack-title">Call stack</h2>
-        <ol className="stack">
-          {[...step.frames].reverse().map((frame) => (
-            <li key={frame.id} className={frame.id === active.id ? 'is-active' : ''}>
-              <code>{frameLabel(frame.name)}</code><span>line {frame.line}</span>
-            </li>
-          ))}
-        </ol>
-      </section>
-
       <section className="panel" aria-labelledby="output-title">
         <h2 id="output-title">Output</h2>
         {step.stdout ? <pre className="output">{step.stdout}</pre> : <p className="muted">Nothing printed yet.</p>}
       </section>
+
+      <div className="panel panel-section">
+        <Section
+          id="stack"
+          title="Call stack"
+          summary={step.frames.length > 1
+            ? <><code>{frameLabel(active.name)}</code>, {step.frames.length} calls deep</>
+            : <>Main program, line {active.line}</>}
+          changed={previous !== undefined && previous.frames.length !== step.frames.length}
+          defaultOpen={false}
+        >
+          <ol className="stack">
+            {[...step.frames].reverse().map((frame) => (
+              <li key={frame.id} className={frame.id === active.id ? 'is-active' : ''}>
+                <code>{frameLabel(frame.name)}</code><span>line {frame.line}</span>
+              </li>
+            ))}
+          </ol>
+        </Section>
+      </div>
     </>
   );
-}
+});

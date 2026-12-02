@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, type KeyboardEvent } from 'react';
+import { useEffect, useId, useMemo, useRef, type KeyboardEvent } from 'react';
 import { tokenizeLine } from '../../core/highlight';
 
 const LINE_HEIGHT = 24;
@@ -24,15 +24,45 @@ export function CodeEditor({ value, language, onChange, activeLine, ranLine, err
   const releaseTab = useRef(false);
   const helpId = useId();
   const lines = value.split('\n');
+  // The highlighted text only changes with the code, not with the step, so React
+  // can skip the whole subtree while the learner steps through a run.
+  const highlighted = useMemo(() => (
+    <pre aria-hidden="true">
+      {value.split('\n').map((line, i) => (
+        <div key={i}>
+          {tokenizeLine(line, language).map((t, j) => <span key={j} className={`tok-${t.type}`}>{t.text}</span>)}
+          {'\u200b'}
+        </div>
+      ))}
+    </pre>
+  ), [value, language]);
   const columns = Math.max(24, ...lines.map((l) => l.length + 2));
+
+  // The editor's height and scroll position are cached as they change, so a
+  // step never has to read layout (which would force the browser to finish
+  // laying out the whole page in the middle of rendering).
+  const view = useRef({ top: 0, height: 0 });
+  useEffect(() => {
+    const box = scroller.current;
+    if (!box) return;
+    view.current = { top: box.scrollTop, height: box.clientHeight };
+    const onScroll = () => { view.current.top = box.scrollTop; };
+    const sizes = new ResizeObserver(([entry]) => { view.current.height = entry.contentRect.height; });
+    box.addEventListener('scroll', onScroll, { passive: true });
+    sizes.observe(box);
+    return () => { box.removeEventListener('scroll', onScroll); sizes.disconnect(); };
+  }, []);
 
   useEffect(() => {
     // Scroll only the editor; scrollIntoView would also move the page.
     const box = scroller.current;
     if (!box || activeLine === null) return;
+    const { top: scrollTop, height } = view.current;
     const top = PADDING + (activeLine - 1) * LINE_HEIGHT;
-    if (top < box.scrollTop + LINE_HEIGHT) box.scrollTop = Math.max(0, top - LINE_HEIGHT);
-    else if (top + 2 * LINE_HEIGHT > box.scrollTop + box.clientHeight) box.scrollTop = top + 2 * LINE_HEIGHT - box.clientHeight;
+    let next = scrollTop;
+    if (top < scrollTop + LINE_HEIGHT) next = Math.max(0, top - LINE_HEIGHT);
+    else if (top + 2 * LINE_HEIGHT > scrollTop + height) next = top + 2 * LINE_HEIGHT - height;
+    if (next !== scrollTop) { box.scrollTop = next; view.current.top = next; }
   }, [activeLine]);
 
   function insert(area: HTMLTextAreaElement, text: string) {
@@ -61,16 +91,20 @@ export function CodeEditor({ value, language, onChange, activeLine, ranLine, err
     releaseTab.current = false;
   }
 
-  const band = (line: number | null, kind: string) =>
+  // The "runs next" band keeps its element between steps, so CSS can glide it to
+  // the new line. The "just ran" band is re-keyed per step, so it fades in fresh.
+  const band = (line: number | null, kind: string, key?: string) =>
     line !== null && (
-      <div className={`editor-band editor-band-${kind}`} style={{ top: PADDING + (line - 1) * LINE_HEIGHT }} />
+      // Positioned with a transform, so gliding between lines never triggers layout.
+      <div key={key ?? kind} className={`editor-band editor-band-${kind}`} data-line={line}
+        style={{ transform: `translateY(${PADDING + (line - 1) * LINE_HEIGHT}px)` }} />
     );
 
   return (
     <div className="editor">
       <div className="editor-scroll" ref={scroller}>
         <div className="editor-content">
-          {band(ranLine !== activeLine ? ranLine : null, 'ran')}
+          {band(ranLine !== activeLine ? ranLine : null, 'ran', `ran-${ranLine}-${activeLine}`)}
           {/* An error line is marked even when nothing is playing, so a syntax
               error points at the line that caused it. */}
           {errorLine !== null ? band(errorLine, 'error') : band(activeLine, 'active')}
@@ -82,14 +116,7 @@ export function CodeEditor({ value, language, onChange, activeLine, ranLine, err
             ))}
           </ol>
           <div className="editor-code" style={{ minWidth: `${columns}ch` }}>
-            <pre aria-hidden="true">
-              {lines.map((line, i) => (
-                <div key={i}>
-                  {tokenizeLine(line, language).map((t, j) => <span key={j} className={`tok-${t.type}`}>{t.text}</span>)}
-                  {'​'}
-                </div>
-              ))}
-            </pre>
+            {highlighted}
             <textarea
               value={value}
               onChange={(e) => onChange(e.target.value)}

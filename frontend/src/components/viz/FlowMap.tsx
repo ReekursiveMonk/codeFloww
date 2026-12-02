@@ -1,4 +1,4 @@
-import type { KeyboardEvent, PointerEvent } from 'react';
+import { useMemo, type KeyboardEvent, type PointerEvent } from 'react';
 import type { Trace } from '../../../../shared/trace';
 
 interface Props {
@@ -19,9 +19,12 @@ export function FlowMap({ trace, index, revealed, onSeek, height = 64 }: Props) 
   const lineCount = Math.max(2, trace.source.trimEnd().split('\n').length);
   const x = (i: number) => ((i + 0.5) / count) * 1000;
   const y = (line: number) => 6 + ((line - 1) / (lineCount - 1)) * (height - 12);
-  const shown = trace.steps.slice(0, revealed + 1);
   // Horizontal-then-vertical segments read as "stayed on a line, then jumped".
-  const path = shown.map((s, i) => (i === 0 ? `M${x(0)},${y(s.line)}` : `H${x(i)}V${y(s.line)}`)).join('');
+  // The path depends only on the trace and how much is revealed, not on the step.
+  const path = useMemo(() => trace.steps.slice(0, revealed + 1)
+    .map((s, i) => (i === 0 ? `M${x(0)},${y(s.line)}` : `H${x(i)}V${y(s.line)}`)).join(''),
+  // x and y are pure functions of count, lineCount and height.
+  [trace, revealed, count, lineCount, height]);
 
   function seekFromPointer(event: PointerEvent<HTMLDivElement>) {
     const box = event.currentTarget.getBoundingClientRect();

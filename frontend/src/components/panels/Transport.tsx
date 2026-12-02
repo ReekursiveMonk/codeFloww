@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { stepCounter } from '../../core/playback';
 import { SPEEDS } from '../../hooks/usePlayer';
 import { Icon } from '../Icons';
@@ -18,24 +19,29 @@ interface Props {
   onSpeed(ms: number): void;
 }
 
-export function Transport(p: Props) {
+/**
+ * Playback controls with visible words. Each visible word is part of the
+ * button's accessible name ("First" in "First step"), so voice control users
+ * can say what they see.
+ */
+export const Transport = memo(function Transport(p: Props) {
   const atStart = p.disabled || p.index === 0;
   const atLimit = p.disabled || p.index >= p.limit;
   return (
     <div className="transport" role="group" aria-label="Playback controls">
-      <button type="button" className="button button-icon" onClick={p.onFirst} disabled={atStart}
-        aria-label="First step" title="First step (Home)"><Icon name="first" /></button>
-      <button type="button" className="button button-icon" onClick={p.onPrevious} disabled={atStart}
-        aria-label="Previous step" title="Previous step (Left arrow)"><Icon name="previous" /></button>
+      <button type="button" className="button transport-step" onClick={p.onFirst} disabled={atStart}
+        aria-label="First step" title="First step (Home)"><Icon name="first" /><span className="transport-word">First</span></button>
+      <button type="button" className="button transport-step" onClick={p.onPrevious} disabled={atStart}
+        aria-label="Previous step" title="Previous step (Left arrow)"><Icon name="previous" /><span className="transport-word">Previous</span></button>
       <button type="button" className="button button-primary button-play" onClick={p.onToggle}
         disabled={atLimit && !p.playing} title="Play or pause (Space)">
         <Icon name={p.playing ? 'pause' : 'play'} />{p.playing ? 'Pause' : 'Play'}
       </button>
-      <button type="button" className="button button-icon" onClick={p.onNext} disabled={atLimit}
-        aria-label="Next step" title="Next step (Right arrow)"><Icon name="next" /></button>
-      <button type="button" className="button button-icon" onClick={p.onLast} disabled={atLimit}
+      <button type="button" className="button transport-step" onClick={p.onNext} disabled={atLimit}
+        aria-label="Next step" title="Next step (Right arrow)"><span className="transport-word">Next</span><Icon name="next" /></button>
+      <button type="button" className="button transport-step" onClick={p.onLast} disabled={atLimit}
         aria-label="Last step" title={p.limit < p.count - 1 ? 'Furthest step you can see now (End)' : 'Last step (End)'}>
-        <Icon name="last" />
+        <span className="transport-word">Last</span><Icon name="last" />
       </button>
       <span className="transport-count" aria-live="off">{p.disabled ? 'No steps' : stepCounter(p.index, p.count)}</span>
       <label className="field transport-speed">
@@ -46,4 +52,4 @@ export function Transport(p: Props) {
       </label>
     </div>
   );
-}
+});

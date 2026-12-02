@@ -1,0 +1,71 @@
+/* Background network. The canvas is decorative: it never takes pointer events,
+   is hidden from assistive technology, and sits beneath content. */
+.fx-stage { position: relative; isolation: isolate; }
+.fx-stage > :not(.fx-field):not(.fx-veil) { position: relative; z-index: 1; }
+
+.fx-field {
+  position: absolute; inset: 0; z-index: 0; display: block;
+  width: 100%; height: 100%; pointer-events: none;
+}
+/* A full-window backdrop, for screens that scroll over a fixed field. */
+.fx-field.fx-fixed { position: fixed; }
+
+/* Softens the field toward the edges and behind text, so content always reads first. */
+/* A very faint static grain breaks up the banding that smooth dark gradients show. */
+.fx-veil {
+  position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .55 0 0 0 0 .7 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse 75% 65% at 50% 45%, transparent 40%, var(--paper) 100%),
+    linear-gradient(180deg, transparent 75%, var(--paper));
+}
+.fx-veil.fx-fixed { position: fixed; }
+
+/* Ambient fields sit further back again. */
+.fx-ambient { opacity: 0.9; }
+:root[data-theme='light'] .fx-ambient { opacity: 0.7; }
+
+@media print { .fx-field, .fx-veil { display: none; } }
+
+/* ---------------------------------------------------------------- the story */
+
+/* One fixed backdrop whose light shifts as chapters change. Each chapter's
+   light is its own layer and only opacity changes between them, so the switch
+   is composited instead of repainting a full-screen gradient every frame. */
+@property --atmo { syntax: '<color>'; inherits: true; initial-value: #13234f; }
+.story-backdrop { position: fixed; inset: 0; z-index: -2; pointer-events: none; background: var(--paper); }
+.story-light {
+  position: absolute; inset: 0; opacity: 0;
+  background:
+    radial-gradient(70% 55% at 78% 18%, color-mix(in srgb, var(--atmo) 85%, transparent), transparent 72%),
+    radial-gradient(60% 50% at 10% 90%, color-mix(in srgb, var(--atmo) 45%, transparent), transparent 70%);
+  visibility: hidden;
+  /* Hidden layers are not painted at all; visibility waits for the fade out. */
+  transition: opacity 1.2s var(--ease-in-out), visibility 0s linear 1.2s;
+}
+.story-light.is-on { opacity: 1; visibility: visible; transition: opacity 1.2s var(--ease-in-out), visibility 0s; }
+
+/* Reveals: different arrivals for different content, never the same everywhere. */
+.reveal { --reveal-delay: 0ms; }
+.reveal-rise, .reveal-fade { transition: opacity 700ms var(--ease-out) var(--reveal-delay), transform 700ms var(--ease-out) var(--reveal-delay); }
+.reveal-rise:not(.is-shown) { opacity: 0; transform: translateY(28px); }
+.reveal-fade:not(.is-shown) { opacity: 0; }
+.reveal-wipe { clip-path: inset(0 0 0 0); transition: clip-path 900ms var(--ease-in-out) var(--reveal-delay); }
+.reveal-wipe:not(.is-shown) { clip-path: inset(0 100% 0 0); }
+.reveal-sequence > * { transition: opacity 600ms var(--ease-out), transform 600ms var(--ease-out); }
+.reveal-sequence:not(.is-shown) > * { opacity: 0; transform: translateY(16px); }
+.reveal-sequence > :nth-child(2) { transition-delay: calc(var(--reveal-delay) + 110ms); }
+.reveal-sequence > :nth-child(3) { transition-delay: calc(var(--reveal-delay) + 220ms); }
+.reveal-sequence > :nth-child(4) { transition-delay: calc(var(--reveal-delay) + 330ms); }
+.reveal-sequence > :nth-child(5) { transition-delay: calc(var(--reveal-delay) + 440ms); }
+.reveal-sequence > :nth-child(6) { transition-delay: calc(var(--reveal-delay) + 550ms); }
+.reveal-sequence > :nth-child(n + 7) { transition-delay: calc(var(--reveal-delay) + 660ms); }
+
+/* Scroll-linked parallax: elements move a little with their section's --p. */
+.parallax { transform: translate3d(0, calc((0.5 - var(--p, 0.5)) * var(--depth, 40px)), 0); will-change: transform; }
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-rise, .reveal-fade, .reveal-wipe, .reveal-sequence > * { opacity: 1 !important; transform: none !important; clip-path: none !important; }
+  .parallax { transform: none; }
+  .story-light, .story-light.is-on { transition: none; }
+}

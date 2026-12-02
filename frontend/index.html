@@ -1,14 +1,30 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="description" content="CodeFlow transforms code execution into interactive visual experiences, helping beginners and intermediate programmers understand how programming logic actually works." />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#060a14" />
     <title>CodeFlow: Understand every step. Visualize every flow.</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script>
+      // Before first paint: dark unless this browser saved light, so there is no flash.
+      (function () {
+        var theme = 'dark';
+        try { if (localStorage.getItem('codeflow-theme') === 'light') theme = 'light'; } catch (e) {}
+        document.documentElement.dataset.theme = theme;
+        if (theme === 'light') document.querySelector('meta[name="theme-color"]').content = '#f3f5f8';
+      })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" />
+    <!-- Fonts load without blocking the first paint; system fonts show until they arrive. -->
+    <link rel="stylesheet" media="print" onload="this.media='all'"
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Atkinson+Hyperlegible+Next:wght@400;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" />
+    <noscript>
+      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Atkinson+Hyperlegible+Next:wght@400;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" />
+    </noscript>
   </head>
   <body>
     <div id="root"></div>

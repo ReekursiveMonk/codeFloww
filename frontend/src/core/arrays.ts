@@ -7,8 +7,20 @@ export interface ViewHints {
   pointers?: string[];
   /** Two variables bounding the part of the list still being searched. */
   range?: [string, string];
+  /** Only the list bound to this name is dimmed outside `range` (other lists keep every position). */
+  rangeList?: string;
   /** Show comparisons, swaps and sorted positions for lists a condition compares. */
   sorting?: boolean;
+  /** Said after a False comparison, only when the recording confirms nothing moved. */
+  afterFalse?: string;
+  /** An index variable to highlight, such as `smallest`, and what it means in this program. */
+  select?: { name: string; label: string };
+  /** A variable holding a value lifted out of the list, such as `current`. */
+  hold?: { name: string; label: string };
+  /** Which kinds of change to count under the list. Defaults to swaps. */
+  counts?: ('swaps' | 'shifts' | 'writes')[];
+  /** A search: the variable holding what is looked for, and the list searched. */
+  search?: { target: string; list: string };
 }
 
 export interface ArrayView {
@@ -102,7 +114,7 @@ export function arrayViews(trace: Trace, index: number, hints: ViewHints = {}): 
     const mutation = changes.find((c) => c.kind === 'mutate' && c.objectId === objectId);
 
     let range: ArrayView['range'] = null;
-    if (hints.range && visible.length) {
+    if (hints.range && visible.length && (!hints.rangeList || visible.includes(hints.rangeList))) {
       const low = intValue(lookup(step.frames, hints.range[0]));
       const high = intValue(lookup(step.frames, hints.range[1]));
       if (low !== null && high !== null) range = [low, high];

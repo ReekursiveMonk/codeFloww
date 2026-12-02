@@ -1,9 +1,12 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState, type CSSProperties } from 'react';
 import type { Trace } from '../../../shared/trace';
 import { CodeEditor } from '../components/editor/CodeEditor';
+import { ParticleField } from '../components/fx/ParticleField';
 import { Logo } from '../components/Icons';
 import { ChallengePanel } from '../components/panels/ChallengePanel';
-import { ExplanationPanel } from '../components/panels/ExplanationPanel';
+import { HowToRead } from '../components/panels/HowToRead';
+import { Section } from '../components/panels/Section';
+import { StepCard } from '../components/panels/StepCard';
 import { Inspector } from '../components/panels/Inspector';
 import { RunPanel } from '../components/panels/RunPanel';
 import { Transport } from '../components/panels/Transport';
@@ -76,6 +79,16 @@ export function Workspace({ sample }: { sample: Sample }) {
   );
 
   useEffect(() => { setFurthest((f) => Math.max(f, index)); }, [index]);
+
+  // While the learner is stepping or playing, the background rests, so the
+  // code gets the whole frame budget. It drifts again once they stop to read.
+  const [stepping, setStepping] = useState(false);
+  useEffect(() => {
+    setStepping(true);
+    const id = window.setTimeout(() => setStepping(false), 1500);
+    return () => window.clearTimeout(id);
+  }, [index]);
+  const busy = playing || stepping;
   useEffect(() => { document.title = `${sample.title} · CodeFlow`; }, [sample.title]);
 
   useEffect(() => { if (stale && playing) toggle(); }, [stale, playing, toggle]);
@@ -85,7 +98,7 @@ export function Workspace({ sample }: { sample: Sample }) {
       const target = event.target as HTMLElement;
       if (stale || event.altKey || event.ctrlKey || event.metaKey) return;
       // Leave keys alone wherever they already mean something.
-      if (target.closest('textarea, input, select, [role="slider"], .array-scroll')) return;
+      if (target.closest('textarea, input, select, summary, [role="slider"], .array-scroll')) return;
       if (event.key === 'ArrowRight') next();
       else if (event.key === 'ArrowLeft') previous();
       else if (event.key === 'Home') reset();
@@ -141,11 +154,46 @@ export function Workspace({ sample }: { sample: Sample }) {
   const hasDecisionPoints = trace.structure.branches.length > 0
     || trace.structure.loops.some((l) => l.kind === 'for');
 
-  const arrays = arrayViews(trace, index, sample.hints);
-  const loops = activeLoops(trace, index);
-  const calls = callTree(trace, index);
-  const hasCalls = trace.steps.some((s) => s.event === 'call');
-  const explanation = explain(trace, index);
+  // Derived views, recomputed only when the step or trace changes.
+  const hints = sample.hints;
+  const arrays = useMemo(() => arrayViews(trace, index, hints), [trace, index, hints]);
+  const sorts = useMemo(
+    () => (hints?.sorting || hints?.search ? arrays.map((v) => sortView(trace, index, v.objectId, hints)) : arrays.map(() => null)),
+    [trace, index, arrays, hints],
+  );
+  const loops = useMemo(() => activeLoops(trace, index), [trace, index]);
+  const calls = useMemo(() => callTree(trace, index), [trace, index]);
+  const stack = useMemo(() => stackAt(trace, index), [trace, index]);
+  const decisions = useMemo(() => decisionsUpTo(trace, index), [trace, index]);
+  const pending = useMemo(() => pendingCheck(trace, index), [trace, index]);
+  const branches = useMemo(() => activeBranches(trace, index), [trace, index]);
+  const explanation = useMemo(() => explain(trace, index), [trace, index]);
+  const hasCalls = useMemo(() => trace.steps.some((s) => s.event === 'call'), [trace]);
+  const hasLists = useMemo(() => trace.steps.some((s) => Object.values(s.heap).some((o) => o.type === 'list' || o.type === 'tuple')), [trace]);
+  const hasLoops = trace.structure.loops.some((l) => l.bodyStart !== l.line);
+
+  // The one picture that matters most for this program; everything else is detail.
+  const primary: 'lists' | 'frames' | 'flow' =
+    hints?.sorting || hints?.search || (hasLists && !hasCalls) ? 'lists' : hasCalls ? 'frames' : hasLists ? 'lists' : 'flow';
+
+  // What changed at this step, so a closed section can say so without opening.
+  const changed = useMemo(() => {
+    const before = index > 0 ? index - 1 : null;
+    const passes = (i: number) => activeLoops(trace, i).map((l) => `${l.frameId}:${l.loop.line}:${l.passes}`).join('|');
+    const step = trace.steps[index];
+    return {
+      decisions: before !== null && decisionsUpTo(trace, index).length !== decisionsUpTo(trace, before).length,
+      loops: before !== null && passes(index) !== passes(before),
+      calls: step.event === 'call' || step.event === 'return' || (before !== null && trace.steps[before].frames.length !== step.frames.length),
+      lists: arrays.some((v) => v.changed.length > 0 || (v.previousLength !== null && v.previousLength !== v.cells.length)),
+    };
+  }, [trace, index, arrays]);
+
+  const lastDecision = decisions[decisions.length - 1];
+  const innerLoop = loops[loops.length - 1];
+  const callCount = useMemo(() => trace.steps.slice(0, index + 1).filter((s) => s.event === 'call').length, [trace, index]);
+  // Glides take a fraction of the playback interval, so they finish before the next step.
+  const stepDuration = `${Math.min(300, Math.round(player.speed * 0.3))}ms`;
 
   // The question stays on screen until the learner moves past its step.
   const question = mode === 'challenge' ? questions.find((q) => q.index === index) ?? null : null;
@@ -154,11 +202,13 @@ export function Workspace({ sample }: { sample: Sample }) {
   const upcoming = questions.find((q) => q.index > index);
 
   return (
-    <div className="workspace" data-tab={tab}>
+    <div className="workspace" data-tab={tab} style={{ '--step-dur': stepDuration } as CSSProperties}>
+      {/* A quiet backdrop. It never pulses with steps; the workspace's motion belongs to the code. */}
+      <ParticleField mode="ambient" className="fx-fixed" seed={11} paused={busy} />
       <header className="topbar">
         <Logo />
         <label className="field">
-          <span>Program</span>
+          <span>Example</span>
           <select value={sample.id} onChange={(e) => { window.location.hash = `#/workspace/${e.target.value}`; }}>
             {[...new Set(SAMPLES.map((s) => s.concept))].map((concept) => (
               <optgroup key={concept} label={concept}>
@@ -194,9 +244,12 @@ export function Workspace({ sample }: { sample: Sample }) {
         ))}
       </nav>
 
+      <HowToRead />
+
       <main className="workspace-grid">
         <h1 className="sr-only">{sample.title}</h1>
         <section className="pane pane-code" aria-label="Code">
+          <h2 className="pane-label">Code</h2>
           <div className="pane-title">
             {liveTrace ? (
               <p><strong>Your code.</strong> Recorded with {liveTrace.runtime}.</p>
@@ -238,6 +291,7 @@ export function Workspace({ sample }: { sample: Sample }) {
         </section>
 
         <section className="pane pane-visual" aria-label="Visualization">
+          <h2 className="pane-label">What's happening</h2>
           {stale ? (
             <p className="empty">
               {execution.state.phase === 'running'
@@ -260,46 +314,62 @@ export function Workspace({ sample }: { sample: Sample }) {
                   onRestart={restart}
                 />
               )}
-              <ExplanationPanel explanation={explanation} playing={playing} isError={step.event === 'exception'}
-                hideNext={mode === 'challenge'} />
-              {arrays.length > 0 && (
-                <section className="stage" aria-labelledby="lists-title">
-                  <h2 id="lists-title">{arrays.length === 1 ? 'List' : 'Lists in memory'}</h2>
-                  {arrays.map((view) => (
-                    <ArrayViz key={view.objectId} view={view} style={sample.arrayStyle} stepKey={index}
-                      sort={sample.hints?.sorting ? sortView(trace, index, view.objectId) : null} />
-                  ))}
+              <StepCard index={index} count={trace.steps.length} explanation={explanation} playing={playing}
+                isError={step.event === 'exception'} hideNext={mode === 'challenge'} />
+
+              {primary === 'lists' && (
+                <section className="stage stage-primary" aria-labelledby="lists-title">
+                  <h2 id="lists-title">{arrays.length > 1 ? 'Lists in memory' : 'List'}</h2>
+                  {arrays.length ? arrays.map((view, k) => (
+                    <ArrayViz key={view.objectId} view={view} style={sample.arrayStyle} stepKey={index} sort={sorts[k]} />
+                  )) : <p className="muted">The list appears here once the program creates it.</p>}
                 </section>
               )}
-              {hasDecisionPoints && (
-                <section className="stage" aria-labelledby="decisions-title">
-                  <h2 id="decisions-title">Decisions</h2>
-                  <ControlFlowViz
-                    pending={pendingCheck(trace, index)}
-                    active={activeBranches(trace, index)}
-                    decisions={decisionsUpTo(trace, index)}
-                    onSeek={seek}
-                  />
-                </section>
-              )}
-              {loops.length > 0 && (
-                <section className="stage" aria-labelledby="loops-title">
-                  <h2 id="loops-title">Loops</h2>
-                  <LoopViz loops={loops} frames={step.frames} />
-                </section>
-              )}
-              {hasCalls && (
-                <section className="stage" aria-labelledby="frames-title">
+              {primary === 'frames' && (
+                <section className="stage stage-primary" aria-labelledby="frames-title">
                   <h2 id="frames-title">Stack frames</h2>
-                  <StackViz view={stackAt(trace, index)} />
+                  <StackViz view={stack} />
                 </section>
               )}
-              {hasCalls && (
-                <section className="stage" aria-labelledby="calls-title">
-                  <h2 id="calls-title">Function calls</h2>
-                  {calls.length ? <CallTreeViz roots={calls} /> : <p className="muted">No function has been called yet.</p>}
-                </section>
-              )}
+
+              <div className="details" role="group" aria-label="More details">
+                <p className="details-label">More details</p>
+                {primary !== 'lists' && hasLists && (
+                  <Section id="lists" title="Lists" defaultOpen={false} changed={changed.lists}
+                    summary={arrays.length ? arrays.map((v) => v.names.join(' / ')).join(', ') : 'None yet'}>
+                    {arrays.length
+                      ? arrays.map((view, k) => <ArrayViz key={view.objectId} view={view} style={sample.arrayStyle} stepKey={index} sort={sorts[k]} />)
+                      : <p className="muted">No list exists at this step.</p>}
+                  </Section>
+                )}
+                {hasDecisionPoints && (
+                  <Section id="decisions" title="Decisions" defaultOpen={primary === 'flow'} changed={changed.decisions}
+                    summary={pending ? <>Checks <code>{pending.code}</code> next</>
+                      : lastDecision ? <>Last: <code>{lastDecision.code}</code> was {lastDecision.kind === 'for'
+                        ? (lastDecision.result ? 'given another item' : 'out of items') : (lastDecision.result ? 'True' : 'False')}</>
+                      : 'None yet'}>
+                    <ControlFlowViz pending={pending} active={branches} decisions={decisions} onSeek={seek} />
+                  </Section>
+                )}
+                {hasLoops && (
+                  <Section id="loops" title="Loops" defaultOpen={primary === 'flow'} changed={changed.loops}
+                    summary={innerLoop ? <><code>{innerLoop.loop.header}</code>, pass {innerLoop.passes}</> : 'No loop running'}>
+                    {loops.length ? <LoopViz loops={loops} frames={step.frames} /> : <p className="muted">No loop is running at this step.</p>}
+                  </Section>
+                )}
+                {hasCalls && primary !== 'frames' && (
+                  <Section id="frames" title="Stack frames" defaultOpen={false} changed={changed.calls}
+                    summary={`${stack.frames.length} on the stack, deepest so far ${stack.deepest}`}>
+                    <StackViz view={stack} />
+                  </Section>
+                )}
+                {hasCalls && (
+                  <Section id="calls" title="Function calls" defaultOpen={false} changed={changed.calls}
+                    summary={callCount === 1 ? '1 call so far' : `${callCount} calls so far`}>
+                    {calls.length ? <CallTreeViz roots={calls} /> : <p className="muted">No function has been called yet.</p>}
+                  </Section>
+                )}
+              </div>
             </>
           )}
         </section>

@@ -1,9 +1,77 @@
-/* Cool paper and ink. Amber always means "runs next"; teal always means "changed";
-   violet only ever means "sorted". */
-:root {
+/* CodeFlow design system: "the page runs like a program".
+   Dark is the default and primary theme; light is kept as a secondary theme.
+   Colour meanings never change between themes:
+   amber = runs next, teal = changed, blue = new / structure, violet = sorted,
+   red = error. Surfaces are matte (no glass, no blur). Glow is reserved for one
+   thing: the line that runs next. The background network uses only the brand
+   blue and white, so it never borrows a meaning. */
+:root,
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  /* Deep navy rather than black: depth reads better and text halos less. */
+  --paper: #060a14;
+  --surface: #0d1322;
+  --raised: #131b2e;
+  --sunken: #18213a;
+  --ink: #e6ebf5;
+  --muted: #a3aec4;
+  --line: #222c44;
+  --line-strong: #5c6884;
+  --flow: #8aa6ff;
+  --flow-hover: #b0c2ff;
+  --on-flow: #060a14;
+  --flow-soft: #1a2550;
+  --now: #f2b33d;
+  --now-soft: #3a2c0c;
+  --changed: #4fd1b5;
+  --changed-soft: #0f3530;
+  --error: #ff8f85;
+  --error-soft: #3d1a1d;
+  --sorted: #c99deb;
+  --sorted-soft: #2e2342;
+  --tok-keyword: #a5b6ff;
+  --tok-string: #7fd6c4;
+  --tok-number: #f0bd78;
+  --tok-comment: #a6b0c4;
+  --tok-builtin: #d3a8ee;
+
+  /* Matte surfaces. The --glass names remain only as solid aliases, so older
+     rules keep working; nothing is translucent or blurred. */
+  --glass: var(--surface);
+  --glass-strong: var(--surface);
+  --glass-border: var(--line);
+  --shadow-raised: 0 1px 0 rgb(255 255 255 / 0.03) inset, 0 10px 30px -18px rgb(0 0 0 / 0.7);
+  --shadow-float: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 30px 70px -30px rgb(0 0 0 / 0.85);
+
+  /* Outlines, not halos. Only "runs next" may glow. */
+  --glow-flow: 0 0 0 1px var(--flow);
+  --glow-changed: 0 0 0 1px var(--changed);
+  --glow-now: 0 0 0 1px rgb(242 179 61 / 0.6), 0 0 16px -4px rgb(242 179 61 / 0.45);
+
+  /* Atmospheres: each story section tints one fixed backdrop, so the page's
+     light shifts gradually as you read. Deep, low-saturation, never a meaning. */
+  --atmo-opening: #13234f;
+  --atmo-problem: #1c1736;
+  --atmo-transformation: #0d2638;
+  --atmo-concepts: #161c3d;
+  --atmo-languages: #221a35;
+  --atmo-workspace: #0b1120;
+  --atmo-modes: #172040;
+  --atmo-finale: #13234f;
+
+  /* The background network reads these, so it follows the theme. */
+  --fx-node: 168 190 255;
+  --fx-link: 110 140 255;
+  --fx-pulse: 225 235 255;
+  --fx-blend: lighter;
+  --fx-strength: 0.7;
+}
+
+:root[data-theme='light'] {
   color-scheme: light;
   --paper: #f3f5f8;
   --surface: #ffffff;
+  --raised: #ffffff;
   --sunken: #e9edf3;
   --ink: #172033;
   --muted: #4d586d;
@@ -26,36 +94,64 @@
   --tok-number: #8a4b00;
   --tok-comment: #5b667b;
   --tok-builtin: #6b3a8c;
-  --font-ui: 'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-code: 'JetBrains Mono', 'Cascadia Code', Consolas, ui-monospace, monospace;
-  --radius-s: 4px;
-  --radius-m: 8px;
+
+  --glass: var(--surface);
+  --glass-strong: var(--surface);
+  --glass-border: var(--line);
+  --shadow-raised: 0 1px 2px rgb(23 32 51 / 0.06), 0 10px 28px -16px rgb(23 32 51 / 0.22);
+  --shadow-float: 0 2px 4px rgb(23 32 51 / 0.06), 0 26px 60px -28px rgb(23 32 51 / 0.32);
+  --glow-flow: 0 0 0 1px var(--flow);
+  --glow-changed: 0 0 0 1px var(--changed);
+  --glow-now: 0 0 0 1px rgb(183 121 0 / 0.55), 0 0 12px -4px rgb(183 121 0 / 0.3);
+
+  --atmo-opening: #dfe6fb;
+  --atmo-problem: #ebe6f6;
+  --atmo-transformation: #dfeef3;
+  --atmo-concepts: #e4e8f8;
+  --atmo-languages: #efe7f3;
+  --atmo-workspace: #eef1f6;
+  --atmo-modes: #e3e9f7;
+  --atmo-finale: #dfe6fb;
+
+  --fx-node: 45 71 184;
+  --fx-link: 45 71 184;
+  --fx-pulse: 34 56 149;
+  --fx-blend: source-over;
+  --fx-strength: 0.4;
 }
 
-:root[data-theme='dark'] {
-  color-scheme: dark;
-  --paper: #141925;
-  --surface: #1b2231;
-  --sunken: #252d3f;
-  --ink: #e7ebf3;
-  --muted: #abb5c8;
-  --line: #313a4f;
-  --line-strong: #6f7a93;
-  --flow: #93a7ff;
-  --flow-hover: #b1c0ff;
-  --on-flow: #101628;
-  --flow-soft: #28325a;
-  --now: #e5ad32;
-  --now-soft: #4a3b12;
-  --changed: #62cdb9;
-  --changed-soft: #153f3a;
-  --error: #ff9b92;
-  --error-soft: #4b2527;
-  --sorted: #c79be6;
-  --sorted-soft: #392a4c;
-  --tok-keyword: #a5b6ff;
-  --tok-string: #7fd6c4;
-  --tok-number: #f0bd78;
-  --tok-comment: #a6b0c4;
-  --tok-builtin: #d3a8ee;
+:root {
+  /* Three voices: display headlines, readable body, honest code. */
+  --font-display: 'Bricolage Grotesque', 'Atkinson Hyperlegible Next', system-ui, sans-serif;
+  --font-ui: 'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-code: 'JetBrains Mono', 'Cascadia Code', Consolas, ui-monospace, monospace;
+
+  /* Type scale (ratio about 1.25, fluid between phone and desktop). */
+  --step--1: 0.875rem;
+  --step-0: 1rem;
+  --step-1: clamp(1.13rem, 1.06rem + 0.3vw, 1.3rem);
+  --step-2: clamp(1.35rem, 1.2rem + 0.7vw, 1.75rem);
+  --step-3: clamp(1.7rem, 1.4rem + 1.4vw, 2.5rem);
+  --step-4: clamp(2.2rem, 1.6rem + 2.8vw, 3.75rem);
+  --step-5: clamp(2.8rem, 1.8rem + 4.8vw, 5.75rem);
+  --measure: 62ch;
+
+  /* Space scale, for the generous rhythm of the story. */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 16px;
+  --space-4: 24px;
+  --space-5: 40px;
+  --space-6: 64px;
+  --space-7: 104px;
+  --space-8: 168px;
+  --radius-s: 4px;
+  --radius-m: 8px;
+  --radius-l: 14px;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-fast: 120ms;
+  --dur-base: 220ms;
+  --dur-slow: 420ms;
 }
+

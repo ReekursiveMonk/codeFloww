@@ -1,8 +1,14 @@
-.workspace { height: 100vh; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+.workspace {
+  position: relative; isolation: isolate; height: 100vh; height: 100dvh; display: flex; flex-direction: column; overflow: hidden;
+  /* The middle column lets the quiet network show through a dark veil; the side columns are solid glass. */
+  --pane-veil: rgb(6 10 20 / 0.62);
+}
+:root[data-theme='light'] .workspace { --pane-veil: rgb(243 245 248 / 0.78); }
+.workspace > .fx-field { z-index: -1; }
 
 .topbar {
   display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; padding: 8px 16px;
-  background: var(--surface); border-bottom: 1px solid var(--line);
+  background: var(--glass-strong); border-bottom: 1px solid var(--glass-border);
 }
 .topbar > .button-quiet { margin-left: auto; }
 .topbar .field select { max-width: 200px; }
@@ -19,9 +25,9 @@
   grid-template-columns: minmax(320px, 5fr) minmax(360px, 6fr) minmax(240px, 3fr);
 }
 .pane { min-width: 0; min-height: 0; overflow: auto; }
-.pane-code { display: flex; flex-direction: column; background: var(--surface); border-right: 1px solid var(--line); }
-.pane-visual { padding: 16px 20px; display: flex; flex-direction: column; gap: 24px; }
-.pane-data { background: var(--surface); border-left: 1px solid var(--line); }
+.pane-code { display: flex; flex-direction: column; background: var(--glass-strong); border-right: 1px solid var(--glass-border); }
+.pane-visual { padding: 14px 20px 24px; display: flex; flex-direction: column; gap: 18px; background: var(--pane-veil); }
+.pane-data { background: var(--glass-strong); border-left: 1px solid var(--glass-border); }
 .pane-visual > * { flex-shrink: 0; }
 .pane-title { padding: 12px 16px; border-bottom: 1px solid var(--line); font-size: 0.92rem; }
 .empty { padding: 24px; color: var(--muted); text-align: center; }
@@ -58,6 +64,7 @@
 
 /* Visual pane */
 .explanation { padding: 14px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-m); display: grid; gap: 8px; }
+.explanation-body { display: grid; gap: 8px; }
 .explanation h2 { font-size: 1.15rem; }
 .explanation ul { display: grid; gap: 4px; }
 .explanation code, .challenge-prompt code { background: var(--sunken); padding: 1px 5px; border-radius: var(--radius-s); overflow-wrap: anywhere; }
@@ -119,7 +126,7 @@
 .output { margin: 0; padding: 10px; max-height: 200px; overflow: auto; background: var(--sunken); border-radius: var(--radius-s); white-space: pre-wrap; overflow-wrap: anywhere; }
 
 /* Controls */
-.dock { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px 24px; align-items: center; padding: 10px 16px; background: var(--surface); border-top: 1px solid var(--line); }
+.dock { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px 24px; align-items: center; padding: 10px 16px; background: var(--glass-strong); border-top: 1px solid var(--glass-border); }
 .transport { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .button-play { min-width: 96px; }
 .transport-count { min-width: 12ch; margin: 0 8px; font-size: 0.85rem; font-variant-numeric: tabular-nums; }
@@ -271,3 +278,125 @@ button.flow-entry:hover { border-color: var(--flow); }
 .key-swapped::before { background: var(--changed); }
 .key-sorted::before { background: var(--sorted); }
 .sort-note { font-size: 0.82rem; }
+
+/* Phase 5: the other sorts and searches reuse the same colours. Ink marks a
+   chosen position (selected, copied out, found); faded cells were checked. */
+.cell.is-moved .cell-body { border-color: var(--changed); box-shadow: 0 0 0 3px var(--changed); }
+.cell.is-selected .cell-body, .cell.is-found .cell-body { box-shadow: 0 0 0 3px var(--ink); }
+.cell.is-checked .cell-body { opacity: 0.5; }
+.cell-found { padding: 0 5px; border-radius: var(--radius-s); background: var(--ink); color: var(--surface); font: 0.72rem/1.7 var(--font-code); }
+.key-selected::before { background: var(--surface); box-shadow: inset 0 0 0 3px var(--ink); }
+.sort-found { border-left-color: var(--ink); background: var(--sunken); font-weight: 700; }
+.sort-missing { border-left-color: var(--line-strong); }
+.sort-target, .sort-held { overflow-wrap: anywhere; }
+
+
+/* ------------------------------------------------------------------ Stage 3
+   Night Circuit workspace. Every animation below is started by a step change
+   (a re-keyed element or a class that only a step adds) and lasts a fraction
+   of the playback interval (--step-dur). Reduced motion turns them all off. */
+
+.workspace { --step-dur: 260ms; }
+
+/* Column labels: plain words, so each column says what it is. */
+.pane-label { padding: 10px 16px 0; color: var(--muted); font-size: 0.8rem; font-weight: 700; letter-spacing: 0.01em; }
+.pane-visual > .pane-label { padding: 0; }
+.pane-code > .pane-title { border-bottom-color: var(--glass-border); }
+
+/* First-visit guide. */
+.howto {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px 24px;
+  padding: 10px 16px; background: var(--flow-soft); border-bottom: 1px solid var(--glass-border);
+}
+.howto h2 { font-size: 0.92rem; white-space: nowrap; }
+.howto dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px 24px; font-size: 0.86rem; }
+.howto dt { font-weight: 700; }
+.howto dd { color: var(--muted); }
+.howto-now { color: var(--ink); box-shadow: inset 0 -2px 0 var(--now); }
+.howto-ran { color: var(--ink); box-shadow: inset 0 -2px 0 var(--changed); }
+
+/* Step card: the anchor of the middle column. */
+.stepcard {
+  display: grid; gap: 0; border: 1px solid var(--line-strong); border-radius: var(--radius-l);
+  background: var(--raised); box-shadow: var(--shadow-raised); overflow: hidden;
+}
+.stepcard.is-error { border-color: var(--error); }
+.stepcard-head { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 14px; padding: 10px 16px 0; }
+.stepcard-count { color: var(--muted); font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+.stepcard-count strong { display: inline-block; color: var(--ink); font-size: 1rem; animation: tick var(--step-dur) var(--ease-out); }
+.stepcard-progress { height: 3px; border-radius: 2px; background: var(--sunken); overflow: hidden; }
+.stepcard-progress > span { display: block; height: 100%; background: var(--flow); transform-origin: left; transition: transform var(--step-dur) var(--ease-out); }
+.stepcard .explanation { border: 0; border-radius: 0; background: transparent; padding: 8px 16px 14px; }
+.stepcard .explanation.is-error { background: var(--error-soft); }
+.explanation-body { animation: step-in var(--step-dur) var(--ease-out); }
+@keyframes tick { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: none; } }
+@keyframes step-in { from { opacity: 0.25; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+
+/* The main picture gets a quiet card so it reads as the centre of attention. */
+.stage-primary { padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius-l); background: var(--glass-strong); }
+
+/* More details: closed by default, still saying what is inside. */
+.details { display: grid; gap: 8px; }
+.details-label { color: var(--muted); font-size: 0.8rem; font-weight: 700; }
+.section-panel { border: 1px solid var(--line); border-radius: var(--radius-m); background: var(--glass-strong); }
+.section-panel > summary {
+  display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; align-items: center; gap: 10px;
+  min-height: 44px; padding: 6px 12px; cursor: pointer; list-style: none; border-radius: var(--radius-m);
+}
+.section-panel > summary::-webkit-details-marker { display: none; }
+.section-panel > summary:hover { background: rgb(var(--fx-link) / 0.06); }
+.section-panel > summary .icon { transform: rotate(-90deg); transition: transform var(--dur-base) var(--ease-out); color: var(--muted); }
+.section-panel[open] > summary .icon { transform: none; }
+.section-panel > summary h2 { font-size: 0.95rem; }
+.section-summary { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--muted); font-size: 0.86rem; }
+.section-summary code { color: var(--ink); }
+.section-changed {
+  display: inline-flex; align-items: center; gap: 6px; color: var(--ink); font-size: 0.78rem; font-weight: 700; white-space: nowrap;
+}
+.section-changed::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--changed); box-shadow: var(--glow-changed); animation: dot-in var(--step-dur) var(--ease-out); }
+.section-panel.is-changed { border-color: color-mix(in srgb, var(--changed) 45%, var(--line)); }
+.section-body { padding: 4px 14px 14px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+@keyframes dot-in { from { transform: scale(0.2); opacity: 0; } to { transform: none; opacity: 1; } }
+.panel-section { padding: 10px 12px; }
+.panel-section .section-panel { background: transparent; }
+
+/* Code: the "runs next" band glides; the "just ran" band fades in behind it. */
+.editor-band { top: 0; will-change: transform; }
+.editor-band-active { transition: transform var(--step-dur) var(--ease-out); box-shadow: inset 3px 0 0 var(--now), 0 0 18px -6px rgb(242 179 61 / 0.5); }
+:root[data-theme='light'] .editor-band-active { box-shadow: inset 3px 0 0 var(--now); }
+.editor-band-ran { animation: band-in var(--step-dur) ease-out; }
+@keyframes band-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* Variables: a changed value flashes once; a new one slides in. Opacity and
+   transform only, so these run on the compositor and never repaint the page. */
+.variable.is-modified { position: relative; }
+.variable.is-modified::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none; background: var(--changed); opacity: 0;
+  animation: var-flash calc(var(--step-dur) * 3) ease-out;
+}
+.variable.is-new { animation: var-in var(--step-dur) var(--ease-out); }
+@keyframes var-flash { from { opacity: 0.3; } to { opacity: 0; } }
+@keyframes var-in { from { opacity: 0; transform: translateX(-6px); } to { opacity: 1; transform: none; } }
+
+/* Lists: the compared pair pulses once (a ring that grows and fades, on the
+   compositor); moved values glide (base.css). */
+.cell.is-compared .cell-body { position: relative; overflow: visible; }
+.cell.is-compared .cell-body::after {
+  content: ''; position: absolute; inset: -2px; border: 2px solid var(--now); border-radius: var(--radius-m);
+  pointer-events: none; opacity: 0; animation: compare-pulse calc(var(--step-dur) * 2) ease-out;
+}
+@keyframes compare-pulse { from { opacity: 0.9; transform: scale(1); } to { opacity: 0; transform: scale(1.12); } }
+
+/* Playback: words next to icons. */
+.transport-step { gap: 6px; padding: 0 12px; }
+.transport-word { font-size: 0.86rem; }
+
+
+/* Until Stage 4 redesigns small screens, keep their current compact controls. */
+@media (max-width: 760px) {
+  .pane-label, .howto dl div:nth-child(n + 2) { display: none; }
+  .howto { grid-template-columns: minmax(0, 1fr) auto; }
+  .howto dl { grid-template-columns: minmax(0, 1fr); grid-column: 1 / -1; grid-row: 2; }
+  .transport-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .transport-step { width: 40px; padding: 0; }
+}

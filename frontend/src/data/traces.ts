@@ -5,6 +5,8 @@ import linearSearch from './traces/linear-search.json';
 import binarySearch from './traces/binary-search.json';
 import bubbleSort from './traces/bubble-sort.json';
 import selectionSort from './traces/selection-sort.json';
+import insertionSort from './traces/insertion-sort.json';
+import mergeSort from './traces/merge-sort.json';
 import factorial from './traces/factorial.json';
 import fibonacci from './traces/fibonacci.json';
 import sharedList from './traces/shared-list.json';
@@ -20,6 +22,8 @@ const recorded: Record<string, unknown> = {
   'binary-search': binarySearch,
   'bubble-sort': bubbleSort,
   'selection-sort': selectionSort,
+  'insertion-sort': insertionSort,
+  'merge-sort': mergeSort,
   'factorial': factorial,
   'fibonacci': fibonacci,
   'shared-list': sharedList,
