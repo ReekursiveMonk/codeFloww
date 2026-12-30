@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
 import type { Trace } from '../../shared/trace';
-import { detectVisualizers, VISUALIZERS } from '../src/core/visualizers/registry';
+import { detectVisualizers, GENERAL_VIEWS, VISUALIZERS } from '../src/core/visualizers/registry';
 import { detectBinarySearch, detectSorting } from '../src/core/visualizers/behaviour';
 import { assertTrace as validateTrace } from '../src/core/validate';
 
@@ -48,7 +48,13 @@ test('each algorithm is recognised from its behaviour, in every language', () =>
 });
 
 test('look-alikes are not recognised as algorithms', () => {
-  for (const path of NEGATIVE) assert.deepEqual(ids(load(path)), [], path);
+  const general = GENERAL_VIEWS.map((v) => v.id);
+  for (const path of NEGATIVE) {
+    // One of them keeps a running total. That is no algorithm, and is shown as the numbers it is.
+    const expected = path.includes('neg_counter') ? ['numbers'] : [];
+    assert.deepEqual(ids(load(path)), expected, path);
+    assert.ok(ids(load(path)).every((id) => general.includes(id)), path);
+  }
 });
 
 test('the bundled examples keep their views, and gain none by accident', () => {

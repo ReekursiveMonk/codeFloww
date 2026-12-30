@@ -475,3 +475,84 @@ button.flow-entry:hover { border-color: var(--ink); }
   .linked-node.is-entering rect, .dp-table td.is-written, .hanoi-slot.is-carried, .linked-edge { animation: none; }
   .linked-node, .linked-tag { transition: none; }
 }
+
+/* ------------------------------------------ patterns, numbers and factors */
+.patviz, .num-main, .mathviz { display: grid; gap: 12px; justify-items: center; text-align: center; }
+.numviz { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px 36px; }
+.num-main { min-width: 290px; }
+.patviz p, .numviz p, .mathviz p, .numviz figure, .mathviz figure { margin: 0; }
+.pat-grid {
+  display: grid; justify-content: center;
+  grid-template-columns: 2.2em repeat(var(--pat-cols), var(--pat-cell)); grid-auto-rows: var(--pat-cell);
+  padding-right: 2.2em; font-family: var(--font-code); font-size: calc(var(--pat-cell) * 0.72); font-weight: 600; line-height: 1;
+}
+.pat-row { align-self: center; padding-right: 0.8em; text-align: right; color: var(--muted); font-size: 0.68rem; font-weight: 400; }
+.pat-row.is-now { color: var(--ink); font-weight: 700; }
+.pat-cell { display: grid; place-items: center; border-radius: 3px; }
+.pat-cell.is-space::after, .pat-cell.is-tab::after { content: ''; width: 3px; height: 3px; border-radius: 50%; background: var(--line-strong); opacity: 0.6; }
+.pat-cell.is-tab::after { width: 60%; height: 1px; }
+.pat-cell.is-fresh { background: var(--changed-soft); color: var(--changed); }
+.pat-cell.is-next { border: 1px dashed var(--now); margin: 2px; }
+.pat-note { font-size: 0.85rem; }
+.pat-text { white-space: pre; }
+.pat-facts { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 18px; color: var(--muted); font-size: 0.8rem; }
+.pat-facts b, .pat-facts code { color: var(--ink); font-variant-numeric: tabular-nums; }
+.pat-preface { color: var(--muted); font-size: 0.75rem; }
+
+.num-working { min-height: 3.3rem; display: grid; align-content: center; gap: 4px; }
+.num-equation { font-family: var(--font-code); font-size: 1.15rem; line-height: 1.3; overflow-wrap: anywhere; }
+.num-equation b { padding: 1px 7px; border-radius: 5px; background: var(--changed-soft); color: var(--changed); }
+.num-target, .num-eq { color: var(--muted); }
+.num-source { color: var(--muted); font-size: 0.76rem; }
+.num-source code { color: var(--ink); }
+.numviz b.is-false, .mathviz b.is-false, .math-table .is-false { color: var(--muted); }
+.num-equation b.is-false { background: var(--sunken); }
+.math-table .is-true { color: var(--changed); font-weight: 700; }
+.num-strip { display: grid; gap: 6px; justify-items: center; }
+.num-strip figcaption, .num-tally figcaption { color: var(--muted); font-size: 0.76rem; }
+.num-strip code, .num-tally code { color: var(--ink); }
+.num-digits { list-style: none; margin: 0; padding: 0; display: flex; gap: 5px; }
+.num-digits li {
+  min-width: 34px; padding: 5px 8px; border: 1px solid var(--line-strong); border-radius: 7px;
+  font: 600 1.15rem/1.3 var(--font-code); transition: opacity var(--step-dur, 0.3s), background var(--step-dur, 0.3s);
+}
+.num-digits .is-current { border-color: var(--now); background: var(--now-soft); }
+.num-digits .is-taken { border-style: dashed; opacity: 0.4; }
+.num-trails { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; }
+.num-trails > li { display: flex; align-items: baseline; justify-content: center; gap: 10px; font-size: 0.82rem; }
+.num-trails ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 3px 0; font-family: var(--font-code); color: var(--muted); font-variant-numeric: tabular-nums; }
+.num-trails ol li + li::before { content: '→'; margin: 0 6px; color: var(--line-strong); }
+.num-trails .is-last { color: var(--ink); font-weight: 700; }
+.num-trails .is-fresh { color: var(--changed); }
+.num-trails .is-more { font-family: var(--font-ui); }
+/* Room for four lines from the start, so the picture keeps its size while the working grows. */
+.num-log { min-width: 210px; min-height: 6.6rem; font-size: 0.76rem; color: var(--muted); text-align: left; }
+.num-log h3 { margin: 0 0 3px; font-size: 0.72rem; font-weight: 600; }
+.num-log ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; font-family: var(--font-code); }
+.num-tally { display: grid; gap: 5px; justify-items: center; }
+.num-tally ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; }
+.num-tally li { display: grid; min-width: 30px; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; font-family: var(--font-code); font-size: 0.85rem; }
+.num-tally li b { padding: 3px 6px; }
+.num-tally li span { padding: 1px 6px; background: var(--sunken); color: var(--muted); font-size: 0.7rem; }
+.num-tally li.is-fresh { border-color: var(--changed); }
+.num-tally li.is-fresh b { background: var(--changed-soft); color: var(--changed); }
+.num-divisions, .math-table { border-collapse: collapse; font-size: 0.8rem; font-variant-numeric: tabular-nums; }
+.num-divisions td, .math-table td { font-family: var(--font-code); }
+.num-divisions :is(td, th), .math-table :is(td, th) { padding: 3px 12px; border-bottom: 1px solid var(--line); text-align: right; }
+.num-divisions th, .math-table th { color: var(--muted); font-size: 0.7rem; font-weight: 600; }
+.num-divisions .is-now td, .math-table .is-now td { background: var(--changed-soft); }
+.math-table caption { padding-bottom: 5px; color: var(--muted); font-size: 0.76rem; }
+.math-table caption b { color: var(--changed); }
+.math-cols { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px 36px; }
+.math-side { display: grid; gap: 10px; justify-items: center; min-width: 250px; }
+.math-factors { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 4px; font: 600 1.15rem/1.3 var(--font-code); }
+.math-factors i { margin: 0 6px 0 2px; color: var(--muted); font-style: normal; }
+.math-factors b { padding: 1px 8px; border: 1px solid var(--line-strong); border-radius: 7px; }
+.math-factors b.is-fresh { border-color: var(--changed); background: var(--changed-soft); color: var(--changed); }
+.math-factors b.is-rest { border-style: dashed; color: var(--muted); }
+.math-factors small { margin-left: 6px; color: var(--muted); font: 0.7rem var(--font-ui); }
+.math-divisors { font-size: 0.85rem; }
+.math-divisors b { margin-left: 5px; padding: 1px 7px; border-radius: 5px; background: var(--sunken); font-family: var(--font-code); }
+.math-printed { color: var(--muted); font-size: 0.78rem; }
+.math-printed code { color: var(--ink); }
+@media (prefers-reduced-motion: reduce) { .num-digits li { transition: none; } }

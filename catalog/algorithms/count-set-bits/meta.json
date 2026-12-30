@@ -32,12 +32,16 @@
     "python": {
       "file": "solution.py",
       "expectedOutput": "4\n",
-      "views": []
+      "views": [
+        "numbers"
+      ]
     },
     "java": {
       "file": "Main.java",
       "expectedOutput": "4\n",
-      "views": []
+      "views": [
+        "numbers"
+      ]
     }
   }
 }

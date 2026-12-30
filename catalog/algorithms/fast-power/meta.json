@@ -33,7 +33,9 @@
     "python": {
       "file": "solution.py",
       "expectedOutput": "1594323\n",
-      "views": []
+      "views": [
+        "numbers"
+      ]
     }
   }
 }

@@ -623,12 +623,16 @@
    "python": {
     "code": "n = 0b101101\ncount = 0\nwhile n:\n    n &= n - 1\n    count += 1\nprint(count)\n",
     "expectedOutput": "4\n",
-    "views": []
+    "views": [
+     "numbers"
+    ]
    },
    "java": {
     "code": "public class Main {\n    public static void main(String[] args) {\n        int n = 45;\n        int count = 0;\n        while (n != 0) {\n            n &= n - 1;\n            count++;\n        }\n        System.out.println(count);\n    }\n}\n",
     "expectedOutput": "4\n",
-    "views": []
+    "views": [
+     "numbers"
+    ]
    }
   }
  },
@@ -1039,7 +1043,9 @@
    "python": {
     "code": "base, exponent = 3, 13\nresult = 1\nwhile exponent > 0:\n    if exponent % 2 == 1:\n        result *= base\n    base *= base\n    exponent //= 2\nprint(result)\n",
     "expectedOutput": "1594323\n",
-    "views": []
+    "views": [
+     "numbers"
+    ]
    }
   }
  },
@@ -1236,17 +1242,23 @@
    "python": {
     "code": "a, b = 48, 18\nwhile b != 0:\n    a, b = b, a % b\nprint(a)\n",
     "expectedOutput": "6\n",
-    "views": []
+    "views": [
+     "maths"
+    ]
    },
    "c": {
     "code": "#include <stdio.h>\n\nint gcd(int a, int b) {\n    while (b != 0) {\n        int rest = a % b;\n        a = b;\n        b = rest;\n    }\n    return a;\n}\n\nint main(void) {\n    printf(\"%d\\n\", gcd(48, 18));\n    return 0;\n}\n",
     "expectedOutput": "6\n",
-    "views": []
+    "views": [
+     "maths"
+    ]
    },
    "cpp": {
     "code": "#include <iostream>\n\nint gcd(int a, int b) {\n    if (b == 0) {\n        return a;\n    }\n    return gcd(b, a % b);\n}\n\nint main() {\n    std::cout << gcd(48, 18) << std::endl;\n    return 0;\n}\n",
     "expectedOutput": "6\n",
-    "views": []
+    "views": [
+     "maths"
+    ]
    }
   }
  },

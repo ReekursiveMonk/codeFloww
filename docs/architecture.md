@@ -565,6 +565,24 @@ A 14th example, "Fibonacci sequence (loop)", was added; the recursive
 only the Fibonacci programs match, and a list that follows the rule and then
 breaks it once does not.
 
+### General views: patterns, numbers, factors
+
+`registry.ts` keeps a second list, `GENERAL_VIEWS`, for views that draw a *kind*
+of program. They are asked only when no dedicated view matched, first match
+wins (`pattern`, `maths`, `numbers`), and they use the same two functions,
+`detect` and `view`. A filled table may have a pattern or digit counts beside it.
+
+`core/arithmetic.ts` reads one-line calculations and knows each language's
+division and remainder. `core/facts.ts` runs it over a recording and keeps a
+calculation only if its result is the recorded new value, return value or
+outcome of the condition; values from calls are the recorded return values. A
+line it cannot read, or that does not match, produces nothing. Views are built
+from these facts, so they can omit a calculation but not show a wrong one.
+
+What `detect` returns names the parts (which variable is taken apart, which
+steps belong to the pattern), and `view(trace, index, evidence)` can be called
+with evidence from elsewhere, which is what a planner would supply.
+
 ## 5i. Five languages
 
 `tools/tracers/lang_runner.py` runs inside every non-Python image and speaks the

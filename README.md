@@ -476,6 +476,18 @@ sum, and the new number joining the sequence. It appears for both Fibonacci
 examples and for your own code whenever the recording shows the Fibonacci rule
 (a list, two variables, or a recursive function). See docs/architecture.md 5h.
 
+## Patterns, numbers and factors
+
+Programs that no algorithm view recognises can still get a picture of their own.
+It is chosen by what the recording shows, in all five languages, never by names:
+
+- **Pattern being printed:** output that forms triangles, pyramids, diamonds, hollow shapes or grids of numbers and letters, one cell per character. A loop that prints one star per pass adds one star per step; Python's `"*" * n` prints a whole row in one step and is shown that way.
+- **Numbers step by step:** digits taken off a number, totals, reversed numbers, factorials, conversions to another base, how often each digit occurs.
+- **Factors and divisibility:** the divisibility checks a program makes, divisors, prime factors, greatest common divisors.
+
+Every calculation is shown with the values the variables had, and only if its
+result matches the recording. If nothing fits, you see the same view as before.
+
 ## If the frontend says the backend is not answering
 
 When `/api/health` works in the browser address bar but the page reports that

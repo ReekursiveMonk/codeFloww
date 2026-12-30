@@ -31,7 +31,8 @@ LANGUAGE_FILES = {"python": "solution.py", "javascript": "solution.js", "java": 
 CATEGORIES = ("Sorting", "Searching", "Graphs", "Trees", "Recursion & Backtracking",
               "Dynamic Programming", "Greedy & Other Techniques")
 DIFFICULTIES = ("beginner", "intermediate", "advanced")
-VIEWS = {"sorting", "fibonacci", "hanoi", "graph", "binary-tree", "linked-list", "table"}
+VIEWS = {"sorting", "fibonacci", "hanoi", "graph", "binary-tree", "linked-list", "table",
+         "pattern", "maths", "numbers"}
 _ID = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 
 

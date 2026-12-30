@@ -43,4 +43,5 @@ export const CATEGORY_ORDER = ['Sorting', 'Searching', 'Graphs', 'Trees', 'Recur
 export const VIEW_NAMES: Record<string, string> = {
   sorting: 'Sorting and searching', fibonacci: 'Fibonacci', hanoi: 'Tower of Hanoi', graph: 'Graph',
   'binary-tree': 'Binary tree', 'linked-list': 'Linked list', table: 'Table',
+  pattern: 'Pattern', numbers: 'Numbers', maths: 'Factors and divisibility',
 };

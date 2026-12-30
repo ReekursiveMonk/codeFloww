@@ -32,17 +32,23 @@
     "python": {
       "file": "solution.py",
       "expectedOutput": "6\n",
-      "views": []
+      "views": [
+        "maths"
+      ]
     },
     "c": {
       "file": "solution.c",
       "expectedOutput": "6\n",
-      "views": []
+      "views": [
+        "maths"
+      ]
     },
     "cpp": {
       "file": "solution.cpp",
       "expectedOutput": "6\n",
-      "views": []
+      "views": [
+        "maths"
+      ]
     }
   }
 }
