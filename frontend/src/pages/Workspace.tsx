@@ -24,7 +24,7 @@ import { StackViz } from '../components/viz/StackViz';
 import { ControlFlowViz } from '../components/viz/ControlFlowViz';
 import { FlowMap } from '../components/viz/FlowMap';
 import { LoopViz } from '../components/viz/LoopViz';
-import { arrayViews } from '../core/arrays';
+import { arrayViews, hasLists as programHasLists } from '../core/arrays';
 import { callTree } from '../core/callTree';
 import { buildQuestions } from '../core/challenge';
 import { activeBranches, decisionsUpTo, pendingCheck } from '../core/controlFlow';
@@ -260,7 +260,7 @@ export function Workspace({ sample, preset }: { sample: Sample | null; preset?: 
   const branches = useMemo(() => activeBranches(trace, index), [trace, index]);
   const explanation = useMemo(() => explain(trace, index), [trace, index]);
   const hasCalls = useMemo(() => trace.steps.some((s) => s.event === 'call'), [trace]);
-  const hasLists = useMemo(() => trace.steps.some((s) => Object.values(s.heap).some((o) => o.type === 'list' || o.type === 'tuple')), [trace]);
+  const hasLists = useMemo(() => programHasLists(trace), [trace]);
   const hasLoops = trace.structure.loops.some((l) => l.bodyStart !== l.line);
 
   // The one picture that matters most for this program; everything else is detail.

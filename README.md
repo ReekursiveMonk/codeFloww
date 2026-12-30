@@ -88,8 +88,8 @@ On a phone the screen becomes three tabs (Code, Visualization, Details). Everyth
 | Language | Runs with | Recorded by | Image |
 | --- | --- | --- | --- |
 | Python | CPython 3.13 | the interpreter's own trace hook | `codeflow-sandbox:2` |
-| C | gcc, C17 | gdb, stopping at every statement | `codeflow-sandbox-c:2` |
-| C++ | g++, C++17 | gdb, with the libstdc++ printers | `codeflow-sandbox-cpp:3` |
+| C | gcc, C17 | gdb, stopping at every statement | `codeflow-sandbox-c:3` |
+| C++ | g++, C++17 | gdb, with the libstdc++ printers | `codeflow-sandbox-cpp:4` |
 | Java | JDK 21 | the JVM's debugger interface (JDI) | `codeflow-sandbox-java:1` |
 | JavaScript | Node 22 | the V8 inspector | `codeflow-sandbox-javascript:1` |
 
@@ -102,7 +102,9 @@ get a small executable folder, because their programs are native files.
 Good to know:
 
 - **C:** an array passed to a function is shown as the caller's own array, and memory from `malloc`, `calloc` or `realloc` as an array of the length asked for. A pointer into an array reads `&numbers[2]`; any other pointer is its address. Values a program never set are shown as they are in memory, which can be any number.
-- **C and C++:** one source file. Program variables outside functions are listed with `main`. Unions, bit fields and threads are shown only as far as gdb can read them.
+- **Unions (C and C++):** every member is shown as the shared memory reads at that step, because which member is meant is not recorded. A pointer in a union is shown as its text or address and is not followed.
+- **C++:** a pointer or reference to a base class shows the whole object by its real class, if the class has a virtual function. Without one, only the base part is known.
+- **C and C++:** one source file. Program variables outside functions are listed with `main`. Bit fields and threads are shown only as far as gdb can read them.
 - **Java:** one file; the class with `main` is found for you. Threads the program starts are not followed.
 - **JavaScript:** one script (CommonJS). Code after an `await` or inside timers is recorded as its own calls. Getters are never run.
 - An adjacency *matrix* is drawn as a table, not as a graph.
@@ -185,8 +187,8 @@ Docker Desktop must be running. From the project root:
 
 ```
 docker build -f backend/Dockerfile.sandbox            -t codeflow-sandbox:2 .
-docker build -f backend/Dockerfile.sandbox-c          -t codeflow-sandbox-c:2 .
-docker build -f backend/Dockerfile.sandbox-cpp        -t codeflow-sandbox-cpp:3 .
+docker build -f backend/Dockerfile.sandbox-c          -t codeflow-sandbox-c:3 .
+docker build -f backend/Dockerfile.sandbox-cpp        -t codeflow-sandbox-cpp:4 .
 docker build -f backend/Dockerfile.sandbox-java       -t codeflow-sandbox-java:1 .
 docker build -f backend/Dockerfile.sandbox-javascript -t codeflow-sandbox-javascript:1 .
 ```

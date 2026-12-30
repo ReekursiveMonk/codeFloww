@@ -342,7 +342,7 @@ def test_each_language_runs_in_its_own_image_with_the_same_lockdown():
         assert "--mount" not in command, f"{language}: no host path may be mounted"
         images[language] = command[-1]
     assert images == {"python": "codeflow-sandbox:2", "javascript": "codeflow-sandbox-javascript:1",
-                      "java": "codeflow-sandbox-java:1", "c": "codeflow-sandbox-c:2", "cpp": "codeflow-sandbox-cpp:3"}
+                      "java": "codeflow-sandbox-java:1", "c": "codeflow-sandbox-c:3", "cpp": "codeflow-sandbox-cpp:4"}
 
 
 def test_only_c_and_cpp_get_an_executable_scratch_area():
@@ -372,7 +372,7 @@ def test_availability_is_cached_per_language():
     box.language_availability("java")
     box.language_availability("cpp")
     images = [c[-1] for c in fake.commands("image")]
-    assert images == ["codeflow-sandbox-java:1", "codeflow-sandbox-cpp:3"]
+    assert images == ["codeflow-sandbox-java:1", "codeflow-sandbox-cpp:4"]
 
 
 def test_a_language_run_without_its_limits_is_discarded_with_its_build_command():

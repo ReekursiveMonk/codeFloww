@@ -320,6 +320,67 @@ int main() {
         nxt = next(f for f in head["fields"] if f["name"] == "next")["value"]
         self.assertEqual(last["heap"][str(nxt["id"])]["fields"][0]["value"]["v"], "2")
 
+    SHAPES = """struct Shape {
+    virtual int area() { return 0; }
+    virtual ~Shape() {}
+};
+struct Square : Shape {
+    int side;
+    Square(int s) : side(s) {}
+    int area() override { return side * side; }
+};
+int main() {
+    Shape *p = new Square(5);
+    Shape &r = *p;
+    int a = r.area();
+    return a - 25;
+}
+"""
+
+    def test_a_base_pointer_shows_the_one_object_it_points_at(self):
+        """`new Square(5)` was shown as an array of two Shapes, the second read from unrelated bytes."""
+        trace = self.assertValid(run("cpp", self.SHAPES))
+        for step in trace["steps"]:
+            for entry in step["heap"].values():
+                self.assertNotEqual(entry["type"], "list", "the program has no array")
+        last = trace["steps"][-1]
+        self.assertEqual(var(last, "p"), var(last, "r"), "pointer and reference name the same object")
+        square = last["heap"][str(var(last, "p")["id"])]
+        self.assertEqual(square["className"], "Square")
+        self.assertEqual([(f["name"], f["value"]["v"]) for f in square["fields"]], [("side", "5")])
+        inside = next(s for s in trace["steps"] if s["frames"][-1]["name"] == "Square::area")
+        self.assertEqual(var(inside, "this"), var(last, "p"), "the object keeps its identity inside its methods")
+
+    def test_without_type_information_the_pointer_type_is_shown_once(self):
+        source = "struct B {\n    int a = 1;\n};\nstruct D : B {\n    int b = 2;\n};\nint main() {\n    B *p = new D();\n    p->a = 9;\n    return 0;\n}\n"
+        last = self.assertValid(run("cpp", source))["steps"][-1]
+        shown = last["heap"][str(var(last, "p")["id"])]
+        self.assertEqual((shown["type"], shown.get("className")), ("object", "B"))
+        self.assertEqual([(f["name"], f["value"]["v"]) for f in shown["fields"]], [("a", "9")])
+
+    def test_new_array_is_still_an_array(self):
+        source = "struct P {\n    int x = 1;\n};\nint main() {\n    P *p = new P[3];\n    p[1].x = 8;\n    int *n = new int[2]{4, 5};\n    return 0;\n}\n"
+        last = self.assertValid(run("cpp", source))["steps"][-1]
+        cells = last["heap"][str(var(last, "p")["id"])]["items"]
+        self.assertEqual([last["heap"][str(c["id"])]["fields"][0]["value"]["v"] for c in cells], ["1", "8", "1"])
+        self.assertEqual(items(last, var(last, "n")), ["4", "5"])
+
+    def test_an_object_under_construction_is_never_taken_for_what_was_there_before(self):
+        source = ("struct S {\n    virtual int k() { return 0; }\n};\nstruct X : S {\n    int x = 11;\n};\nstruct Y : S {\n    int y = 22;\n};\n"
+                  "int f() {\n    X x;\n    return x.k();\n}\nint g() {\n    Y y;\n    return y.k();\n}\nint main() {\n    f();\n    g();\n    return 0;\n}\n")
+        trace = self.assertValid(run("cpp", source))
+        for step in trace["steps"]:
+            if any(f["name"] == "g" for f in step["frames"]):
+                self.assertNotIn("X", [o.get("className") for o in step["heap"].values()])
+
+    def test_multiple_inheritance_finds_the_whole_object(self):
+        source = ("struct A {\n    int a = 1;\n    virtual ~A() {}\n};\nstruct B {\n    int b = 2;\n    virtual ~B() {}\n};\n"
+                  "struct D : A, B {\n    int d = 3;\n};\nint main() {\n    D d;\n    B *p = &d;\n    p->b = 7;\n    return 0;\n}\n")
+        trace = self.assertValid(run("cpp", source))
+        step = next(s for s in reversed(trace["steps"]) if var(s, "p") and s["event"] == "line")
+        self.assertEqual(var(step, "p"), var(step, "d"))
+        self.assertEqual([f["value"]["v"] for f in step["heap"][str(var(step, "d")["id"])]["fields"]], ["1", "7", "3"])
+
     def test_segfault(self):
         source = "int main() {\n    int* p = nullptr;\n    *p = 3;\n    return 0;\n}\n"
         r = run("cpp", source)
@@ -413,6 +474,97 @@ int main(void) {
         self.assertEqual(var(last, "count")["v"], "1")
         self.assertEqual(var(last, "greeting")["v"], '"hi"')
         self.assertEqual(items(last, var(last, "name")), ["'A'", "'d'", "'a'", "'\\0'"])
+
+    def test_variables_declared_before_the_first_statement_are_shown(self):
+        """`int x;` at the top of a function was never shown, however often it was assigned."""
+        source = "int twice(int n) {\n    int r;\n    r = n * 2;\n    return r;\n}\nint main(void) {\n    int x;\n    x = 5;\n    x = twice(x);\n    return 0;\n}\n"
+        trace = self.assertValid(run("c", source))
+        self.assertEqual(var(trace["steps"][-1], "x")["v"], "10")
+        inside = next(s for s in trace["steps"] if s["event"] == "return")
+        self.assertEqual(var(inside, "r")["v"], "10")
+        entered = next(s for s in trace["steps"] if s["event"] == "call")
+        self.assertIsNone(var(entered, "r"), "at the call itself only the arguments exist")
+
+    def fields(self, step: dict, value: dict) -> dict:
+        entry = step["heap"][str(value["id"])]
+        return {f["name"]: f["value"].get("v") for f in entry["fields"]}
+
+    def test_a_union_shows_every_member_as_its_memory_reads(self):
+        source = """union Data {
+    int i;
+    float f;
+    char bytes[4];
+};
+int main(void) {
+    union Data u;
+    u.i = 65;
+    u.f = 2.5f;
+    return 0;
+}
+"""
+        trace = self.assertValid(run("c", source))
+        after_int = next(s for s in trace["steps"] if s["line"] == 9)
+        self.assertEqual(after_int["heap"][str(var(after_int, "u")["id"])]["className"], "union Data")
+        self.assertEqual(self.fields(after_int, var(after_int, "u"))["i"], "65")
+        text = next(f for f in after_int["heap"][str(var(after_int, "u")["id"])]["fields"] if f["name"] == "bytes")
+        self.assertEqual(items(after_int, text["value"])[0], "'A'")
+        last = trace["steps"][-1]
+        self.assertEqual(self.fields(last, var(last, "u"))["f"], "2.5")
+        self.assertEqual(self.fields(last, var(last, "u"))["i"], "1075838976", "the same four bytes, read as an int")
+
+    def test_types_without_a_name(self):
+        source = """typedef struct {
+    int x;
+} Point;
+struct Shape {
+    int kind;
+    union {
+        int side;
+        float radius;
+    };
+};
+int main(void) {
+    int before = 0;
+    Point p = {4};
+    struct Shape s = {1, {7}};
+    union { int a; char c; } u = {66};
+    s.radius = 1.5f;
+    return 0;
+}
+"""
+        last = self.assertValid(run("c", source))["steps"][-1]
+        self.assertEqual(last["heap"][str(var(last, "p")["id"])]["className"], "Point")
+        self.assertEqual(self.fields(last, var(last, "p")), {"x": "4"})
+        shape = self.fields(last, var(last, "s"))
+        self.assertEqual((shape["kind"], shape["radius"]), ("1", "1.5"))
+        self.assertIn("side", shape)
+        self.assertEqual(last["heap"][str(var(last, "u")["id"])]["className"], "union")
+        self.assertEqual(self.fields(last, var(last, "u")), {"a": "66", "c": "'B'"})
+
+    def test_a_pointer_in_a_union_is_not_followed(self):
+        source = """struct Node {
+    int kind;
+    union {
+        int number;
+        char *text;
+        struct Node *next;
+    } as;
+};
+int main(void) {
+    struct Node a = {0};
+    a.as.number = 5;
+    struct Node b = {1};
+    b.as.text = "hi";
+    return 0;
+}
+"""
+        last = self.assertValid(run("c", source))["steps"][-1]
+        def inner(name):
+            entry = last["heap"][str(var(last, name)["id"])]
+            return self.fields(last, next(f for f in entry["fields"] if f["name"] == "as")["value"])
+        self.assertEqual(inner("a"), {"number": "5", "text": "0x5", "next": "0x5"})
+        self.assertEqual(inner("b")["text"], '"hi"')
+        self.assertTrue(inner("b")["next"].startswith("0x"))
 
     def test_a_loop_variable_is_gone_between_passes(self):
         source = """int main(void) {

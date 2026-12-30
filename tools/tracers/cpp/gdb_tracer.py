@@ -24,6 +24,12 @@ How it records:
     function (a parameter `int a[]` is a pointer), or a block reserved with
     malloc or new[], whose length blocks.c noted. A pointer into the middle of
     one is shown as `&a[3]`. Any other pointer is shown as its address.
+  * What `new T` made is one object, whatever type the pointer has. A pointer
+    or reference to a base class shows the object by its real class, which the
+    object's own type information names.
+  * A union is one piece of memory: every member shows what that memory reads
+    as. Which member the program means is not recorded anywhere, so a pointer
+    in a union is not followed.
   * The program's global variables are listed with the outermost call, main.
 """
 from __future__ import annotations
@@ -157,8 +163,27 @@ def quote(text: str) -> str:
 
 
 def is_user_type(t) -> bool:
+    # A type without a name (`union { ... } u;`, `typedef struct { ... } P;`) is the program's own.
     name = t.name or t.tag or ""
-    return bool(name) and not name.startswith(("std::", "__gnu", "__"))
+    return not name.startswith(("std::", "__gnu", "__"))
+
+
+def class_name(t, written=None) -> str:
+    """A struct, class or union as the program names it. `written` is the type before typedefs are resolved."""
+    name = t.name or t.tag or (written.unqualified().name if written is not None else None) or ""
+    if t.code == gdb.TYPE_CODE_UNION:
+        return f"union {short_type(name)}".strip()
+    return short_type(name) if name else "struct"
+
+
+def derives_from(t, base) -> bool:
+    return any(f.is_base_class and (str(f.type.strip_typedefs()) == str(base) or derives_from(f.type.strip_typedefs(), base))
+               for f in t.fields())
+
+
+def last_name(name: str) -> str:
+    """`Square` in `shapes::Square<int>::~Square(int)`: the last part of a qualified name."""
+    return re.sub(r"<.*>", "", name.split("(")[0]).split("::")[-1].lstrip("~")
 
 
 ESCAPES = {0: "\\0", 9: "\\t", 10: "\\n", 13: "\\r", 39: "\\'", 92: "\\\\"}
@@ -211,6 +236,8 @@ class Reader:
         self.arrays: dict[int, tuple[dict, str, int, int, str]] = {}
         self.blocks = reserved_blocks()
         self.name = ""
+        self.function = ""  # the function whose variables are being read
+        self.in_union = 0
 
     def value(self, v, depth: int = 0) -> dict:
         try:
@@ -221,7 +248,11 @@ class Reader:
     def _value(self, v, depth: int) -> dict:
         t = v.type.strip_typedefs()
         if t.code == gdb.TYPE_CODE_REF or t.code == gdb.TYPE_CODE_RVALUE_REF:
-            return self._value(v.referenced_value(), depth)
+            v = v.referenced_value()
+            target = v.type.strip_typedefs()
+            if target.code == gdb.TYPE_CODE_STRUCT and is_user_type(target) and depth < MAX_DEPTH and not self.in_union:
+                return self.whole_object(v, target, depth, v.type)
+            return self._value(v, depth)
         scalar = read_scalar(v, t)
         if scalar is not None:
             return scalar
@@ -230,13 +261,15 @@ class Reader:
             address = int(v)
             if address == 0:
                 return prim("NoneType", NULL, short_type(str(v.type)))
+            if self.in_union:
+                return self.union_pointer(v, address, target)
             pointed = self.pointed(v, address, target, depth)
             if pointed is not None:
                 return pointed
             if target.code == gdb.TYPE_CODE_INT and (target.name or "") in ("char",):
                 return prim("str", quote(c_string(address)), "char*")
             if target.code == gdb.TYPE_CODE_STRUCT and is_user_type(target) and depth < MAX_DEPTH:
-                return self.struct(v.dereference(), address, target, depth)
+                return self.whole_object(v.dereference(), target, depth, v.type.strip_typedefs().target())
             return other(short_type(str(v.type)), hex(address))
         if t.code == gdb.TYPE_CODE_FUNC:
             return {"k": "func", "name": clip(str(v).split("<")[-1].rstrip(">").split("(")[0] or "function")}
@@ -247,11 +280,13 @@ class Reader:
             low, high = t.range()
             return self.array(v, address, t.target(), high - low + 1, short_type(str(v.type)), depth, low)
         if t.code in (gdb.TYPE_CODE_STRUCT, gdb.TYPE_CODE_UNION):
+            if self.in_union and not is_user_type(t):
+                return other(short_type(str(v.type)), "(not read inside a union)")
             printed = self.printed(v, t, address, depth)
             if printed is not None:
                 return printed
             if is_user_type(t):
-                return self.struct(v, address, t, depth)
+                return self.struct(v, address, t, depth, v.type)
             return other(short_type(str(v.type)), short_type(str(v.type)))
         return other(short_type(str(v.type)), str(v)[:MAX_TEXT])
 
@@ -286,8 +321,12 @@ class Reader:
         for start, (_, element, n, size, name) in self.arrays.items():
             if element == kind and name and start < address <= start + n * size and (address - start) % size == 0:
                 return other(short_type(str(v.type)), f"&{name}[{(address - start) // size}]")
-        size = self.blocks.get(address)
+        size, made_by = self.blocks.get(address, (None, None))
         if size is None or target.code == gdb.TYPE_CODE_VOID or not target.sizeof:
+            return None
+        if target.code == gdb.TYPE_CODE_STRUCT and (made_by == FROM_NEW or size % target.sizeof):
+            # One object, possibly of a larger class derived from `target`. Its
+            # size says nothing about how many `target` would fit in it.
             return None
         n = size // target.sizeof
         if n < 2 or depth >= MAX_DEPTH:
@@ -299,12 +338,43 @@ class Reader:
         self.heap[str(ident)] = entry
         return {"k": "ref", "id": ident}
 
-    def struct(self, v, address: int, t, depth: int) -> dict:
-        ident = heap_id(address, str(t))
+    def union_pointer(self, v, address: int, target) -> dict:
+        """A pointer inside a union: its text or its address, since it may really be another member's bytes."""
+        if target.code == gdb.TYPE_CODE_INT and (target.name or "") == "char":
+            try:
+                return prim("str", quote(c_string(address)), "char*")
+            except (gdb.MemoryError, gdb.error, OverflowError):
+                pass
+        return other(short_type(str(v.type)), hex(address))
+
+    def whole_object(self, v, t, depth: int, written) -> dict:
+        """The object `v` is, or is the base part of: `Shape *p = new Square(5)` points at a Square."""
+        # While an object is being built or destroyed, its type information is
+        # not set yet or no longer right, so `this` has the class whose
+        # constructor or destructor is running.
+        building = self.name == "this" and last_name(self.function) == last_name(t.name or "")
+        if not building:
+            try:
+                real = v.dynamic_type.strip_typedefs().unqualified()
+                if str(real) != str(t.unqualified()) and derives_from(real, t.unqualified()):
+                    whole = v.address.dynamic_cast(real.pointer()).dereference()
+                    return self.struct(whole, int(whole.address), real, depth)
+            except (gdb.MemoryError, gdb.error, RuntimeError):
+                pass  # no type information: the pointer's own type is all there is to go by
+        return self.struct(v, int(v.address), t, depth, written)
+
+    def struct(self, v, address: int, t, depth: int, written=None) -> dict:
+        t = t.unqualified()
+        key = str(t)
+        if not (t.name or t.tag):
+            # Unnamed types all read `struct {...}`; an outer and an inner one can share an address.
+            key += ",".join(f.name or "" for f in t.fields())
+        ident = heap_id(address, key)
         ref = {"k": "ref", "id": ident}
         if str(ident) in self.heap:
             return ref
-        self.heap[str(ident)] = {"type": "object", "className": short_type(t.name or t.tag or "struct"), "fields": []}
+        name = class_name(t, written)
+        self.heap[str(ident)] = {"type": "object", "className": name, "fields": []}
         fields: list[dict] = []
         truncated = False
 
@@ -314,6 +384,11 @@ class Reader:
                 if field.is_base_class:
                     collect(value.cast(field.type), field.type.strip_typedefs())
                     continue
+                if not field.name and hasattr(field, "bitpos") \
+                        and field.type.strip_typedefs().code in (gdb.TYPE_CODE_STRUCT, gdb.TYPE_CODE_UNION):
+                    # `union { int i; float f; };` in a struct: its members are used as the struct's own.
+                    members(value[field], field.type.strip_typedefs())
+                    continue
                 if not field.name or not hasattr(field, "bitpos") or field.name.startswith("_vptr"):
                     continue  # static members and the vtable pointer
                 if len(fields) >= MAX_ITEMS:
@@ -321,8 +396,16 @@ class Reader:
                     return
                 fields.append({"name": clip(field.name), "value": self.value(value[field.name], depth + 1)})
 
-        collect(v, t)
-        entry = {"type": "object", "className": short_type(t.name or t.tag or "struct"), "fields": fields}
+        def members(value, vtype) -> None:
+            union = vtype.code == gdb.TYPE_CODE_UNION
+            self.in_union += union
+            try:
+                collect(value, vtype)
+            finally:
+                self.in_union -= union
+
+        members(v, t)
+        entry = {"type": "object", "className": name, "fields": fields}
         if truncated:
             entry["truncated"] = True
         self.heap[str(ident)] = entry
@@ -376,15 +459,18 @@ class Reader:
         return self.store(address, name, entry)
 
 
-def reserved_blocks() -> dict[int, int]:
-    """Address and size of every block the program holds from malloc or new (blocks.c)."""
+FROM_NEW = 1  # blocks.c: made by `new T`, not by malloc or `new T[n]`
+
+
+def reserved_blocks() -> dict[int, tuple[int, int]]:
+    """Address, size and origin of every block the program holds from malloc or new (blocks.c)."""
     try:
         count = int(gdb.parse_and_eval("*(unsigned long*)&codeflow_block_count"))
         table = int(gdb.parse_and_eval("(unsigned long)&codeflow_blocks"))
-        raw = bytes(gdb.selected_inferior().read_memory(table, count * 16)) if count else b""
+        raw = bytes(gdb.selected_inferior().read_memory(table, count * 24)) if count else b""
     except (gdb.error, RuntimeError):
         return {}
-    return {a: n for a, n in struct.iter_unpack("<QQ", raw) if a}
+    return {a: (n, kind) for a, n, kind in struct.iter_unpack("<QQQ", raw) if a}
 
 
 # --------------------------------------------------------------- frames
@@ -434,6 +520,7 @@ def frame_locals(frame, frame_id: int, line: int, previous: int | None, argument
         block = frame.block()
     except RuntimeError:
         return []
+    reader.function = frame.name() or ""
     found: dict[str, dict] = {}
     blocks: list[list[str]] = []
     args: list[str] = []
@@ -456,8 +543,10 @@ def frame_locals(frame, frame_id: int, line: int, previous: int | None, argument
                     revealed.discard(key)
                 if key not in revealed:
                     d = symbol.line
-                    passed = previous is not None and line > d and (
-                        previous == d if d in CODE_LINES else previous < d)
+                    # At a call's first stop there is no previous line: what is
+                    # declared above it without a value (`int x;`) exists already.
+                    passed = line > d and (d not in CODE_LINES if previous is None else
+                                           previous == d if d in CODE_LINES else previous < d)
                     if not passed:
                         continue
                     revealed.add(key)

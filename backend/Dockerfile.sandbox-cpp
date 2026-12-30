@@ -1,7 +1,7 @@
 # The C++ execution sandbox for CodeFlow.
 #
 # Build from the PROJECT ROOT:
-#   docker build -f backend/Dockerfile.sandbox-cpp -t codeflow-sandbox-cpp:3 .
+#   docker build -f backend/Dockerfile.sandbox-cpp -t codeflow-sandbox-cpp:4 .
 #
 # g++ compiles the program (C++17, debug information, no optimisation) into the
 # executable scratch area /scratch, which the backend mounts for C and C++ only; gdb

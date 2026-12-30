@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import type { Trace } from '../../shared/trace';
-import { arrayViews } from '../src/core/arrays';
+import { arrayViews, hasLists, launchArguments } from '../src/core/arrays';
 import { callTree } from '../src/core/callTree';
 import { buildQuestions } from '../src/core/challenge';
 import { changesAt, findSwap, topFrame } from '../src/core/diff';
@@ -144,4 +144,48 @@ test('every challenge question is answerable and matches the next snapshot', () 
 test('tokenizer keeps every character', () => {
   const line = 'if numbers[mid] == target:  # "quoted" 42';
   assert.equal(tokenizeLine(line, 'python').map((t) => t.text).join(''), line);
+});
+
+// ------------------------------------------- recorded in the C, C++ and Java sandboxes
+
+const recorded = (id: string): Trace =>
+  assertTrace(JSON.parse(readFileSync(new URL(`./fixtures/lang/${id}.json`, import.meta.url), 'utf8')));
+
+test("Java's empty launch arguments are not a list of the program's", () => {
+  const stars = recorded('java-stars');
+  assert.notEqual(launchArguments(stars), null);
+  assert.equal(hasLists(stars), false, 'a pattern program has no list to draw');
+  stars.steps.forEach((_, i) => assert.deepEqual(arrayViews(stars, i), []));
+  // It is still a variable, shown as it is.
+  assert.equal(local(stars, 0, 'args'), '[]');
+
+  const sum = recorded('java-sum');
+  assert.equal(hasLists(sum), true);
+  const views = arrayViews(sum, sum.steps.length - 2);
+  assert.deepEqual(views.map((v) => [v.names, v.cells]), [[['numbers'], ['4', '8', '15']]], 'only the real array is drawn');
+});
+
+test('only a list Java passed in is left out', () => {
+  for (const id of ids) assert.equal(launchArguments(load(id)), null, id);
+  assert.equal(launchArguments(recorded('c-union')), null);
+  // The same list in a program that was given arguments, or that made it itself, is drawn.
+  const given = structuredClone(recorded('java-stars'));
+  for (const s of given.steps) for (const o of Object.values(s.heap)) {
+    if (o.type === 'list') o.items = [{ k: 'prim', t: 'str', v: '"a"' }];
+  }
+  assert.equal(hasLists(given), true);
+});
+
+test('a C++ object behind a base pointer is one object with its real class and fields', () => {
+  const shapes = recorded('cpp-shapes');
+  assert.equal(hasLists(shapes), false);
+  const at = shapes.steps.findIndex((s) => topFrame(s).name === 'main' && s.line === 19);
+  assert.equal(local(shapes, at, 'p'), 'Square(side=5)');
+});
+
+test('a union is shown with every member', () => {
+  const union = recorded('c-union');
+  const at = union.steps.findIndex((s) => s.line === 12);
+  assert.equal(local(union, at, 'u'), 'union Data(i=1075838976, f=2.5)');
+  assert.ok(union.steps.every((_, i) => explain(union, i).title.length > 0));
 });

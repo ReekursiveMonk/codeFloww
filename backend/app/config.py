@@ -24,9 +24,10 @@ LANGUAGE_IMAGES: dict[str, str] = {
     "javascript": "codeflow-sandbox-javascript:1",
     "java": "codeflow-sandbox-java:1",
     # C and C++ tags were raised when gdb was held to one thread: older images
-    # fail at random on machines with many processor cores.
-    "c": "codeflow-sandbox-c:2",
-    "cpp": "codeflow-sandbox-cpp:3",
+    # C and C++ tags are raised whenever their tracer changes what it records, so
+    # that an image built from older code is reported as missing instead of used.
+    "c": "codeflow-sandbox-c:3",
+    "cpp": "codeflow-sandbox-cpp:4",
 }
 
 # Where a language needs more than the defaults. These run a compiler or a

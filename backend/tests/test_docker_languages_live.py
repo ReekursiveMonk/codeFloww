@@ -8,8 +8,8 @@ project root with
 
     docker build -f backend/Dockerfile.sandbox-javascript -t codeflow-sandbox-javascript:1 .
     docker build -f backend/Dockerfile.sandbox-java       -t codeflow-sandbox-java:1 .
-    docker build -f backend/Dockerfile.sandbox-c          -t codeflow-sandbox-c:2 .
-    docker build -f backend/Dockerfile.sandbox-cpp        -t codeflow-sandbox-cpp:3 .
+    docker build -f backend/Dockerfile.sandbox-c          -t codeflow-sandbox-c:3 .
+    docker build -f backend/Dockerfile.sandbox-cpp        -t codeflow-sandbox-cpp:4 .
 
 (scripts/verify-phase2.cmd builds all five images). A language whose image is
 missing has every test here SKIPPED and listed under "SECURITY CHECKS NOT
@@ -141,6 +141,34 @@ def test_cpp_compiles_runs_and_records_real_values():
     assert body["result"] == "ok", body.get("error")
     assert body["stdout"] == "6\n"
     validate(body["trace"])
+
+
+@needs("cpp")
+def test_cpp_base_pointer_is_one_object_of_its_real_class():
+    body = run("cpp", "struct Shape {\n    virtual int area() { return 0; }\n    virtual ~Shape() {}\n};\n"
+                      "struct Square : Shape {\n    int side;\n    Square(int s) : side(s) {}\n"
+                      "    int area() override { return side * side; }\n};\n"
+                      "int main() {\n    Shape *p = new Square(5);\n    int a = p->area();\n    return a - 25;\n}\n")
+    assert body["result"] == "ok", body.get("error")
+    last = validate(body["trace"])["steps"][-1]
+    assert all(entry["type"] == "object" for entry in last["heap"].values())
+    p = next(v for v in last["frames"][0]["locals"] if v["name"] == "p")["value"]
+    shown = last["heap"][str(p["id"])]
+    assert shown["className"] == "Square"
+    assert [(f["name"], f["value"]["v"]) for f in shown["fields"]] == [("side", "5")]
+
+
+@needs("c")
+def test_c_union_and_variables_declared_first_are_recorded():
+    body = run("c", "union Data {\n    int i;\n    float f;\n};\nint main(void) {\n    int x;\n    union Data u;\n"
+                    "    x = 5;\n    u.i = x;\n    u.f = 2.5f;\n    return 0;\n}\n")
+    assert body["result"] == "ok", body.get("error")
+    last = validate(body["trace"])["steps"][-1]
+    values = {v["name"]: v["value"] for v in last["frames"][0]["locals"]}
+    assert values["x"]["v"] == "5"
+    shown = last["heap"][str(values["u"]["id"])]
+    assert shown["className"] == "union Data"
+    assert {f["name"]: f["value"]["v"] for f in shown["fields"]} == {"i": "1075838976", "f": "2.5"}
 
 
 def _matrix():

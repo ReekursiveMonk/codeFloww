@@ -36,9 +36,9 @@ docker build -f backend/Dockerfile.sandbox-javascript -t codeflow-sandbox-javasc
 >> "%OUT%\summary.txt" echo build-javascript exit %ERRORLEVEL%
 docker build -f backend/Dockerfile.sandbox-java -t codeflow-sandbox-java:1 . > "%OUT%\docker-build-java.txt" 2>&1
 >> "%OUT%\summary.txt" echo build-java       exit %ERRORLEVEL%
-docker build -f backend/Dockerfile.sandbox-c -t codeflow-sandbox-c:2 . > "%OUT%\docker-build-c.txt" 2>&1
+docker build -f backend/Dockerfile.sandbox-c -t codeflow-sandbox-c:3 . > "%OUT%\docker-build-c.txt" 2>&1
 >> "%OUT%\summary.txt" echo build-c          exit %ERRORLEVEL%
-docker build -f backend/Dockerfile.sandbox-cpp -t codeflow-sandbox-cpp:3 . > "%OUT%\docker-build-cpp.txt" 2>&1
+docker build -f backend/Dockerfile.sandbox-cpp -t codeflow-sandbox-cpp:4 . > "%OUT%\docker-build-cpp.txt" 2>&1
 >> "%OUT%\summary.txt" echo build-cpp        exit %ERRORLEVEL%
 
 echo [4/9] backend tests, including the live Docker security tests

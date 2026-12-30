@@ -48,6 +48,30 @@ export function lookup(frames: Frame[], name: string) {
   return (top.locals.find((v) => v.name === name) ?? frames[0].locals.find((v) => v.name === name))?.value;
 }
 
+/**
+ * The list Java hands to `main(String[] args)`. CodeFlow starts every program
+ * without arguments, so it is empty and says nothing about the program: it stays
+ * among the variables but is not drawn, and does not make a program one about lists.
+ * Null for every other language, and for a list the program made itself.
+ */
+export function launchArguments(trace: Trace): number | null {
+  const first = trace.steps[0];
+  if (trace.language !== 'java' || first?.frames[0]?.name !== 'main') return null;
+  for (const { value } of first.frames[0].locals) {
+    if (value.k !== 'ref') continue;
+    const list = first.heap[String(value.id)];
+    if (list?.type === 'list' && list.label === 'String[]' && list.items.length === 0) return value.id;
+  }
+  return null;
+}
+
+/** Whether the program ever had a list to draw. */
+export function hasLists(trace: Trace): boolean {
+  const args = launchArguments(trace);
+  return trace.steps.some((s) => Object.entries(s.heap).some(([id, o]) =>
+    (o.type === 'list' || o.type === 'tuple') && Number(id) !== args));
+}
+
 export function arrayViews(trace: Trace, index: number, hints: ViewHints = {}): ArrayView[] {
   const step = trace.steps[index];
   if (!step) return [];
@@ -61,13 +85,14 @@ export function arrayViews(trace: Trace, index: number, hints: ViewHints = {}): 
     }
   }
 
+  const args = launchArguments(trace);
   const changes = changesAt(trace, index);
   const previous = trace.steps[index - 1];
   const views: ArrayView[] = [];
 
   for (const [objectId, aliases] of [...names].sort((a, b) => a[0] - b[0])) {
     const object = step.heap[String(objectId)];
-    if (!object || (object.type !== 'list' && object.type !== 'tuple')) continue;
+    if (!object || (object.type !== 'list' && object.type !== 'tuple') || objectId === args) continue;
     const cells = object.items.map((i) => formatValue(i, step.heap));
     const numbers = object.items.map((i) =>
       i.k === 'prim' && (i.t === 'int' || i.t === 'float') ? Number(i.v) : NaN);
