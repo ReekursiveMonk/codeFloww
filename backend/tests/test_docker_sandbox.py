@@ -8,6 +8,8 @@ from __future__ import annotations
 
 import json
 import subprocess
+import sys
+from dataclasses import replace
 
 import pytest
 
@@ -164,6 +166,56 @@ def test_timeout_force_removes_the_container():
     assert outcome.kind == "timeout"
     removals = fake.commands("rm")
     assert removals and "--force" in removals[0], "a stuck container must be removed"
+
+
+def lingering_docker(printed: str):
+    """subprocess.run itself, with a client that prints `printed` and then never exits.
+
+    What the host sees when the PC goes to sleep, or Docker is slow to clean up,
+    after the program has finished: the answer has arrived, the client has not
+    returned. A real process, because what a timeout keeps of the output is
+    Python's behaviour and differs between Windows and Linux.
+    """
+    removed: list[list[str]] = []
+
+    def run(command, **kwargs):
+        if command[1] != "run":
+            if command[1] == "rm":
+                removed.append(command)
+            return subprocess.CompletedProcess(command, 0, "27.0.1", "")
+        script = "import sys, time; sys.stdout.write(sys.argv[1]); sys.stdout.flush(); time.sleep(60)"
+        return subprocess.run([sys.executable, "-I", "-c", script, printed], **kwargs)
+
+    run.removed = removed
+    return run
+
+
+def run_lingering(printed: str):
+    fake = lingering_docker(printed)
+    box = DockerSandbox(Settings(limits=Limits(kill_grace_seconds=2)), run_command=fake, probe_ttl_seconds=0)
+    outcome = box.run(replace(JOB, wall_clock_seconds=1))
+    assert fake.removed and "--force" in fake.removed[0], "the container must be removed either way"
+    return outcome
+
+
+def test_a_result_that_arrived_before_the_deadline_is_not_thrown_away():
+    body = {**GUARDED, "result": "truncated", "trace": {"x": 1}}
+    outcome = run_lingering(json.dumps(body))
+    assert outcome.kind == "completed", outcome.detail
+    assert outcome.payload == body
+
+
+@pytest.mark.parametrize("printed", ["", '{"result": "ok", "trace": {"st', "[1, 2]", "null"])
+def test_anything_less_than_a_whole_result_at_the_deadline_is_still_a_timeout(printed):
+    outcome = run_lingering(printed)
+    assert outcome.kind == "timeout"
+    assert outcome.payload is None
+
+
+def test_a_result_kept_at_the_deadline_must_still_report_its_limits():
+    outcome = run_lingering(json.dumps({"result": "ok", "trace": {"x": 1}, "limitsApplied": ["cpu"]}))
+    assert outcome.kind == "sandbox_error"
+    assert outcome.payload is None
 
 
 def test_sigkill_without_output_is_treated_as_out_of_memory():

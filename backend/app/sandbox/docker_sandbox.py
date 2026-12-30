@@ -47,6 +47,20 @@ def missing_limits(payload: dict) -> list[str]:
         missing.append("wall_clock")
     return missing
 
+
+def _received(output: str | bytes | None) -> str:
+    """What a timed-out client had already printed. Text on Windows, bytes elsewhere."""
+    return output.decode("utf-8", "replace") if isinstance(output, bytes) else output or ""
+
+
+def _is_whole_result(stdout: str) -> bool:
+    """Whether this is a complete result, not nothing and not the start of one."""
+    try:
+        return isinstance(json.loads(stdout), dict)
+    except json.JSONDecodeError:
+        return False
+
+
 CommandRunner = Callable[..., subprocess.CompletedProcess]
 
 
@@ -173,14 +187,20 @@ class DockerSandbox:
                 timeout=deadline,
                 **_TEXT,
             )
-        except subprocess.TimeoutExpired:
+        except subprocess.TimeoutExpired as exc:
             # The docker client gave up; the container may still be alive.
             self._force_remove(name)
-            return SandboxOutcome(
-                kind="timeout",
-                duration_ms=int((time.monotonic() - started) * 1000),
-                detail=f"No result within {deadline} seconds.",
-            )
+            received = _received(exc.stdout)
+            if not _is_whole_result(received):
+                return SandboxOutcome(
+                    kind="timeout",
+                    duration_ms=int((time.monotonic() - started) * 1000),
+                    detail=f"No result within {deadline} seconds.",
+                )
+            # The runner had already answered, and only the client was late to
+            # exit: the computer slept, or Docker was slow to remove the
+            # container. The answer goes through every check below, like any other.
+            finished = subprocess.CompletedProcess(exc.cmd, None, received, _received(exc.stderr))
         except (OSError, ValueError) as exc:
             self._force_remove(name)
             return SandboxOutcome(kind="sandbox_error", detail=f"{type(exc).__name__}: {exc}")
