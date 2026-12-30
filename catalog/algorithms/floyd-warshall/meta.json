@@ -1,0 +1,41 @@
+{
+  "id": "floyd-warshall",
+  "name": "Floyd-Warshall",
+  "category": "Graphs",
+  "topics": [
+    "all-pairs shortest path",
+    "dynamic programming",
+    "weighted graph"
+  ],
+  "dataStructures": [
+    "graph",
+    "adjacency matrix"
+  ],
+  "related": [
+    "dijkstra",
+    "bellman-ford"
+  ],
+  "aliases": [],
+  "difficulty": "intermediate",
+  "description": "Improves a table of distances between every pair of nodes by allowing each node in turn as a stop on the way.",
+  "complexity": {
+    "time": {
+      "best": "O(V³)",
+      "average": "O(V³)",
+      "worst": "O(V³)"
+    },
+    "space": "O(V²)"
+  },
+  "capabilities": [
+    "table"
+  ],
+  "implementations": {
+    "python": {
+      "file": "solution.py",
+      "expectedOutput": "[[0, 3, 4], [3, 0, 1], [2, 5, 0]]\n",
+      "views": [
+        "table"
+      ]
+    }
+  }
+}

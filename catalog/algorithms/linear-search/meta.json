@@ -1,0 +1,50 @@
+{
+  "id": "linear-search",
+  "name": "Linear search",
+  "category": "Searching",
+  "topics": [
+    "searching",
+    "sequential search"
+  ],
+  "dataStructures": [
+    "array"
+  ],
+  "related": [
+    "binary-search",
+    "jump-search"
+  ],
+  "aliases": [
+    "sequential search"
+  ],
+  "difficulty": "beginner",
+  "description": "Checks each position in turn until the value is found or the list ends.",
+  "complexity": {
+    "time": {
+      "best": "O(1)",
+      "average": "O(n)",
+      "worst": "O(n)"
+    },
+    "space": "O(1)"
+  },
+  "capabilities": [
+    "array"
+  ],
+  "implementations": {
+    "python": {
+      "file": "solution.py",
+      "expectedOutput": "3\n",
+      "views": []
+    },
+    "javascript": {
+      "file": "solution.js",
+      "expectedOutput": "3\n",
+      "views": []
+    },
+    "c": {
+      "file": "solution.c",
+      "expectedOutput": "3\n",
+      "views": []
+    }
+  },
+  "sample": "linear-search"
+}

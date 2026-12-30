@@ -307,8 +307,21 @@ production.
 The alternative — the backend shelling out to Node — would have made Node a
 backend runtime dependency, which is worse.
 
-No AI is involved. `ExplainResponse.source` is `"rules"`, and a test asserts
-nothing may claim an AI source unless an AI engine actually produced it.
+No AI is involved in `/api/explain`. `ExplainResponse.source` is `"rules"`, and
+a test asserts nothing may claim an AI source unless an AI engine actually
+produced it.
+
+### AI answers
+
+`/api/ai/*` is separate from execution and from `/api/explain`.
+`app/ai_providers.py` talks to the provider (Groq, through its official async
+SDK) and turns every failure into one sentence for the learner. `app/ai.py`
+builds the prompt from the program and its recording up to the current step,
+never later, and checks the answer: a number that is not in those facts, or a
+value a variable never held, withholds it and the rules' explanation is shown
+instead. `POST /api/ai/ask` takes `{trace, stepIndex, question}`; the trace is
+validated first, like any other. The key is read from `backend/.env` without
+being put in the process environment, so no child process inherits it.
 
 ---
 
@@ -403,6 +416,173 @@ confirms neither value moved before the next comparison.
 Every algorithm has edge-case fixtures (empty list, duplicates, sorted input,
 an error, and for searches a missing target) recorded by the real recorder.
 
+## 5f. Stage 6.0: groundwork for more languages and for objects
+
+### The trace contract grew, and stayed at version 1
+
+Every change is optional or a new member of a union, so each trace recorded
+before Stage 6.0 is still valid and means exactly what it meant. The 13 sample
+recordings and the 31 earlier test fixtures were re-recorded with the new
+recorder and came out byte-identical.
+
+| Addition | Why |
+| --- | --- |
+| `language` may be `javascript`, `java` or `cpp` | Adapters for them come in 6.2 to 6.4. (`c` was added later the same way.) |
+| `label` on a primitive value or a list | Keeps the source language's own type name (`double`, `int[]`, `std::vector<int>`). Python never sets it. |
+| Heap type `object` (`className`, `fields`, `truncated?`) | Instances of classes the program defined, so linked lists, trees and graphs built from classes can be seen. |
+| Outermost frame named by the language | Python's is always `<module>` and the validator still insists on it; the other languages start in a named entry function such as `main`. |
+
+A version bump was not needed: nothing old changes meaning, and the backend and
+frontend ship together, so no reader ever meets a newer trace than it knows.
+
+### Reading an instance without running its code
+
+The recorder opens an instance only when every class in its method resolution
+order (apart from `object`) was defined by the recorded program, has plain
+`type` as its metaclass, and defines none of `__getattribute__`, `__getattr__`
+or a replacement `__dict__`. Fields are then read through the C-level
+descriptors CPython itself uses: the instance-dict getset descriptor and slot
+member descriptors. No property, getter, `__repr__`, `__eq__` or `__hash__` ever
+runs. Anything else is shown as `<ClassName>`, as before. Fields are capped at
+100 (`truncated`), nesting at the existing depth of 6, and cycles end at the
+first repeat. The type objects and descriptor types used for these checks are
+captured when the recorder is imported, so a program that reassigns
+`builtins.type` or the `types` module cannot change them.
+
+Exceptions are described the same way. An exception's message is produced by
+CPython's own `__str__` only when every class in its chain is built into
+CPython (none defined in Python code) and its arguments and stored fields are
+plain builtin values; the message is then exactly Python's. Otherwise it is
+built from the arguments as `BaseException.__str__` would build it, with any
+value that is not plain shown as `<TypeName>`. A program's own `__str__` or
+`__repr__`, on the exception or on anything passed to it, is never called. This
+covers the recorder, the sandbox runner's report for exceptions derived directly
+from `BaseException` (which escape the recorder), and the runner's last-resort
+handler, which logs only the exception's name and frames instead of
+`traceback.format_exc()`. The trade-off: when a program overrides `__str__`,
+CodeFlow shows the message built from the exception's arguments, not the custom
+text.
+
+Two older paths that could run a program's code while it was being recorded
+were closed at the same time: the function check used `isinstance` (which reads
+`__class__` through a custom `__getattribute__`), and sets were sorted by
+`repr` of every element. Neither changed any existing recording.
+
+### One image and one set of limits per language
+
+`backend/app/config.py` names an image per language and the limits a language
+needs beyond the defaults. Python's limits are exactly the defaults, and its
+image moved to `codeflow-sandbox:2` because the recorder inside it changed. The
+other entries are placeholders and are never used until their language passes
+its tests in Docker; their limits are provisional until benchmarked.
+
+| Language | Planned base image | Published compressed size (linux/amd64) |
+| --- | --- | --- |
+| JavaScript | `node:22-slim` | about 76 to 80 MB |
+| Java | `eclipse-temurin:21-jdk` | about 200 MB |
+| C++ | `debian:bookworm-slim` + `g++`, `gdb`, `clang` from apt | not published as one image; to be measured in 6.4. For scale, the official `gcc` image alone is about 475 to 525 MB |
+
+These are download sizes from Docker Hub's listings; unpacked images are larger.
+Nothing has been downloaded yet.
+
+### Java feasibility (measured outside Docker, JDK 21)
+
+A small tracer using the JDK's own debugging interface (`com.sun.jdi`, no
+extra packages) launched a program compiled with `javac -g`, stepped it line by
+line and read real values: `int` and `String` locals, an `int[]`'s elements, and
+each recursive call of a factorial as its own frame. 22 line steps took 572 ms
+end to end. Peak memory was about 51 MB for the tracer JVM and 38 MB for the
+traced JVM (`-Xmx64m`), and about 69 to 86 MB for `javac`. A 512 MB container
+limit is therefore comfortable; the real benchmark inside Docker belongs to
+6.3.
+
+## 5g. Stage 6.1: Write your own code
+
+`#/playground` opens the same workspace with no example: the learner's own
+program, a language picker, Visualize, and then the usual playback, panels and
+Explore/Challenge modes. It reuses `pages/Workspace.tsx` rather than copying it;
+`Workspace` now takes `sample: Sample | null`, and `null` means "your own code".
+Examples behave exactly as before.
+
+Until the program has been run, nothing about a run is shown: no step counter,
+step card, lists, decisions, variables or flow map. Internally the component
+keeps a one-step placeholder trace only so its hooks run in the same order;
+it is never displayed, because without a recording the workspace is "stale" and
+stale hides every view of a trace. Every step shown afterwards is the backend's
+recording of that exact program.
+
+What is kept between visits, in this browser only (`localStorage`,
+`codeflow-playground`): the code for each language, the selected language and
+the program's input. Never a recording: after a reload the program has to be
+run again. Damaged or oversized stored drafts are ignored
+(`core/playground.ts`).
+
+JavaScript, Java and C++ can be selected and edited, each with its own draft,
+and are clearly marked as not runnable until their adapters pass their tests.
+On narrow screens the playground opens on the Code tab and moves to the visual
+tab after a run.
+
+## 5h. Stage 6.2: dedicated algorithm views (plug-ins), starting with Fibonacci
+
+`frontend/src/core/visualizers/` holds one plug-in per algorithm. A plug-in is
+two pure functions over a recorded trace:
+
+- `detect(trace, { hints })` looks at the whole recording once and returns its
+  evidence (which list, variable or function the algorithm lives in), or null.
+  It recognises an algorithm from what the values did, checked at every
+  relevant step, so it works on code typed into "Write your own code".
+- `view(trace, index, evidence)` gives the picture at one step, from the
+  recording up to that step only. Previous, Next, Play and Pause change only the
+  index; stepping back shows exactly what was true then.
+
+Drawing lives in `components/algo/`. `registry.ts` lists the plug-ins in the
+order they are tried; adding an algorithm means adding a plug-in and a panel.
+Sorting and searching are registered there too, still switched on by their
+examples' hints and drawn exactly as before.
+
+**Fibonacci** recognises three ways programs build the sequence, each checked
+against every relevant step, with one counterexample ruling it out (numbers
+are compared exactly, as BigInt):
+
+| Mode | Recognised when | Sequence cards | The addition |
+| --- | --- | --- | --- |
+| list | a list's appended (or written) items each equal the sum of the two items before them | the list's recorded items | the two items before the new one |
+| variable | a variable's successive values each equal the sum of its two previous values | the values it held, in order | the two previous values, named after the variables that held them |
+| recursion | a function of one whole number whose recorded results satisfy f(n) = f(n-1) + f(n-2), and which calls itself | f(k) the first time a call returns it; unknown ones are `?` | the results the call received from its own two calls |
+
+On the step before an addition, the two inputs are highlighted and the result
+is shown as `?`: it does not exist yet. On the addition's step the result
+appears and the new card animates in (no animation with reduced motion).
+When recursion computes a number it already had, it is labelled as repeated,
+not shown as new. Beside the cards: the line that ran and the whole-number
+variables at that step.
+
+When a dedicated view applies it becomes the main visual; the lists, stack
+frames, decisions and loops it replaces stay under "More details".
+
+A 14th example, "Fibonacci sequence (loop)", was added; the recursive
+"Fibonacci" example is unchanged. Detection was checked against every recording:
+only the Fibonacci programs match, and a list that follows the rule and then
+breaks it once does not.
+
+## 5i. Five languages
+
+`tools/tracers/lang_runner.py` runs inside every non-Python image and speaks the
+Python runner's protocol: one JSON job in, one JSON result out. It compiles,
+starts the language's tracer in its own process group with its own limits, reads
+the program's loops and branches from its syntax (`clike_structure.py`), and
+assembles the trace.
+
+- **C and C++** (`cpp/gdb_tracer.py`): breakpoints on every statement address of the program's own file; values are read from memory, no program code is called. `cpp/blocks.c` is linked in with `--wrap` and notes the address and size of every block from `malloc` or `new`, the only way to know a dynamic array's length. The program gets five eighths of the memory limit, so asking for too much fails as it does on a real machine (`malloc` returns NULL, `new` throws) instead of taking the recorder down with it. A program the kernel kills is reported as out of memory, never as finished.
+- **Java** (`java/Tracer.java`): JDI breakpoints on every line location; collections are read from their fields, no method is invoked.
+- **JavaScript** (`javascript/tracer.mjs`): the inspector over loopback inside the container. While an answer is due, a tiny request goes out each millisecond; without it, TCP's delayed acknowledgement costs 40 ms per step and long programs ran out of time.
+
+`backend/tests/language_programs.py` holds ten programs per language with the
+output, values, errors and return values each must show. They run through the
+tracers directly (`tools/tracers/tests`) and inside the real containers
+(`backend/tests/test_docker_languages_live.py`), which also probes each
+container for network, file system and execution rights.
+
 ## 6. Phase plan
 
 ### Phase 1 — Frontend (complete)
@@ -460,3 +640,12 @@ Each phase is reviewed and approved before the next begins.
 | The browser re-validates traces from the network | The backend protects the browser from a broken recorder; the browser protects the user from a broken backend. |
 | A run missing a required limit is discarded | The runner's report is only worth something if a result depends on it. |
 | Host-runner limit tests skip on Windows, loudly | The runner never runs on a Windows host in production; the same properties are verified inside the container instead. |
+
+## 8. Performance items for later review
+
+Recorded so they are not lost; none blocks correctness.
+
+| Item | Seen | Detail | Likely remedies |
+| --- | --- | --- | --- |
+| Production bundle over Vite's 500 KB warning | Stage 6.2 Windows build: about 755 KB (one JavaScript chunk) | Every example recording (14 JSON traces) is bundled into the main chunk, together with the landing page, the workspace and the background effects. The page works, but first load downloads all of it. | Load each example's recording only when it is opened (dynamic import); split the landing page and the workspace into separate chunks; load the particle background separately. Then set a size budget so growth is noticed. |
+| Frame time on slow CPUs | Stage 2 (landing) and Stage 3 (workspace), measured at 4x CPU slowdown | At normal speed scrolling and stepping hold 60 fps. At 4x slowdown some views took 30 to 36 ms per frame, above the 33 ms target. | Covered by the planned performance stage: fewer re-renders per step, lighter background effects on slow devices. |

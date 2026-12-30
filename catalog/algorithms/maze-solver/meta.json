@@ -1,0 +1,44 @@
+{
+  "id": "maze-solver",
+  "name": "Maze solver (backtracking)",
+  "category": "Recursion & Backtracking",
+  "topics": [
+    "backtracking",
+    "path finding",
+    "grid",
+    "flood fill"
+  ],
+  "dataStructures": [
+    "grid"
+  ],
+  "related": [
+    "dfs",
+    "n-queens"
+  ],
+  "aliases": [
+    "rat in a maze"
+  ],
+  "difficulty": "intermediate",
+  "description": "Tries each direction from the current cell, marks the cells on the path, and un-marks a cell when every direction from it fails.",
+  "complexity": {
+    "time": {
+      "best": "O(rows·cols)",
+      "average": "O(rows·cols)",
+      "worst": "O(rows·cols)"
+    },
+    "space": "O(rows·cols)"
+  },
+  "capabilities": [
+    "grid",
+    "call-stack"
+  ],
+  "implementations": {
+    "python": {
+      "file": "solution.py",
+      "expectedOutput": "True [[1, 0, 0], [1, 1, 1], [0, 0, 1]]\n",
+      "views": [
+        "table"
+      ]
+    }
+  }
+}

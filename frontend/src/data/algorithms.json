@@ -1,0 +1,2762 @@
+[
+ {
+  "id": "activity-selection",
+  "name": "Activity selection (greedy)",
+  "category": "Greedy & Other Techniques",
+  "topics": [
+   "greedy",
+   "intervals",
+   "scheduling"
+  ],
+  "dataStructures": [
+   "array"
+  ],
+  "related": [
+   "greedy-coins"
+  ],
+  "aliases": [
+   "interval scheduling"
+  ],
+  "difficulty": "beginner",
+  "description": "Sorts activities by finishing time and keeps each one that starts after the last kept one finished.",
+  "complexity": {
+   "time": {
+    "best": "O(n log n)",
+    "average": "O(n log n)",
+    "worst": "O(n log n)"
+   },
+   "space": "O(n)"
+  },
+  "capabilities": [
+   "array"
+  ],
+  "implementations": {
+   "python": {
+    "code": "activities = [(1, 3), (2, 5), (4, 6), (6, 8), (5, 7)]\nactivities.sort(key=lambda a: a[1])\nchosen = []\nlast_end = 0\nfor start, end in activities:\n    if start >= last_end:\n        chosen.append((start, end))\n        last_end = end\nprint(chosen)\n",
+    "expectedOutput": "[(1, 3), (4, 6), (6, 8)]\n",
+    "views": []
+   }
+  }
+ },
+ {
+  "id": "avl-tree",
+  "name": "AVL tree insertion",
+  "category": "Trees",
+  "topics": [
+   "self-balancing tree",
+   "rotations",
+   "binary search tree",
+   "height balance"
+  ],
+  "dataStructures": [
+   "AVL tree",
+   "binary search tree"
+  ],
+  "related": [
+   "bst-insert-search"
+  ],
+  "aliases": [
+   "AVL"
+  ],
+  "difficulty": "advanced",
+  "description": "A binary search tree that rotates after an insert whenever one side becomes more than one level taller than the other, keeping lookups logarithmic.",
+  "complexity": {
+   "time": {
+    "best": "O(log n)",
+    "average": "O(log n)",
+    "worst": "O(log n)"
+   },
+   "space": "O(h)"
+  },
+  "capabilities": [
+   "tree",
+   "call-stack"
+  ],
+  "implementations": {
+   "python": {
+    "code": "class Node:\n    def __init__(self, key):\n        self.key = key\n        self.left = None\n        self.right = None\n        self.height = 1\n\ndef height(n):\n    return n.height if n else 0\n\ndef rotate_right(y):\n    x = y.left\n    y.left = x.right\n    x.right = y\n    y.height = 1 + max(height(y.left), height(y.right))\n    x.height = 1 + max(height(x.left), height(x.right))\n    return x\n\ndef rotate_left(x):\n    y = x.right\n    x.right = y.left\n    y.left = x\n    x.height = 1 + max(height(x.left), height(x.right))\n    y.height = 1 + max(height(y.left), height(y.right))\n    return y\n\ndef insert(node, key):\n    if node is None:\n        return Node(key)\n    if key < node.key:\n        node.left = insert(node.left, key)\n    else:\n        node.right = insert(node.right, key)\n    node.height = 1 + max(height(node.left), height(node.right))\n    balance = height(node.left) - height(node.right)\n    if balance > 1 and key < node.left.key:\n        return rotate_right(node)\n    if balance < -1 and key > node.right.key:\n        return rotate_left(node)\n    if balance > 1:\n        node.left = rotate_left(node.left)\n        return rotate_right(node)\n    if balance < -1:\n        node.right = rotate_right(node.right)\n        return rotate_left(node)\n    return node\n\nroot = None\nfor key in [10, 20, 30]:\n    root = insert(root, key)\nprint(root.key, root.left.key, root.right.key)\n",
+    "expectedOutput": "20 10 30\n",
+    "views": [
+     "binary-tree"
+    ]
+   }
+  }
+ },
+ {
+  "id": "bellman-ford",
+  "name": "Bellman-Ford",
+  "category": "Graphs",
+  "topics": [
+   "shortest path",
+   "weighted graph",
+   "negative weights",
+   "edge relaxation"
+  ],
+  "dataStructures": [
+   "graph",
+   "edge list"
+  ],
+  "related": [
+   "dijkstra",
+   "floyd-warshall"
+  ],
+  "aliases": [],
+  "difficulty": "intermediate",
+  "description": "Relaxes every edge V − 1 times, which finds shortest distances even with negative edge weights, and can detect a negative cycle.",
+  "complexity": {
+   "time": {
+    "best": "O(V·E)",
+    "average": "O(V·E)",
+    "worst": "O(V·E)"
+   },
+   "space": "O(V)"
+  },
+  "capabilities": [
+   "graph",
+   "table"
+  ],
+  "implementations": {
+   "python": {
+    "code": "edges = [(0, 1, 4), (0, 2, 5), (1, 2, -3), (2, 3, 4)]\nnodes = 4\ndist = [99] * nodes\ndist[0] = 0\nfor _ in range(nodes - 1):\n    for u, v, w in edges:\n        if dist[u] + w < dist[v]:\n            dist[v] = dist[u] + w\nprint(dist)\n",
+    "expectedOutput": "[0, 4, 1, 5]\n",
+    "views": [
+     "table"
+    ]
+   }
+  }
+ },
+ {
+  "id": "bfs",
+  "name": "Breadth-first search",
+  "category": "Graphs",
+  "topics": [
+   "graph traversal",
+   "shortest path in unweighted graph",
+   "queue",
+   "level order"
+  ],
+  "dataStructures": [
+   "graph",
+   "queue",
+   "adjacency list"
+  ],
+  "related": [
+   "dfs",
+   "dijkstra",
+   "level-order-traversal"
+  ],
+  "aliases": [
+   "BFS"
+  ],
+  "difficulty": "beginner",
+  "description": "Visits a graph level by level from a start node, using a queue, so nodes are reached in order of how many edges away they are.",
+  "complexity": {
+   "time": {
+    "best": "O(V + E)",
+    "average": "O(V + E)",
+    "worst": "O(V + E)"
+   },
+   "space": "O(V)"
+  },
+  "capabilities": [
+   "graph"
+  ],
+  "implementations": {
+   "python": {
+    "code": "graph = {\n    'A': ['B', 'C'],\n    'B': ['A', 'D', 'E'],\n    'C': ['A', 'F'],\n    'D': ['B'],\n    'E': ['B', 'F'],\n    'F': ['C', 'E'],\n}\nvisited = ['A']\nqueue = ['A']\nwhile queue:\n    node = queue.pop(0)\n    for neighbour in graph[node]:\n        if neighbour not in visited:\n            visited.append(neighbour)\n            queue.append(neighbour)\nprint(visited)\n",
+    "expectedOutput": "['A', 'B', 'C', 'D', 'E', 'F']\n",
+    "views": [
+     "graph"
+    ]
+   },
+   "javascript": {
+    "code": "const graph = {\n  A: ['B', 'C'],\n  B: ['A', 'D', 'E'],\n  C: ['A', 'F'],\n  D: ['B'],\n  E: ['B', 'F'],\n  F: ['C', 'E'],\n};\nconst visited = ['A'];\nconst queue = ['A'];\nwhile (queue.length > 0) {\n  const node = queue.shift();\n  for (const next of graph[node]) {\n    if (!visited.includes(next)) {\n      visited.push(next);\n      queue.push(next);\n    }\n  }\n}\nconsole.log(visited.join(' '));\n",
+    "expectedOutput": "A B C D E F\n",
+    "views": [
+     "graph"
+    ]
+   },
+   "java": {
+    "code": "import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Map<Integer, List<Integer>> graph = new HashMap<>();\n        graph.put(0, List.of(1, 2));\n        graph.put(1, List.of(0, 3));\n        graph.put(2, List.of(0, 3));\n        graph.put(3, List.of(1, 2));\n        List<Integer> visited = new ArrayList<>();\n        ArrayDeque<Integer> queue = new ArrayDeque<>();\n        visited.add(0);\n        queue.add(0);\n        while (!queue.isEmpty()) {\n            int node = queue.poll();\n            for (int next : graph.get(node)) {\n                if (!visited.contains(next)) {\n                    visited.add(next);\n                    queue.add(next);\n                }\n            }\n        }\n        System.out.println(visited);\n    }\n}\n",
+    "expectedOutput": "[0, 1, 2, 3]\n",
+    "views": [
+     "graph"
+    ]
+   },
+   "c": {
+    "code": "#include <stdio.h>\n#include <stdbool.h>\n\nint main(void) {\n    int edges[5][5] = {\n        {0, 1, 1, 0, 0},\n        {1, 0, 0, 1, 0},\n        {1, 0, 0, 1, 0},\n        {0, 1, 1, 0, 1},\n        {0, 0, 0, 1, 0},\n    };\n    bool visited[5] = {true};\n    int queue[5] = {0};\n    int head = 0;\n    int tail = 1;\n    while (head < tail) {\n        int node = queue[head++];\n        printf(\"%d \", node);\n        for (int next = 0; next < 5; next++) {\n            if (edges[node][next] && !visited[next]) {\n                visited[next] = true;\n                queue[tail++] = next;\n            }\n        }\n    }\n    printf(\"\\n\");\n    return 0;\n}\n",
+    "expectedOutput": "0 1 2 3 4 \n",
+    "views": [
+     "table"
+    ]
+   },
+   "cpp": {
+    "code": "#include <iostream>\n#include <vector>\n\nint main() {\n    std::vector<std::vector<int>> graph = {{1, 2}, {0, 3}, {0, 3}, {1, 2}};\n    std::vector<bool> seen(4, false);\n    std::vector<int> queue = {0};\n    seen[0] = true;\n    for (int head = 0; head < (int)queue.size(); head++) {\n        int node = queue[head];\n        for (int next : graph[node]) {\n            if (!seen[next]) {\n                seen[next] = true;\n                queue.push_back(next);\n            }\n        }\n    }\n    for (int n : queue) {\n        std::cout << n << \" \";\n    }\n    std::cout << std::endl;\n    return 0;\n}\n",
+    "expectedOutput": "0 1 2 3 \n",
+    "views": [
+     "graph",
+     "table"
+    ]
+   }
+  }
+ },
+ {
+  "id": "binary-heap",
+  "name": "Binary heap (min-heap)",
+  "category": "Trees",
+  "topics": [
+   "heap",
+   "priority queue",
+   "sift up",
+   "sift down"
+  ],
+  "dataStructures": [
+   "heap",
+   "array"
+  ],
+  "related": [
+   "heap-sort",
+   "dijkstra"
+  ],
+  "aliases": [
+   "priority queue",
+   "min-heap"
+  ],
+  "difficulty": "intermediate",
+  "description": "Stores a complete binary tree in a list so the smallest value is always first; pushing sifts a value up and popping sifts the last value down.",
+  "complexity": {
+   "time": {
+    "best": "O(1) peek",
+    "average": "O(log n) push/pop",
+    "worst": "O(log n) push/pop"
+   },
+   "space": "O(n)"
+  },
+  "capabilities": [
+   "array"
+  ],
+  "implementations": {
+   "python": {
+    "code": "heap = []\n\ndef push(value):\n    heap.append(value)\n    i = len(heap) - 1\n    while i > 0 and heap[(i - 1) // 2] > heap[i]:\n        parent = (i - 1) // 2\n        heap[i], heap[parent] = heap[parent], heap[i]\n        i = parent\n\nfor value in [5, 3, 8, 1]:\n    push(value)\nprint(heap)\n",
+    "expectedOutput": "[1, 3, 8, 5]\n",
+    "views": []
+   }
+  }
+ },
+ {
+  "id": "binary-search",
+  "name": "Binary search",
+  "category": "Searching",
+  "topics": [
+   "searching",
+   "divide and conquer",
+   "sorted array",
+   "halving"
+  ],
+  "dataStructures": [
+   "array"
+  ],
+  "related": [
+   "linear-search",
+   "exponential-search",
+   "interpolation-search"
+  ],
+  "aliases": [
+   "half-interval search",
+   "bisection"
+  ],
+  "difficulty": "beginner",
+  "description": "Looks at the middle of a sorted list and throws away the half that cannot contain the value, until it is found or nothing is left.",
+  "complexity": {
+   "time": {
+    "best": "O(1)",
+    "average": "O(log n)",
+    "worst": "O(log n)"
+   },
+   "space": "O(1)"
+  },
+  "capabilities": [
+   "array"
+  ],
+  "sample": "binary-search",
+  "implementations": {
+   "python": {
+    "code": "numbers = [2, 5, 8, 12, 16, 23, 38, 56]\ntarget = 23\nlow = 0\nhigh = len(numbers) - 1\nfound = -1\nwhile low <= high:\n    mid = (low + high) // 2\n    if numbers[mid] == target:\n        found = mid\n        break\n    if numbers[mid] < target:\n        low = mid + 1\n    else:\n        high = mid - 1\nprint(found)\n",
+    "expectedOutput": "5\n",
+    "views": [
+     "sorting"
+    ]
+   },
+   "javascript": {
+    "code": "function search(a, target) {\n  let low = 0;\n  let high = a.length - 1;\n  while (low <= high) {\n    const mid = Math.floor((low + high) / 2);\n    if (a[mid] === target) {\n      return mid;\n    }\n    if (a[mid] < target) {\n      low = mid + 1;\n    } else {\n      high = mid - 1;\n    }\n  }\n  return -1;\n}\n\nconsole.log(search([2, 5, 8, 12, 16, 23, 38, 56], 23));\n",
+    "expectedOutput": "5\n",
+    "views": [
+     "sorting"
+    ]
+   },
+   "java": {
+    "code": "public class Main {\n    static int search(int[] a, int target) {\n        int low = 0;\n        int high = a.length - 1;\n        while (low <= high) {\n            int mid = (low + high) / 2;\n            if (a[mid] == target) {\n                return mid;\n            } else if (a[mid] < target) {\n                low = mid + 1;\n            } else {\n                high = mid - 1;\n            }\n        }\n        return -1;\n    }\n\n    public static void main(String[] args) {\n        int[] sorted = {2, 5, 8, 12, 16, 23, 38, 56};\n        System.out.println(search(sorted, 23));\n    }\n}\n",
+    "expectedOutput": "5\n",
+    "views": [
+     "sorting"
+    ]
+   },
+   "c": {
+    "code": "#include <stdio.h>\n\nint binary_search(int items[], int n, int target) {\n    int low = 0;\n    int high = n - 1;\n    while (low <= high) {\n        int mid = (low + high) / 2;\n        if (items[mid] == target) {\n            return mid;\n        } else if (items[mid] < target) {\n            low = mid + 1;\n        } else {\n            high = mid - 1;\n        }\n    }\n    return -1;\n}\n\nint main(void) {\n    int numbers[] = {3, 8, 12, 17, 23, 31, 44};\n    printf(\"%d\\n\", binary_search(numbers, 7, 31));\n    return 0;\n}\n",
+    "expectedOutput": "5\n",
+    "views": [
+     "sorting"
+    ]
+   },
+   "cpp": {
+    "code": "#include <iostream>\n#include <vector>\n\nint search(const std::vector<int>& a, int target) {\n    int low = 0;\n    int high = (int)a.size() - 1;\n    while (low <= high) {\n        int mid = (low + high) / 2;\n        if (a[mid] == target) {\n            return mid;\n        }\n        if (a[mid] < target) {\n            low = mid + 1;\n        } else {\n            high = mid - 1;\n        }\n    }\n    return -1;\n}\n\nint main() {\n    std::vector<int> sorted = {2, 5, 8, 12, 16, 23, 38, 56};\n    std::cout << search(sorted, 23) << std::endl;\n    return 0;\n}\n",
+    "expectedOutput": "5\n",
+    "views": [
+     "sorting"
+    ]
+   }
+  }
+ },
+ {
+  "id": "bst-delete",
+  "name": "Binary search tree: delete",
+  "category": "Trees",
+  "topics": [
+   "binary search tree",
+   "deletion",
+   "inorder successor"
+  ],
+  "dataStructures": [
+   "binary search tree"
+  ],
+  "related": [
+   "bst-insert-search",
+   "avl-tree"
+  ],
+  "aliases": [],
+  "difficulty": "intermediate",
+  "description": "Removes a key: a leaf is dropped, a node with one child is replaced by it, and a node with two children takes its inorder successor's key.",
+  "complexity": {
+   "time": {
+    "best": "O(log n)",
+    "average": "O(log n)",
+    "worst": "O(n)"
+   },
+   "space": "O(h)"
+  },
+  "capabilities": [
+   "tree",
+   "call-stack"
+  ],
+  "implementations": {
+   "python": {
+    "code": "class Node:\n    def __init__(self, key, left=None, right=None):\n        self.key = key\n        self.left = left\n        self.right = right\n\ndef delete(node, key):\n    if node is None:\n        return None\n    if key < node.key:\n        node.left = delete(node.left, key)\n    elif key > node.key:\n        node.right = delete(node.right, key)\n    else:\n        if node.left is None:\n            return node.right\n        if node.right is None:\n            return node.left\n        successor = node.right\n        while successor.left is not None:\n            successor = successor.left\n        node.key = successor.key\n        node.right = delete(node.right, successor.key)\n    return node\n\nroot = Node(5, Node(3, Node(2), Node(4)), Node(7, Node(6)))\nroot = delete(root, 5)\nprint(root.key, root.right.key)\n",
+    "expectedOutput": "6 7\n",
+    "views": [
+     "binary-tree"
+    ]
+   }
+  }
+ },
+ {
+  "id": "bst-insert-search",
+  "name": "Binary search tree: insert and search",
+  "category": "Trees",
+  "topics": [
+   "binary search tree",
+   "insertion",
+   "search",
+   "ordered data"
+  ],
+  "dataStructures": [
+   "binary search tree"
+  ],
+  "related": [
+   "bst-delete",
+   "avl-tree",
+   "binary-search"
+  ],
+  "aliases": [
+   "BST"
+  ],
+  "difficulty": "beginner",
+  "description": "Keeps smaller keys to the left and larger to the right, so inserting and searching each follow one path down the tree.",
+  "complexity": {
+   "time": {
+    "best": "O(log n)",
+    "average": "O(log n)",
+    "worst": "O(n)"
+   },
+   "space": "O(h)"
+  },
+  "capabilities": [
+   "tree",
+   "call-stack"
+  ],
+  "implementations": {
+   "python": {
+    "code": "class Node:\n    def __init__(self, key):\n        self.key = key\n        self.left = None\n        self.right = None\n\ndef insert(node, key):\n    if node is None:\n        return Node(key)\n    if key < node.key:\n        node.left = insert(node.left, key)\n    else:\n        node.right = insert(node.right, key)\n    return node\n\ndef contains(node, key):\n    while node is not None:\n        if key == node.key:\n            return True\n        node = node.left if key < node.key else node.right\n    return False\n\nroot = None\nfor key in [8, 3, 10, 1, 6]:\n    root = insert(root, key)\nprint(contains(root, 6), contains(root, 7))\n",
+    "expectedOutput": "True False\n",
+    "views": [
+     "binary-tree"
+    ]
+   },
+   "javascript": {
+    "code": "class Node {\n  constructor(key) {\n    this.key = key;\n    this.left = null;\n    this.right = null;\n  }\n}\n\nfunction insert(node, key) {\n  if (node === null) {\n    return new Node(key);\n  }\n  if (key < node.key) {\n    node.left = insert(node.left, key);\n  } else {\n    node.right = insert(node.right, key);\n  }\n  return node;\n}\n\nlet root = null;\nfor (const key of [8, 3, 10, 1, 6]) {\n  root = insert(root, key);\n}\nconsole.log(root.left.right.key);\n",
+    "expectedOutput": "6\n",
+    "views": [
+     "binary-tree"
+    ]
+   },
+   "c": {
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n\nstruct Node {\n    int value;\n    struct Node *left;\n    struct Node *right;\n};\n\nstruct Node *insert(struct Node *root, int value) {\n    if (root == NULL) {\n        struct Node *node = malloc(sizeof(struct Node));\n        node->value = value;\n        node->left = NULL;\n        node->right = NULL;\n        return node;\n    }\n    if (value < root->value) {\n        root->left = insert(root->left, value);\n    } else {\n        root->right = insert(root->right, value);\n    }\n    return root;\n}\n\nint contains(struct Node *root, int value) {\n    while (root != NULL) {\n        if (value == root->value) {\n            return 1;\n        }\n        root = value < root->value ? root->left : root->right;\n    }\n    return 0;\n}\n\nint main(void) {\n    int values[] = {50, 30, 70, 20, 40};\n    struct Node *root = NULL;\n    for (int i = 0; i < 5; i++) {\n        root = insert(root, values[i]);\n    }\n    printf(\"%d %d\\n\", contains(root, 40), contains(root, 60));\n    return 0;\n}\n",
+    "expectedOutput": "1 0\n",
+    "views": [
+     "binary-tree"
+    ]
+   },
+   "cpp": {
+    "code": "#include <iostream>\n\nstruct Node {\n    int key;\n    Node* left;\n    Node* right;\n};\n\nNode* insert(Node* node, int key) {\n    if (node == nullptr) {\n        return new Node{key, nullptr, nullptr};\n    }\n    if (key < node->key) {\n        node->left = insert(node->left, key);\n    } else {\n        node->right = insert(node->right, key);\n    }\n    return node;\n}\n\nint main() {\n    Node* root = nullptr;\n    int keys[] = {8, 3, 10, 1, 6};\n    for (int k : keys) {\n        root = insert(root, k);\n    }\n    std::cout << root->left->right->key << std::endl;\n    return 0;\n}\n",
+    "expectedOutput": "6\n",
+    "views": [
+     "binary-tree"
+    ]
+   }
+  }
+ },
+ {
+  "id": "bubble-sort",
+  "name": "Bubble sort",
+  "category": "Sorting",
+  "topics": [
+   "sorting",
+   "comparison sort",
+   "in-place",
+   "stable"
+  ],
+  "dataStructures": [
+   "array"
+  ],
+  "related": [
+   "selection-sort",
+   "insertion-sort"
+  ],
+  "aliases": [
+   "sinking sort"
+  ],
+  "difficulty": "beginner",
+  "description": "Repeatedly walks the list and swaps neighbours that are out of order, so the largest remaining value bubbles to the end on each pass.",
+  "complexity": {
+   "time": {
+    "best": "O(n)",
+    "average": "O(n²)",
+    "worst": "O(n²)"
+   },
+   "space": "O(1)"
+  },
+  "capabilities": [
+   "array"
+  ],
+  "sample": "bubble-sort",
+  "implementations": {
+   "python": {
+    "code": "nums = [5, 1, 4, 2, 8]\nn = len(nums)\nfor i in range(n - 1):\n    for j in range(n - 1 - i):\n        if nums[j] > nums[j + 1]:\n            nums[j], nums[j + 1] = nums[j + 1], nums[j]\nprint(nums)\n",
+    "expectedOutput": "[1, 2, 4, 5, 8]\n",
+    "views": [
+     "sorting"
+    ]
+   },
+   "javascript": {
+    "code": "const nums = [5, 1, 4, 2, 8];\nfor (let i = 0; i < nums.length - 1; i++) {\n  for (let j = 0; j < nums.length - 1 - i; j++) {\n    if (nums[j] > nums[j + 1]) {\n      const t = nums[j];\n      nums[j] = nums[j + 1];\n      nums[j + 1] = t;\n    }\n  }\n}\nconsole.log(nums.join(' '));\n",
+    "expectedOutput": "1 2 4 5 8\n",
+    "views": [
+     "sorting"
+    ]
+   },
+   "java": {
+    "code": "public class Main {\n    public static void main(String[] args) {\n        int[] nums = {5, 1, 4, 2, 8};\n        for (int i = 0; i < nums.length - 1; i++) {\n            for (int j = 0; j < nums.length - 1 - i; j++) {\n                if (nums[j] > nums[j + 1]) {\n                    int t = nums[j];\n                    nums[j] = nums[j + 1];\n                    nums[j + 1] = t;\n                }\n            }\n        }\n        System.out.println(java.util.Arrays.toString(nums));\n    }\n}\n",
+    "expectedOutput": "[1, 2, 4, 5, 8]\n",
+    "views": [
+     "sorting"
+    ]
+   },
+   "c": {
+    "code": "#include <stdio.h>\n\nint main(void) {\n    int numbers[] = {5, 1, 4, 2, 8};\n    int n = sizeof numbers / sizeof numbers[0];\n    for (int i = 0; i < n - 1; i++) {\n        for (int j = 0; j < n - 1 - i; j++) {\n            if (numbers[j] > numbers[j + 1]) {\n                int temp = numbers[j];\n                numbers[j] = numbers[j + 1];\n                numbers[j + 1] = temp;\n            }\n        }\n    }\n    for (int i = 0; i < n; i++) {\n        printf(\"%d \", numbers[i]);\n    }\n    printf(\"\\n\");\n    return 0;\n}\n",
+    "expectedOutput": "1 2 4 5 8 \n",
+    "views": [
+     "sorting"
+    ]
+   },
+   "cpp": {
+    "code": "#include <iostream>\n#include <vector>\n\nint main() {\n    std::vector<int> nums = {5, 1, 4, 2, 8};\n    for (int i = 0; i < (int)nums.size() - 1; i++) {\n        for (int j = 0; j < (int)nums.size() - 1 - i; j++) {\n            if (nums[j] > nums[j + 1]) {\n                int t = nums[j];\n                nums[j] = nums[j + 1];\n                nums[j + 1] = t;\n            }\n        }\n    }\n    for (int x : nums) {\n        std::cout << x << \" \";\n    }\n    std::cout << std::endl;\n    return 0;\n}\n",
+    "expectedOutput": "1 2 4 5 8 \n",
+    "views": [
+     "sorting"
+    ]
+   }
+  }
+ },
+ {
+  "id": "bucket-sort",
+  "name": "Bucket sort",
+  "category": "Sorting",
+  "topics": [
+   "sorting",
+   "distribution sort",
+   "buckets"
+  ],
+  "dataStructures": [
+   "array",
+   "buckets"
+  ],
+  "related": [
+   "counting-sort",
+   "radix-sort",
+   "insertion-sort"
+  ],
+  "aliases": [
+   "bin sort"
+  ],
+  "difficulty": "intermediate",
+  "description": "Spreads values into buckets by range, sorts each bucket, then joins the buckets back in order.",
+  "complexity": {
+   "time": {
+    "best": "O(n + k)",
+    "average": "O(n + k)",
+    "worst": "O(n²)"
+   },
+   "space": "O(n + k)"
+  },
+  "capabilities": [
+   "array"
+  ],
+  "implementations": {
+   "python": {
+    "code": "data = [0.42, 0.32, 0.73, 0.12, 0.94, 0.25]\nbuckets = [[] for _ in range(4)]\nfor value in data:\n    buckets[int(value * 4)].append(value)\ni = 0\nfor bucket in buckets:\n    bucket.sort()\n    for value in bucket:\n        data[i] = value\n        i += 1\nprint(data)\n",
+    "expectedOutput": "[0.12, 0.25, 0.32, 0.42, 0.73, 0.94]\n",
+    "views": [
+     "sorting"
+    ]
+   }
+  }
+ },
+ {
+  "id": "coin-change",
+  "name": "Coin change (fewest coins)",
+  "category": "Dynamic Programming",
+  "topics": [
+   "dynamic programming",
+   "unbounded knapsack",
+   "optimisation"
+  ],
+  "dataStructures": [
+   "array"
+  ],
+  "related": [
+   "knapsack-01",
+   "greedy-coins"
+  ],
+  "aliases": [
+   "minimum coins"
+  ],
+  "difficulty": "intermediate",
+  "description": "best[t] is the fewest coins that make total t; each total tries every coin on top of a smaller total already solved.",
+  "complexity": {
+   "time": {
+    "best": "O(amount·coins)",
+    "average": "O(amount·coins)",
+    "worst": "O(amount·coins)"
+   },
+   "space": "O(amount)"
+  },
+  "capabilities": [
+   "table"
+  ],
+  "implementations": {
+   "python": {
+    "code": "coins = [1, 3, 4]\namount = 6\nbest = [99] * (amount + 1)\nbest[0] = 0\nfor total in range(1, amount + 1):\n    for coin in coins:\n        if coin <= total and best[total - coin] + 1 < best[total]:\n            best[total] = best[total - coin] + 1\nprint(best[amount])\n",
+    "expectedOutput": "2\n",
+    "views": [
+     "table"
+    ]
+   },
+   "javascript": {
+    "code": "const coins = [1, 3, 4];\nconst amount = 6;\nconst best = new Array(amount + 1).fill(99);\nbest[0] = 0;\nfor (let total = 1; total <= amount; total++) {\n  for (const coin of coins) {\n    if (coin <= total && best[total - coin] + 1 < best[total]) {\n      best[total] = best[total - coin] + 1;\n    }\n  }\n}\nconsole.log(best[amount]);\n",
+    "expectedOutput": "2\n",
+    "views": [
+     "table"
+    ]
+   }
+  }
+ },
+ {
+  "id": "count-set-bits",
+  "name": "Counting set bits",
+  "category": "Greedy & Other Techniques",
+  "topics": [
+   "bit manipulation",
+   "binary",
+   "Kernighan"
+  ],
+  "dataStructures": [],
+  "related": [
+   "fast-power"
+  ],
+  "aliases": [
+   "popcount",
+   "Hamming weight"
+  ],
+  "difficulty": "beginner",
+  "description": "n & (n − 1) clears the lowest 1 bit, so counting how many times that can happen counts the 1 bits.",
+  "complexity": {
+   "time": {
+    "best": "O(1)",
+    "average": "O(bits set)",
+    "worst": "O(log n)"
+   },
+   "space": "O(1)"
+  },
+  "capabilities": [
+   "general"
+  ],
+  "implementations": {
+   "python": {
+    "code": "n = 0b101101\ncount = 0\nwhile n:\n    n &= n - 1\n    count += 1\nprint(count)\n",
+    "expectedOutput": "4\n",
+    "views": []
+   },
+   "java": {
+    "code": "public class Main {\n    public static void main(String[] args) {\n        int n = 45;\n        int count = 0;\n        while (n != 0) {\n            n &= n - 1;\n            count++;\n        }\n        System.out.println(count);\n    }\n}\n",
+    "expectedOutput": "4\n",
+    "views": []
+   }
+  }
+ },
+ {
+  "id": "counting-sort",
+  "name": "Counting sort",
+  "category": "Sorting",
+  "topics": [
+   "sorting",
+   "non-comparison sort",
+   "integer sort",
+   "stable"
+  ],
+  "dataStructures": [
+   "array"
+  ],
+  "related": [
+   "radix-sort",
+   "bucket-sort"
+  ],
+  "aliases": [],
+  "difficulty": "intermediate",
+  "description": "Counts how many times each value occurs, then writes the values back in order using those counts. Works for small whole numbers.",
+  "complexity": {
+   "time": {
+    "best": "O(n + k)",
+    "average": "O(n + k)",
+    "worst": "O(n + k)"
+   },
+   "space": "O(n + k)"
+  },
+  "capabilities": [
+   "array"
+  ],
+  "implementations": {
+   "python": {
+    "code": "data = [4, 2, 2, 8, 3, 3, 1]\ncounts = [0] * (max(data) + 1)\nfor value in data:\n    counts[value] += 1\ni = 0\nfor value in range(len(counts)):\n    for _ in range(counts[value]):\n        data[i] = value\n        i += 1\nprint(data)\n",
+    "expectedOutput": "[1, 2, 2, 3, 3, 4, 8]\n",
+    "views": [
+     "sorting",
+     "table"
+    ]
+   }
+  }
+ },
+ {
+  "id": "cycle-detection",
+  "name": "Cycle detection (directed graph)",
+  "category": "Graphs",
+  "topics": [
+   "cycle",
+   "directed graph",
+   "depth-first search",
+   "colouring"
+  ],
+  "dataStructures": [
+   "graph",
+   "stack"
+  ],
+  "related": [
+   "dfs",
+   "topological-sort"
+  ],
+  "aliases": [
+   "detect cycle"
+  ],
+  "difficulty": "intermediate",
+  "description": "Runs a depth-first search and reports a cycle when it meets a node that is still on the current path.",
+  "complexity": {
+   "time": {
+    "best": "O(V + E)",
+    "average": "O(V + E)",
+    "worst": "O(V + E)"
+   },
+   "space": "O(V)"
+  },
+  "capabilities": [
+   "graph",
+   "call-stack"
+  ],
+  "implementations": {
+   "python": {
+    "code": "graph = {1: [2], 2: [3], 3: [4], 4: [2]}\nvisited = []\non_path = []\n\ndef has_cycle(node):\n    visited.append(node)\n    on_path.append(node)\n    for nxt in graph[node]:\n        if nxt in on_path:\n            return True\n        if nxt not in visited and has_cycle(nxt):\n            return True\n    on_path.remove(node)\n    return False\n\nprint(has_cycle(1))\n",
+    "expectedOutput": "True\n",
+    "views": [
+     "graph"
+    ]
+   }
+  }
+ },
+ {
+  "id": "dfs",
+  "name": "Depth-first search",
+  "category": "Graphs",
+  "topics": [
+   "graph traversal",
+   "recursion",
+   "stack",
+   "backtracking"
+  ],
+  "dataStructures": [
+   "graph",
+   "stack",
+   "adjacency list"
+  ],
+  "related": [
+   "bfs",
+   "topological-sort",
+   "cycle-detection"
+  ],
+  "aliases": [
+   "DFS"
+  ],
+  "difficulty": "beginner",
+  "description": "Follows one path as deep as it goes before backing up to try the next, here written with recursion.",
+  "complexity": {
+   "time": {
+    "best": "O(V + E)",
+    "average": "O(V + E)",
+    "worst": "O(V + E)"
+   },
+   "space": "O(V)"
+  },
+  "capabilities": [
+   "graph",
+   "call-stack"
+  ],
+  "implementations": {
+   "python": {
+    "code": "def dfs(graph, node, visited):\n    visited.append(node)\n    for neighbour in graph[node]:\n        if neighbour not in visited:\n            dfs(graph, neighbour, visited)\n\ngraph = {1: [2, 3], 2: [4], 3: [4, 5], 4: [], 5: []}\norder = []\ndfs(graph, 1, order)\nprint(order)\n",
+    "expectedOutput": "[1, 2, 4, 3, 5]\n",
+    "views": [
+     "graph"
+    ]
+   },
+   "javascript": {
+    "code": "function dfs(graph, node, visited) {\n  visited.push(node);\n  for (const next of graph[node]) {\n    if (!visited.includes(next)) {\n      dfs(graph, next, visited);\n    }\n  }\n}\n\nconst graph = [[1, 2], [3], [3, 4], [], []];\nconst order = [];\ndfs(graph, 0, order);\nconsole.log(order.join(' '));\n",
+    "expectedOutput": "0 1 3 2 4\n",
+    "views": [
+     "graph"
+    ]
+   }
+  }
+ },
+ {
+  "id": "dijkstra",
+  "name": "Dijkstra's shortest paths",
+  "category": "Graphs",
+  "topics": [
+   "shortest path",
+   "weighted graph",
+   "greedy",
+   "priority queue"
+  ],
+  "dataStructures": [
+   "graph",
+   "priority queue",
+   "adjacency list"
+  ],
+  "related": [
+   "bellman-ford",
+   "bfs",
+   "prim"
+  ],
+  "aliases": [
+   "Dijkstra"
+  ],
+  "difficulty": "intermediate",
+  "description": "Finds the cheapest distance from a start node to every other node when edge weights are not negative, always settling the closest unsettled node next.",
+  "complexity": {
+   "time": {
+    "best": "O((V + E) log V)",
+    "average": "O((V + E) log V)",
+    "worst": "O((V + E) log V)"
+   },
+   "space": "O(V)"
+  },
+  "capabilities": [
+   "graph"
+  ],
+  "implementations": {
+   "python": {
+    "code": "import heapq\n\ngraph = {\n    'A': [('B', 4), ('C', 1)],\n    'B': [('D', 1)],\n    'C': [('B', 2), ('D', 5)],\n    'D': [],\n}\ndist = {'A': 0, 'B': 99, 'C': 99, 'D': 99}\nheap = [(0, 'A')]\nwhile heap:\n    d, node = heapq.heappop(heap)\n    if d > dist[node]:\n        continue\n    for neighbour, weight in graph[node]:\n        if d + weight < dist[neighbour]:\n            dist[neighbour] = d + weight\n            heapq.heappush(heap, (dist[neighbour], neighbour))\nprint(dist)\n",
+    "expectedOutput": "{'A': 0, 'B': 3, 'C': 1, 'D': 4}\n",
+    "views": [
+     "graph"
+    ]
+   },
+   "cpp": {
+    "code": "#include <iostream>\n#include <vector>\n\nint main() {\n    const int INF = 1000;\n    std::vector<std::vector<std::pair<int, int>>> graph = {\n        {{1, 4}, {2, 1}},\n        {{3, 1}},\n        {{1, 2}, {3, 5}},\n        {},\n    };\n    std::vector<int> dist = {0, INF, INF, INF};\n    std::vector<bool> done(4, false);\n    for (int round = 0; round < 4; round++) {\n        int u = -1;\n        for (int i = 0; i < 4; i++) {\n            if (!done[i] && (u == -1 || dist[i] < dist[u])) {\n                u = i;\n            }\n        }\n        done[u] = true;\n        for (auto edge : graph[u]) {\n            if (dist[u] + edge.second < dist[edge.first]) {\n                dist[edge.first] = dist[u] + edge.second;\n            }\n        }\n    }\n    for (int d : dist) {\n        std::cout << d << \" \";\n    }\n    std::cout << std::endl;\n    return 0;\n}\n",
+    "expectedOutput": "0 3 1 4 \n",
+    "views": [
+     "graph",
+     "table"
+    ]
+   }
+  }
+ },
+ {
+  "id": "divide-and-conquer-max",
+  "name": "Maximum by divide and conquer",
+  "category": "Greedy & Other Techniques",
+  "topics": [
+   "divide and conquer",
+   "recursion"
+  ],
+  "dataStructures": [
+   "array"
+  ],
+  "related": [
+   "merge-sort",
+   "binary-search"
+  ],
+  "aliases": [],
+  "difficulty": "beginner",
+  "description": "Splits the list in two, finds the largest value of each half recursively, and keeps the larger of the two.",
+  "complexity": {
+   "time": {
+    "best": "O(n)",
+    "average": "O(n)",
+    "worst": "O(n)"
+   },
+   "space": "O(log n)"
+  },
+  "capabilities": [
+   "call-stack"
+  ],
+  "implementations": {
+   "python": {
+    "code": "def largest(values, low, high):\n    if low == high:\n        return values[low]\n    mid = (low + high) // 2\n    left = largest(values, low, mid)\n    right = largest(values, mid + 1, high)\n    return left if left > right else right\n\nprint(largest([3, 9, 2, 7], 0, 3))\n",
+    "expectedOutput": "9\n",
+    "views": []
+   }
+  }
+ },
+ {
+  "id": "edit-distance",
+  "name": "Edit distance",
+  "category": "Dynamic Programming",
+  "topics": [
+   "dynamic programming",
+   "strings",
+   "Levenshtein"
+  ],
+  "dataStructures": [
+   "2D table"
+  ],
+  "related": [
+   "lcs"
+  ],
+  "aliases": [
+   "Levenshtein distance"
+  ],
+  "difficulty": "intermediate",
+  "description": "table[i][j] is the fewest inserts, deletes and replacements that turn the first i letters of one word into the first j of the other.",
+  "complexity": {
+   "time": {
+    "best": "O(m·n)",
+    "average": "O(m·n)",
+    "worst": "O(m·n)"
+   },
+   "space": "O(m·n)"
+  },
+  "capabilities": [
+   "table"
+  ],
+  "implementations": {
+   "python": {
+    "code": "a = 'cat'\nb = 'cut'\ntable = [[0] * (len(b) + 1) for _ in range(len(a) + 1)]\nfor i in range(len(a) + 1):\n    table[i][0] = i\nfor j in range(len(b) + 1):\n    table[0][j] = j\nfor i in range(1, len(a) + 1):\n    for j in range(1, len(b) + 1):\n        same = 0 if a[i - 1] == b[j - 1] else 1\n        table[i][j] = min(table[i - 1][j] + 1, table[i][j - 1] + 1, table[i - 1][j - 1] + same)\nprint(table[len(a)][len(b)])\n",
+    "expectedOutput": "1\n",
+    "views": [
+     "table"
+    ]
+   }
+  }
+ },
+ {
+  "id": "exponential-search",
+  "name": "Exponential search",
+  "category": "Searching",
+  "topics": [
+   "searching",
+   "sorted array",
+   "unbounded search",
+   "doubling"
+  ],
+  "dataStructures": [
+   "array"
+  ],
+  "related": [
+   "binary-search"
+  ],
+  "aliases": [
+   "doubling search",
+   "galloping search"
+  ],
+  "difficulty": "intermediate",
+  "description": "Doubles a bound until it passes the value, then runs a binary search inside the last range.",
+  "complexity": {
+   "time": {
+    "best": "O(1)",
+    "average": "O(log i)",
+    "worst": "O(log n)"
+   },
+   "space": "O(1)"
+  },
+  "capabilities": [
+   "array"
+  ],
+  "implementations": {
+   "python": {
+    "code": "numbers = [2, 3, 4, 10, 40, 55, 70, 90]\ntarget = 55\nbound = 1\nwhile bound < len(numbers) and numbers[bound] < target:\n    bound *= 2\nlow = bound // 2\nhigh = min(bound, len(numbers) - 1)\nfound = -1\nwhile low <= high:\n    mid = (low + high) // 2\n    if numbers[mid] == target:\n        found = mid\n        break\n    if numbers[mid] < target:\n        low = mid + 1\n    else:\n        high = mid - 1\nprint(found)\n",
+    "expectedOutput": "5\n",
+    "views": []
+   }
+  }
+ },
+ {
+  "id": "factorial",
+  "name": "Factorial (recursive)",
+  "category": "Recursion & Backtracking",
+  "topics": [
+   "recursion",
+   "base case",
+   "call stack"
+  ],
+  "dataStructures": [],
+  "related": [
+   "fibonacci"
+  ],
+  "aliases": [
+   "n!"
+  ],
+  "difficulty": "beginner",
+  "description": "n! is n times (n − 1)!, with 0! = 1 as the stopping case, so each call waits on a smaller call.",
+  "complexity": {
+   "time": {
+    "best": "O(n)",
+    "average": "O(n)",
+    "worst": "O(n)"
+   },
+   "space": "O(n)"
+  },
+  "capabilities": [
+   "call-stack"
+  ],
+  "sample": "factorial",
+  "implementations": {
+   "python": {
+    "code": "def factorial(n):\n    if n <= 1:\n        return 1\n    return n * factorial(n - 1)\n\nprint(factorial(5))\n",
+    "expectedOutput": "120\n",
+    "views": []
+   },
+   "javascript": {
+    "code": "function factorial(n) {\n  if (n <= 1) {\n    return 1;\n  }\n  return n * factorial(n - 1);\n}\n\nconsole.log(factorial(5));\n",
+    "expectedOutput": "120\n",
+    "views": []
+   },
+   "java": {
+    "code": "public class Main {\n    static int factorial(int n) {\n        if (n <= 1) {\n            return 1;\n        }\n        return n * factorial(n - 1);\n    }\n\n    public static void main(String[] args) {\n        System.out.println(factorial(5));\n    }\n}\n",
+    "expectedOutput": "120\n",
+    "views": []
+   },
+   "c": {
+    "code": "#include <stdio.h>\n\nint factorial(int n) {\n    if (n <= 1) {\n        return 1;\n    }\n    return n * factorial(n - 1);\n}\n\nint main(void) {\n    printf(\"%d\\n\", factorial(5));\n    return 0;\n}\n",
+    "expectedOutput": "120\n",
+    "views": []
+   },
+   "cpp": {
+    "code": "#include <iostream>\n\nint factorial(int n) {\n    if (n <= 1) {\n        return 1;\n    }\n    return n * factorial(n - 1);\n}\n\nint main() {\n    std::cout << factorial(5) << std::endl;\n    return 0;\n}\n",
+    "expectedOutput": "120\n",
+    "views": []
+   }
+  }
+ },
+ {
+  "id": "fast-power",
+  "name": "Fast exponentiation",
+  "category": "Greedy & Other Techniques",
+  "topics": [
+   "divide and conquer",
+   "exponentiation by squaring",
+   "bit manipulation"
+  ],
+  "dataStructures": [],
+  "related": [
+   "divide-and-conquer-max",
+   "count-set-bits"
+  ],
+  "aliases": [
+   "exponentiation by squaring",
+   "binary exponentiation"
+  ],
+  "difficulty": "intermediate",
+  "description": "Computes base to the power n by squaring, using the bits of n to decide when to multiply the result.",
+  "complexity": {
+   "time": {
+    "best": "O(log n)",
+    "average": "O(log n)",
+    "worst": "O(log n)"
+   },
+   "space": "O(1)"
+  },
+  "capabilities": [
+   "general"
+  ],
+  "implementations": {
+   "python": {
+    "code": "base, exponent = 3, 13\nresult = 1\nwhile exponent > 0:\n    if exponent % 2 == 1:\n        result *= base\n    base *= base\n    exponent //= 2\nprint(result)\n",
+    "expectedOutput": "1594323\n",
+    "views": []
+   }
+  }
+ },
+ {
+  "id": "fibonacci",
+  "name": "Fibonacci (recursive)",
+  "category": "Recursion & Backtracking",
+  "topics": [
+   "recursion",
+   "tree recursion",
+   "overlapping subproblems"
+  ],
+  "dataStructures": [],
+  "related": [
+   "fibonacci-memo",
+   "factorial"
+  ],
+  "aliases": [
+   "Fibonacci numbers"
+  ],
+  "difficulty": "beginner",
+  "description": "fib(n) = fib(n − 1) + fib(n − 2); written directly, the calls branch into a tree that recomputes the same values many times.",
+  "complexity": {
+   "time": {
+    "best": "O(φⁿ)",
+    "average": "O(φⁿ)",
+    "worst": "O(φⁿ)"
+   },
+   "space": "O(n)"
+  },
+  "capabilities": [
+   "call-stack"
+  ],
+  "sample": "fibonacci",
+  "implementations": {
+   "python": {
+    "code": "def fib(n):\n    if n < 2:\n        return n\n    return fib(n - 1) + fib(n - 2)\n\nprint(fib(5))\n",
+    "expectedOutput": "5\n",
+    "views": [
+     "fibonacci"
+    ]
+   },
+   "javascript": {
+    "code": "function fib(n) {\n  if (n < 2) {\n    return n;\n  }\n  return fib(n - 1) + fib(n - 2);\n}\n\nconsole.log(fib(5));\n",
+    "expectedOutput": "5\n",
+    "views": [
+     "fibonacci"
+    ]
+   },
+   "java": {
+    "code": "public class Main {\n    static int fib(int n) {\n        if (n < 2) {\n            return n;\n        }\n        return fib(n - 1) + fib(n - 2);\n    }\n\n    public static void main(String[] args) {\n        System.out.println(fib(5));\n    }\n}\n",
+    "expectedOutput": "5\n",
+    "views": [
+     "fibonacci"
+    ]
+   },
+   "c": {
+    "code": "#include <stdio.h>\n\nint main(void) {\n    int fib[8] = {0, 1};\n    for (int i = 2; i < 8; i++) {\n        fib[i] = fib[i - 1] + fib[i - 2];\n    }\n    printf(\"%d\\n\", fib[7]);\n    return 0;\n}\n",
+    "expectedOutput": "13\n",
+    "views": [
+     "fibonacci"
+    ]
+   },
+   "cpp": {
+    "code": "#include <iostream>\n\nint fib(int n) {\n    if (n < 2) {\n        return n;\n    }\n    return fib(n - 1) + fib(n - 2);\n}\n\nint main() {\n    std::cout << fib(5) << std::endl;\n    return 0;\n}\n",
+    "expectedOutput": "5\n",
+    "views": [
+     "fibonacci"
+    ]
+   }
+  }
+ },
+ {
+  "id": "fibonacci-memo",
+  "name": "Fibonacci (bottom-up DP)",
+  "category": "Dynamic Programming",
+  "topics": [
+   "dynamic programming",
+   "tabulation",
+   "overlapping subproblems"
+  ],
+  "dataStructures": [
+   "array"
+  ],
+  "related": [
+   "fibonacci",
+   "coin-change"
+  ],
+  "aliases": [
+   "Fibonacci tabulation"
+  ],
+  "difficulty": "beginner",
+  "description": "Fills a table from the smallest case up, so each Fibonacci number is computed once from the two already stored.",
+  "complexity": {
+   "time": {
+    "best": "O(n)",
+    "average": "O(n)",
+    "worst": "O(n)"
+   },
+   "space": "O(n)"
+  },
+  "capabilities": [
+   "array"
+  ],
+  "implementations": {
+   "python": {
+    "code": "n = 7\ntable = [0] * (n + 1)\ntable[1] = 1\nfor i in range(2, n + 1):\n    table[i] = table[i - 1] + table[i - 2]\nprint(table[n])\n",
+    "expectedOutput": "13\n",
+    "views": [
+     "fibonacci"
+    ]
+   },
+   "javascript": {
+    "code": "const n = 7;\nconst table = new Array(n + 1).fill(0);\ntable[1] = 1;\nfor (let i = 2; i <= n; i++) {\n  table[i] = table[i - 1] + table[i - 2];\n}\nconsole.log(table[n]);\n",
+    "expectedOutput": "13\n",
+    "views": [
+     "fibonacci"
+    ]
+   }
+  }
+ },
+ {
+  "id": "floyd-warshall",
+  "name": "Floyd-Warshall",
+  "category": "Graphs",
+  "topics": [
+   "all-pairs shortest path",
+   "dynamic programming",
+   "weighted graph"
+  ],
+  "dataStructures": [
+   "graph",
+   "adjacency matrix"
+  ],
+  "related": [
+   "dijkstra",
+   "bellman-ford"
+  ],
+  "aliases": [],
+  "difficulty": "intermediate",
+  "description": "Improves a table of distances between every pair of nodes by allowing each node in turn as a stop on the way.",
+  "complexity": {
+   "time": {
+    "best": "O(V³)",
+    "average": "O(V³)",
+    "worst": "O(V³)"
+   },
+   "space": "O(V²)"
+  },
+  "capabilities": [
+   "table"
+  ],
+  "implementations": {
+   "python": {
+    "code": "INF = 99\ndist = [\n    [0, 3, INF],\n    [INF, 0, 1],\n    [2, INF, 0],\n]\nn = len(dist)\nfor k in range(n):\n    for i in range(n):\n        for j in range(n):\n            if dist[i][k] + dist[k][j] < dist[i][j]:\n                dist[i][j] = dist[i][k] + dist[k][j]\nprint(dist)\n",
+    "expectedOutput": "[[0, 3, 4], [3, 0, 1], [2, 5, 0]]\n",
+    "views": [
+     "table"
+    ]
+   }
+  }
+ },
+ {
+  "id": "gcd",
+  "name": "Euclid's greatest common divisor",
+  "category": "Greedy & Other Techniques",
+  "topics": [
+   "number theory",
+   "recursion",
+   "remainder"
+  ],
+  "dataStructures": [],
+  "related": [
+   "fast-power"
+  ],
+  "aliases": [
+   "GCD",
+   "Euclidean algorithm"
+  ],
+  "difficulty": "beginner",
+  "description": "The greatest common divisor of a and b equals that of b and a mod b; repeat until the remainder is 0.",
+  "complexity": {
+   "time": {
+    "best": "O(1)",
+    "average": "O(log min(a, b))",
+    "worst": "O(log min(a, b))"
+   },
+   "space": "O(1)"
+  },
+  "capabilities": [
+   "general"
+  ],
+  "implementations": {
+   "python": {
+    "code": "a, b = 48, 18\nwhile b != 0:\n    a, b = b, a % b\nprint(a)\n",
+    "expectedOutput": "6\n",
+    "views": []
+   },
+   "c": {
+    "code": "#include <stdio.h>\n\nint gcd(int a, int b) {\n    while (b != 0) {\n        int rest = a % b;\n        a = b;\n        b = rest;\n    }\n    return a;\n}\n\nint main(void) {\n    printf(\"%d\\n\", gcd(48, 18));\n    return 0;\n}\n",
+    "expectedOutput": "6\n",
+    "views": []
+   },
+   "cpp": {
+    "code": "#include <iostream>\n\nint gcd(int a, int b) {\n    if (b == 0) {\n        return a;\n    }\n    return gcd(b, a % b);\n}\n\nint main() {\n    std::cout << gcd(48, 18) << std::endl;\n    return 0;\n}\n",
+    "expectedOutput": "6\n",
+    "views": []
+   }
+  }
+ },
+ {
+  "id": "greedy-coins",
+  "name": "Greedy coin change",
+  "category": "Greedy & Other Techniques",
+  "topics": [
+   "greedy",
+   "coins"
+  ],
+  "dataStructures": [
+   "array"
+  ],
+  "related": [
+   "coin-change",
+   "activity-selection"
+  ],
+  "aliases": [
+   "making change"
+  ],
+  "difficulty": "beginner",
+  "description": "Always takes the largest coin that still fits. Correct for coin systems like 1, 5, 10, 25, but not for every set of coins.",
+  "complexity": {
+   "time": {
+    "best": "O(coins)",
+    "average": "O(coins + amount / smallest)",
+    "worst": "O(amount)"
+   },
+   "space": "O(1)"
+  },
+  "capabilities": [
+   "array"
+  ],
+  "implementations": {
+   "python": {
+    "code": "coins = [25, 10, 5, 1]\namount = 63\nused = []\nfor coin in coins:\n    while amount >= coin:\n        amount -= coin\n        used.append(coin)\nprint(used)\n",
+    "expectedOutput": "[25, 25, 10, 1, 1, 1]\n",
+    "views": []
+   }
+  }
+ },
+ {
+  "id": "hash-table",
+  "name": "Hash table with chaining",
+  "category": "Greedy & Other Techniques",
+  "topics": [
+   "hashing",
+   "collisions",
+   "buckets",
+   "lookup"
+  ],
+  "dataStructures": [
+   "hash table",
+   "array",
+   "list"
+  ],
+  "related": [
+   "two-sum-hash",
+   "trie"
+  ],
+  "aliases": [
+   "hash map",
+   "separate chaining"
+  ],
+  "difficulty": "beginner",
+  "description": "Turns a key into a bucket number with a hash function and keeps the colliding keys of a bucket in a small list.",
+  "complexity": {
+   "time": {
+    "best": "O(1)",
+    "average": "O(1)",
+    "worst": "O(n)"
+   },
+   "space": "O(n)"
+  },
+  "capabilities": [
+   "array"
+  ],
+  "implementations": {
+   "python": {
+    "code": "size = 5\nbuckets = [[] for _ in range(size)]\n\ndef put(key, value):\n    bucket = buckets[len(key) % size]\n    for pair in bucket:\n        if pair[0] == key:\n            pair[1] = value\n            return\n    bucket.append([key, value])\n\ndef get(key):\n    for k, v in buckets[len(key) % size]:\n        if k == key:\n            return v\n    return None\n\nput('cat', 3)\nput('dog', 5)\nput('cat', 4)\nprint(get('cat'), get('dog'), get('emu'))\n",
+    "expectedOutput": "4 5 None\n",
+    "views": []
+   }
+  }
+ },
+ {
+  "id": "heap-sort",
+  "name": "Heap sort",
+  "category": "Sorting",
+  "topics": [
+   "sorting",
+   "heap",
+   "in-place",
+   "comparison sort"
+  ],
+  "dataStructures": [
+   "array",
+   "heap"
+  ],
+  "related": [
+   "binary-heap",
+   "selection-sort"
+  ],
+  "aliases": [
+   "heapsort"
+  ],
+  "difficulty": "intermediate",
+  "description": "Arranges the list into a max-heap, then repeatedly swaps the largest value to the end and restores the heap on the rest.",
+  "complexity": {
+   "time": {
+    "best": "O(n log n)",
+    "average": "O(n log n)",
+    "worst": "O(n log n)"
+   },
+   "space": "O(1)"
+  },
+  "capabilities": [
+   "array"
+  ],
+  "implementations": {
+   "python": {
+    "code": "def sift_down(a, start, end):\n    root = start\n    while 2 * root + 1 < end:\n        child = 2 * root + 1\n        if child + 1 < end and a[child] < a[child + 1]:\n            child += 1\n        if a[root] < a[child]:\n            a[root], a[child] = a[child], a[root]\n            root = child\n        else:\n            return\n\ndata = [4, 10, 3, 5, 1]\nn = len(data)\nfor start in range(n // 2 - 1, -1, -1):\n    sift_down(data, start, n)\nfor end in range(n - 1, 0, -1):\n    data[0], data[end] = data[end], data[0]\n    sift_down(data, 0, end)\nprint(data)\n",
+    "expectedOutput": "[1, 3, 4, 5, 10]\n",
+    "views": [
+     "sorting"
+    ]
+   }
+  }
+ },
+ {
+  "id": "insertion-sort",
+  "name": "Insertion sort",
+  "category": "Sorting",
+  "topics": [
+   "sorting",
+   "comparison sort",
+   "in-place",
+   "stable",
+   "online"
+  ],
+  "dataStructures": [
+   "array"
+  ],
+  "related": [
+   "shell-sort",
+   "bubble-sort"
+  ],
+  "aliases": [],
+  "difficulty": "beginner",
+  "description": "Takes each value in turn and shifts larger values in the sorted prefix one place right until the value fits.",
+  "complexity": {
+   "time": {
+    "best": "O(n)",
+    "average": "O(n²)",
+    "worst": "O(n²)"
+   },
+   "space": "O(1)"
+  },
+  "capabilities": [
+   "array"
+  ],
+  "sample": "insertion-sort",
+  "implementations": {
+   "python": {
+    "code": "nums = [12, 11, 13, 5, 6]\nfor i in range(1, len(nums)):\n    current = nums[i]\n    j = i - 1\n    while j >= 0 and nums[j] > current:\n        nums[j + 1] = nums[j]\n        j -= 1\n    nums[j + 1] = current\nprint(nums)\n",
+    "expectedOutput": "[5, 6, 11, 12, 13]\n",
+    "views": [
+     "sorting"
+    ]
+   },
+   "javascript": {
+    "code": "const a = [12, 11, 13, 5, 6];\nfor (let i = 1; i < a.length; i++) {\n  const current = a[i];\n  let j = i - 1;\n  while (j >= 0 && a[j] > current) {\n    a[j + 1] = a[j];\n    j--;\n  }\n  a[j + 1] = current;\n}\nconsole.log(a.join(' '));\n",
+    "expectedOutput": "5 6 11 12 13\n",
+    "views": [
+     "sorting"
+    ]
+   },
+   "c": {
+    "code": "#include <stdio.h>\n\nint main(void) {\n    int numbers[] = {7, 3, 5, 1};\n    int n = sizeof numbers / sizeof numbers[0];\n    for (int i = 1; i < n; i++) {\n        int current = numbers[i];\n        int j = i - 1;\n        while (j >= 0 && numbers[j] > current) {\n            numbers[j + 1] = numbers[j];\n            j--;\n        }\n        numbers[j + 1] = current;\n    }\n    for (int i = 0; i < n; i++) {\n        printf(\"%d \", numbers[i]);\n    }\n    printf(\"\\n\");\n    return 0;\n}\n",
+    "expectedOutput": "1 3 5 7 \n",
+    "views": [
+     "sorting"
+    ]
+   },
+   "cpp": {
+    "code": "#include <iostream>\n#include <vector>\n\nint main() {\n    std::vector<int> a = {12, 11, 13, 5, 6};\n    for (int i = 1; i < (int)a.size(); i++) {\n        int current = a[i];\n        int j = i - 1;\n        while (j >= 0 && a[j] > current) {\n            a[j + 1] = a[j];\n            j = j - 1;\n        }\n        a[j + 1] = current;\n    }\n    for (int x : a) {\n        std::cout << x << \" \";\n    }\n    std::cout << std::endl;\n    return 0;\n}\n",
+    "expectedOutput": "5 6 11 12 13 \n",
+    "views": [
+     "sorting"
+    ]
+   }
+  }
+ },
+ {
+  "id": "interpolation-search",
+  "name": "Interpolation search",
+  "category": "Searching",
+  "topics": [
+   "searching",
+   "sorted array",
+   "uniform distribution"
+  ],
+  "dataStructures": [
+   "array"
+  ],
+  "related": [
+   "binary-search"
+  ],
+  "aliases": [],
+  "difficulty": "intermediate",
+  "description": "Like binary search, but guesses where the value should be from how it compares to the ends of the range, which is fast on evenly spread values.",
+  "complexity": {
+   "time": {
+    "best": "O(1)",
+    "average": "O(log log n)",
+    "worst": "O(n)"
+   },
+   "space": "O(1)"
+  },
+  "capabilities": [
+   "array"
+  ],
+  "implementations": {
+   "python": {
+    "code": "numbers = [10, 20, 30, 40, 50, 60, 70]\ntarget = 50\nlow, high = 0, len(numbers) - 1\nfound = -1\nwhile low <= high and numbers[low] <= target <= numbers[high]:\n    if numbers[high] == numbers[low]:\n        pos = low\n    else:\n        pos = low + (target - numbers[low]) * (high - low) // (numbers[high] - numbers[low])\n    if numbers[pos] == target:\n        found = pos\n        break\n    if numbers[pos] < target:\n        low = pos + 1\n    else:\n        high = pos - 1\nprint(found)\n",
+    "expectedOutput": "4\n",
+    "views": []
+   }
+  }
+ },
+ {
+  "id": "jump-search",
+  "name": "Jump search",
+  "category": "Searching",
+  "topics": [
+   "searching",
+   "sorted array",
+   "block search"
+  ],
+  "dataStructures": [
+   "array"
+  ],
+  "related": [
+   "linear-search",
+   "binary-search"
+  ],
+  "aliases": [
+   "block search"
+  ],
+  "difficulty": "intermediate",
+  "description": "Jumps ahead through a sorted list in blocks of about √n, then searches the one block that can hold the value.",
+  "complexity": {
+   "time": {
+    "best": "O(1)",
+    "average": "O(√n)",
+    "worst": "O(√n)"
+   },
+   "space": "O(1)"
+  },
+  "capabilities": [
+   "array"
+  ],
+  "implementations": {
+   "python": {
+    "code": "numbers = [1, 3, 5, 7, 9, 11, 13, 15, 17]\ntarget = 13\nstep = int(len(numbers) ** 0.5)\nprev = 0\nwhile prev < len(numbers) and numbers[min(prev + step, len(numbers)) - 1] < target:\n    prev += step\nfound = -1\nfor i in range(prev, min(prev + step, len(numbers))):\n    if numbers[i] == target:\n        found = i\nprint(found)\n",
+    "expectedOutput": "6\n",
+    "views": []
+   }
+  }
+ },
+ {
+  "id": "kadane",
+  "name": "Kadane's maximum subarray",
+  "category": "Greedy & Other Techniques",
+  "topics": [
+   "subarray",
+   "dynamic programming",
+   "running maximum"
+  ],
+  "dataStructures": [
+   "array"
+  ],
+  "related": [
+   "sliding-window",
+   "divide-and-conquer-max"
+  ],
+  "aliases": [
+   "maximum subarray"
+  ],
+  "difficulty": "intermediate",
+  "description": "Tracks the best sum of a run ending at the current value: extend the previous run, or start over here, whichever is larger.",
+  "complexity": {
+   "time": {
+    "best": "O(n)",
+    "average": "O(n)",
+    "worst": "O(n)"
+   },
+   "space": "O(1)"
+  },
+  "capabilities": [
+   "array"
+  ],
+  "implementations": {
+   "python": {
+    "code": "nums = [-2, 1, -3, 4, -1, 2, 1, -5, 4]\ncurrent = best = nums[0]\nfor value in nums[1:]:\n    current = max(value, current + value)\n    best = max(best, current)\nprint(best)\n",
+    "expectedOutput": "6\n",
+    "views": []
+   }
+  }
+ },
+ {
+  "id": "knapsack-01",
+  "name": "0/1 knapsack",
+  "category": "Dynamic Programming",
+  "topics": [
+   "dynamic programming",
+   "optimisation",
+   "subset selection"
+  ],
+  "dataStructures": [
+   "2D table"
+  ],
+  "related": [
+   "coin-change",
+   "subsets"
+  ],
+  "aliases": [
+   "knapsack"
+  ],
+  "difficulty": "intermediate",
+  "description": "table[i][w] is the best value using the first i items within weight w: either skip item i, or take it if it fits.",
+  "complexity": {
+   "time": {
+    "best": "O(n·W)",
+    "average": "O(n·W)",
+    "worst": "O(n·W)"
+   },
+   "space": "O(n·W)"
+  },
+  "capabilities": [
+   "table"
+  ],
+  "implementations": {
+   "python": {
+    "code": "weights = [1, 3, 4]\nvalues = [15, 20, 30]\ncapacity = 4\ntable = [[0] * (capacity + 1) for _ in range(len(weights) + 1)]\nfor i in range(1, len(weights) + 1):\n    for w in range(capacity + 1):\n        table[i][w] = table[i - 1][w]\n        if weights[i - 1] <= w:\n            table[i][w] = max(table[i][w], table[i - 1][w - weights[i - 1]] + values[i - 1])\nprint(table[len(weights)][capacity])\n",
+    "expectedOutput": "35\n",
+    "views": [
+     "table"
+    ]
+   },
+   "java": {
+    "code": "public class Main {\n    public static void main(String[] args) {\n        int[] weights = {1, 3, 4};\n        int[] values = {15, 20, 30};\n        int capacity = 4;\n        int[][] table = new int[weights.length + 1][capacity + 1];\n        for (int i = 1; i <= weights.length; i++) {\n            for (int w = 0; w <= capacity; w++) {\n                table[i][w] = table[i - 1][w];\n                if (weights[i - 1] <= w) {\n                    table[i][w] = Math.max(table[i][w], table[i - 1][w - weights[i - 1]] + values[i - 1]);\n                }\n            }\n        }\n        System.out.println(table[weights.length][capacity]);\n    }\n}\n",
+    "expectedOutput": "35\n",
+    "views": [
+     "table"
+    ]
+   },
+   "c": {
+    "code": "#include <stdio.h>\n\nint main(void) {\n    int weights[] = {1, 3, 4};\n    int values[] = {15, 20, 30};\n    int capacity = 5;\n    int best[4][6] = {0};\n    for (int i = 1; i <= 3; i++) {\n        for (int w = 1; w <= capacity; w++) {\n            best[i][w] = best[i - 1][w];\n            if (weights[i - 1] <= w) {\n                int with_item = values[i - 1] + best[i - 1][w - weights[i - 1]];\n                if (with_item > best[i][w]) {\n                    best[i][w] = with_item;\n                }\n            }\n        }\n    }\n    printf(\"%d\\n\", best[3][capacity]);\n    return 0;\n}\n",
+    "expectedOutput": "45\n",
+    "views": [
+     "table"
+    ]
+   },
+   "cpp": {
+    "code": "#include <iostream>\n#include <vector>\n#include <algorithm>\n\nint main() {\n    std::vector<int> weights = {1, 3, 4};\n    std::vector<int> values = {15, 20, 30};\n    int capacity = 4;\n    std::vector<std::vector<int>> table(weights.size() + 1, std::vector<int>(capacity + 1, 0));\n    for (int i = 1; i <= (int)weights.size(); i++) {\n        for (int w = 0; w <= capacity; w++) {\n            table[i][w] = table[i - 1][w];\n            if (weights[i - 1] <= w) {\n                table[i][w] = std::max(table[i][w], table[i - 1][w - weights[i - 1]] + values[i - 1]);\n            }\n        }\n    }\n    std::cout << table[weights.size()][capacity] << std::endl;\n    return 0;\n}\n",
+    "expectedOutput": "35\n",
+    "views": [
+     "table"
+    ]
+   }
+  }
+ },
+ {
+  "id": "kruskal",
+  "name": "Kruskal's minimum spanning tree",
+  "category": "Graphs",
+  "topics": [
+   "minimum spanning tree",
+   "greedy",
+   "union-find",
+   "disjoint set"
+  ],
+  "dataStructures": [
+   "graph",
+   "edge list",
+   "disjoint set"
+  ],
+  "related": [
+   "prim"
+  ],
+  "aliases": [
+   "Kruskal"
+  ],
+  "difficulty": "intermediate",
+  "description": "Takes edges from cheapest to dearest and keeps each one that joins two separate groups, tracked with a union-find structure.",
+  "complexity": {
+   "time": {
+    "best": "O(E log E)",
+    "average": "O(E log E)",
+    "worst": "O(E log E)"
+   },
+   "space": "O(V)"
+  },
+  "capabilities": [
+   "table"
+  ],
+  "implementations": {
+   "python": {
+    "code": "edges = [(1, 'B', 'C'), (2, 'A', 'B'), (3, 'A', 'C'), (4, 'B', 'D'), (5, 'C', 'D')]\nnames = ['A', 'B', 'C', 'D']\nparent = [0, 1, 2, 3]\n\ndef find(i):\n    while parent[i] != i:\n        i = parent[i]\n    return i\n\ntree = []\nfor w, u, v in sorted(edges):\n    a = find(names.index(u))\n    b = find(names.index(v))\n    if a != b:\n        parent[a] = b\n        tree.append((u, v, w))\nprint(tree)\n",
+    "expectedOutput": "[('B', 'C', 1), ('A', 'B', 2), ('B', 'D', 4)]\n",
+    "views": []
+   }
+  }
+ },
+ {
+  "id": "lcs",
+  "name": "Longest common subsequence",
+  "category": "Dynamic Programming",
+  "topics": [
+   "dynamic programming",
+   "strings",
+   "subsequence"
+  ],
+  "dataStructures": [
+   "2D table"
+  ],
+  "related": [
+   "edit-distance",
+   "lis"
+  ],
+  "aliases": [
+   "LCS"
+  ],
+  "difficulty": "intermediate",
+  "description": "table[i][j] is the length of the longest subsequence the first i letters of one word share with the first j of the other.",
+  "complexity": {
+   "time": {
+    "best": "O(m·n)",
+    "average": "O(m·n)",
+    "worst": "O(m·n)"
+   },
+   "space": "O(m·n)"
+  },
+  "capabilities": [
+   "table"
+  ],
+  "implementations": {
+   "python": {
+    "code": "a = 'ABCB'\nb = 'BDCB'\ntable = [[0] * (len(b) + 1) for _ in range(len(a) + 1)]\nfor i in range(1, len(a) + 1):\n    for j in range(1, len(b) + 1):\n        if a[i - 1] == b[j - 1]:\n            table[i][j] = table[i - 1][j - 1] + 1\n        else:\n            table[i][j] = max(table[i - 1][j], table[i][j - 1])\nprint(table[len(a)][len(b)])\n",
+    "expectedOutput": "3\n",
+    "views": [
+     "table"
+    ]
+   }
+  }
+ },
+ {
+  "id": "level-order-traversal",
+  "name": "Level-order traversal",
+  "category": "Trees",
+  "topics": [
+   "tree traversal",
+   "breadth-first",
+   "queue"
+  ],
+  "dataStructures": [
+   "binary tree",
+   "queue"
+  ],
+  "related": [
+   "bfs",
+   "tree-traversals"
+  ],
+  "aliases": [
+   "breadth-first tree traversal"
+  ],
+  "difficulty": "beginner",
+  "description": "Visits a tree one level at a time, left to right, using a queue.",
+  "complexity": {
+   "time": {
+    "best": "O(n)",
+    "average": "O(n)",
+    "worst": "O(n)"
+   },
+   "space": "O(n)"
+  },
+  "capabilities": [
+   "tree"
+  ],
+  "implementations": {
+   "python": {
+    "code": "class Node:\n    def __init__(self, value, left=None, right=None):\n        self.value = value\n        self.left = left\n        self.right = right\n\nroot = Node(1, Node(2, Node(4)), Node(3, None, Node(5)))\nqueue = [root]\norder = []\nwhile queue:\n    node = queue.pop(0)\n    order.append(node.value)\n    if node.left:\n        queue.append(node.left)\n    if node.right:\n        queue.append(node.right)\nprint(order)\n",
+    "expectedOutput": "[1, 2, 3, 4, 5]\n",
+    "views": [
+     "binary-tree"
+    ]
+   }
+  }
+ },
+ {
+  "id": "linear-search",
+  "name": "Linear search",
+  "category": "Searching",
+  "topics": [
+   "searching",
+   "sequential search"
+  ],
+  "dataStructures": [
+   "array"
+  ],
+  "related": [
+   "binary-search",
+   "jump-search"
+  ],
+  "aliases": [
+   "sequential search"
+  ],
+  "difficulty": "beginner",
+  "description": "Checks each position in turn until the value is found or the list ends.",
+  "complexity": {
+   "time": {
+    "best": "O(1)",
+    "average": "O(n)",
+    "worst": "O(n)"
+   },
+   "space": "O(1)"
+  },
+  "capabilities": [
+   "array"
+  ],
+  "sample": "linear-search",
+  "implementations": {
+   "python": {
+    "code": "numbers = [8, 3, 9, 4, 7]\ntarget = 4\nfound = -1\nfor i in range(len(numbers)):\n    if numbers[i] == target:\n        found = i\n        break\nprint(found)\n",
+    "expectedOutput": "3\n",
+    "views": []
+   },
+   "javascript": {
+    "code": "const numbers = [8, 3, 9, 4, 7];\nconst target = 4;\nlet found = -1;\nfor (let i = 0; i < numbers.length; i++) {\n  if (numbers[i] === target) {\n    found = i;\n    break;\n  }\n}\nconsole.log(found);\n",
+    "expectedOutput": "3\n",
+    "views": []
+   },
+   "c": {
+    "code": "#include <stdio.h>\n\nint main(void) {\n    int numbers[] = {14, 7, 31, 9, 22};\n    int target = 9;\n    int found = -1;\n    for (int i = 0; i < 5; i++) {\n        if (numbers[i] == target) {\n            found = i;\n            break;\n        }\n    }\n    printf(\"%d\\n\", found);\n    return 0;\n}\n",
+    "expectedOutput": "3\n",
+    "views": []
+   }
+  }
+ },
+ {
+  "id": "lis",
+  "name": "Longest increasing subsequence",
+  "category": "Dynamic Programming",
+  "topics": [
+   "dynamic programming",
+   "subsequence"
+  ],
+  "dataStructures": [
+   "array"
+  ],
+  "related": [
+   "lcs"
+  ],
+  "aliases": [
+   "LIS"
+  ],
+  "difficulty": "intermediate",
+  "description": "best[i] is the length of the longest increasing run of values, not necessarily adjacent, that ends at position i.",
+  "complexity": {
+   "time": {
+    "best": "O(n²)",
+    "average": "O(n²)",
+    "worst": "O(n²)"
+   },
+   "space": "O(n)"
+  },
+  "capabilities": [
+   "array",
+   "table"
+  ],
+  "implementations": {
+   "python": {
+    "code": "nums = [3, 10, 2, 1, 20]\nbest = [1] * len(nums)\nfor i in range(1, len(nums)):\n    for j in range(i):\n        if nums[j] < nums[i] and best[j] + 1 > best[i]:\n            best[i] = best[j] + 1\nprint(max(best))\n",
+    "expectedOutput": "3\n",
+    "views": [
+     "table"
+    ]
+   }
+  }
+ },
+ {
+  "id": "matrix-chain",
+  "name": "Matrix chain multiplication",
+  "category": "Dynamic Programming",
+  "topics": [
+   "dynamic programming",
+   "interval DP",
+   "parenthesisation"
+  ],
+  "dataStructures": [
+   "2D table"
+  ],
+  "related": [
+   "knapsack-01"
+  ],
+  "aliases": [
+   "matrix chain order"
+  ],
+  "difficulty": "advanced",
+  "description": "cost[i][j] is the fewest scalar multiplications to multiply matrices i to j, found by trying every split point between them.",
+  "complexity": {
+   "time": {
+    "best": "O(n³)",
+    "average": "O(n³)",
+    "worst": "O(n³)"
+   },
+   "space": "O(n²)"
+  },
+  "capabilities": [
+   "table"
+  ],
+  "implementations": {
+   "python": {
+    "code": "dims = [10, 30, 5, 60]\nn = len(dims) - 1\ncost = [[0] * n for _ in range(n)]\nfor length in range(2, n + 1):\n    for i in range(n - length + 1):\n        j = i + length - 1\n        cost[i][j] = 10 ** 9\n        for k in range(i, j):\n            option = cost[i][k] + cost[k + 1][j] + dims[i] * dims[k + 1] * dims[j + 1]\n            if option < cost[i][j]:\n                cost[i][j] = option\nprint(cost[0][n - 1])\n",
+    "expectedOutput": "4500\n",
+    "views": [
+     "table"
+    ]
+   }
+  }
+ },
+ {
+  "id": "maze-solver",
+  "name": "Maze solver (backtracking)",
+  "category": "Recursion & Backtracking",
+  "topics": [
+   "backtracking",
+   "path finding",
+   "grid",
+   "flood fill"
+  ],
+  "dataStructures": [
+   "grid"
+  ],
+  "related": [
+   "dfs",
+   "n-queens"
+  ],
+  "aliases": [
+   "rat in a maze"
+  ],
+  "difficulty": "intermediate",
+  "description": "Tries each direction from the current cell, marks the cells on the path, and un-marks a cell when every direction from it fails.",
+  "complexity": {
+   "time": {
+    "best": "O(rows·cols)",
+    "average": "O(rows·cols)",
+    "worst": "O(rows·cols)"
+   },
+   "space": "O(rows·cols)"
+  },
+  "capabilities": [
+   "grid",
+   "call-stack"
+  ],
+  "implementations": {
+   "python": {
+    "code": "maze = [\n    [0, 1, 0],\n    [0, 0, 0],\n    [1, 1, 0],\n]\npath = [[0] * 3 for _ in range(3)]\n\ndef solve(r, c):\n    if r == 2 and c == 2:\n        path[r][c] = 1\n        return True\n    if r < 0 or c < 0 or r > 2 or c > 2 or maze[r][c] == 1 or path[r][c] == 1:\n        return False\n    path[r][c] = 1\n    if solve(r + 1, c) or solve(r, c + 1) or solve(r - 1, c) or solve(r, c - 1):\n        return True\n    path[r][c] = 0\n    return False\n\nprint(solve(0, 0), path)\n",
+    "expectedOutput": "True [[1, 0, 0], [1, 1, 1], [0, 0, 1]]\n",
+    "views": [
+     "table"
+    ]
+   }
+  }
+ },
+ {
+  "id": "merge-sort",
+  "name": "Merge sort",
+  "category": "Sorting",
+  "topics": [
+   "sorting",
+   "divide and conquer",
+   "recursion",
+   "stable"
+  ],
+  "dataStructures": [
+   "array"
+  ],
+  "related": [
+   "quick-sort",
+   "divide-and-conquer-max"
+  ],
+  "aliases": [],
+  "difficulty": "intermediate",
+  "description": "Splits the list in halves, sorts each half recursively, then merges the two sorted halves back together.",
+  "complexity": {
+   "time": {
+    "best": "O(n log n)",
+    "average": "O(n log n)",
+    "worst": "O(n log n)"
+   },
+   "space": "O(n)"
+  },
+  "capabilities": [
+   "array",
+   "call-stack"
+  ],
+  "sample": "merge-sort",
+  "implementations": {
+   "python": {
+    "code": "def merge_sort(items, low, high):\n    if high - low < 2:\n        return\n    mid = (low + high) // 2\n    merge_sort(items, low, mid)\n    merge_sort(items, mid, high)\n    merged = []\n    i, j = low, mid\n    while i < mid and j < high:\n        if items[i] <= items[j]:\n            merged.append(items[i])\n            i += 1\n        else:\n            merged.append(items[j])\n            j += 1\n    merged += items[i:mid] + items[j:high]\n    items[low:high] = merged\n\ndata = [38, 27, 43, 3, 9]\nmerge_sort(data, 0, len(data))\nprint(data)\n",
+    "expectedOutput": "[3, 9, 27, 38, 43]\n",
+    "views": [
+     "sorting"
+    ]
+   }
+  }
+ },
+ {
+  "id": "n-queens",
+  "name": "N-Queens",
+  "category": "Recursion & Backtracking",
+  "topics": [
+   "backtracking",
+   "constraint satisfaction",
+   "chess board"
+  ],
+  "dataStructures": [
+   "grid"
+  ],
+  "related": [
+   "maze-solver",
+   "permutations"
+  ],
+  "aliases": [
+   "eight queens"
+  ],
+  "difficulty": "advanced",
+  "description": "Places queens row by row, backing up whenever no square in the row is safe from the queens already placed.",
+  "complexity": {
+   "time": {
+    "best": "O(n!)",
+    "average": "O(n!)",
+    "worst": "O(n!)"
+   },
+   "space": "O(n²)"
+  },
+  "capabilities": [
+   "grid",
+   "call-stack"
+  ],
+  "implementations": {
+   "python": {
+    "code": "n = 4\nboard = [[0] * n for _ in range(n)]\n\ndef safe(row, col):\n    for r in range(row):\n        if board[r][col]:\n            return False\n        d = row - r\n        if col - d >= 0 and board[r][col - d]:\n            return False\n        if col + d < n and board[r][col + d]:\n            return False\n    return True\n\ndef place(row):\n    if row == n:\n        return True\n    for col in range(n):\n        if safe(row, col):\n            board[row][col] = 1\n            if place(row + 1):\n                return True\n            board[row][col] = 0\n    return False\n\nplace(0)\nprint(board)\n",
+    "expectedOutput": "[[0, 1, 0, 0], [0, 0, 0, 1], [1, 0, 0, 0], [0, 0, 1, 0]]\n",
+    "views": [
+     "table"
+    ]
+   }
+  }
+ },
+ {
+  "id": "permutations",
+  "name": "All permutations",
+  "category": "Recursion & Backtracking",
+  "topics": [
+   "backtracking",
+   "combinatorics",
+   "swapping"
+  ],
+  "dataStructures": [
+   "array"
+  ],
+  "related": [
+   "subsets",
+   "n-queens"
+  ],
+  "aliases": [],
+  "difficulty": "intermediate",
+  "description": "Fixes each item in the first position in turn and permutes the rest, undoing each swap on the way back.",
+  "complexity": {
+   "time": {
+    "best": "O(n·n!)",
+    "average": "O(n·n!)",
+    "worst": "O(n·n!)"
+   },
+   "space": "O(n)"
+  },
+  "capabilities": [
+   "array",
+   "call-stack"
+  ],
+  "implementations": {
+   "python": {
+    "code": "items = [1, 2, 3]\nresult = []\n\ndef permute(start):\n    if start == len(items):\n        result.append(items[:])\n        return\n    for i in range(start, len(items)):\n        items[start], items[i] = items[i], items[start]\n        permute(start + 1)\n        items[start], items[i] = items[i], items[start]\n\npermute(0)\nprint(len(result), result[1])\n",
+    "expectedOutput": "6 [1, 3, 2]\n",
+    "views": []
+   }
+  }
+ },
+ {
+  "id": "prim",
+  "name": "Prim's minimum spanning tree",
+  "category": "Graphs",
+  "topics": [
+   "minimum spanning tree",
+   "greedy",
+   "weighted graph"
+  ],
+  "dataStructures": [
+   "graph",
+   "priority queue"
+  ],
+  "related": [
+   "kruskal",
+   "dijkstra"
+  ],
+  "aliases": [
+   "Prim"
+  ],
+  "difficulty": "intermediate",
+  "description": "Grows a tree from one node, always adding the cheapest edge that reaches a node not yet in the tree.",
+  "complexity": {
+   "time": {
+    "best": "O(E log V)",
+    "average": "O(E log V)",
+    "worst": "O(E log V)"
+   },
+   "space": "O(V)"
+  },
+  "capabilities": [
+   "graph"
+  ],
+  "implementations": {
+   "python": {
+    "code": "graph = {\n    'A': {'B': 2, 'C': 3},\n    'B': {'A': 2, 'C': 1, 'D': 4},\n    'C': {'A': 3, 'B': 1, 'D': 5},\n    'D': {'B': 4, 'C': 5},\n}\nin_tree = ['A']\ntotal = 0\nwhile len(in_tree) < len(graph):\n    best = None\n    for u in in_tree:\n        for v, w in graph[u].items():\n            if v not in in_tree and (best is None or w < best[2]):\n                best = (u, v, w)\n    in_tree.append(best[1])\n    total += best[2]\nprint(in_tree, total)\n",
+    "expectedOutput": "['A', 'B', 'C', 'D'] 7\n",
+    "views": [
+     "graph"
+    ]
+   }
+  }
+ },
+ {
+  "id": "quick-sort",
+  "name": "Quick sort",
+  "category": "Sorting",
+  "topics": [
+   "sorting",
+   "divide and conquer",
+   "recursion",
+   "partition",
+   "in-place"
+  ],
+  "dataStructures": [
+   "array"
+  ],
+  "related": [
+   "merge-sort",
+   "heap-sort"
+  ],
+  "aliases": [
+   "quicksort",
+   "partition-exchange sort"
+  ],
+  "difficulty": "intermediate",
+  "description": "Picks a pivot, partitions the list so smaller values come before it and larger after, then sorts both sides recursively.",
+  "complexity": {
+   "time": {
+    "best": "O(n log n)",
+    "average": "O(n log n)",
+    "worst": "O(n²)"
+   },
+   "space": "O(log n)"
+  },
+  "capabilities": [
+   "array",
+   "call-stack"
+  ],
+  "implementations": {
+   "python": {
+    "code": "def partition(a, low, high):\n    pivot = a[high]\n    i = low\n    for j in range(low, high):\n        if a[j] < pivot:\n            a[i], a[j] = a[j], a[i]\n            i += 1\n    a[i], a[high] = a[high], a[i]\n    return i\n\ndef quick_sort(a, low, high):\n    if low < high:\n        p = partition(a, low, high)\n        quick_sort(a, low, p - 1)\n        quick_sort(a, p + 1, high)\n\ndata = [10, 7, 8, 9, 1, 5]\nquick_sort(data, 0, len(data) - 1)\nprint(data)\n",
+    "expectedOutput": "[1, 5, 7, 8, 9, 10]\n",
+    "views": [
+     "sorting"
+    ]
+   },
+   "javascript": {
+    "code": "function partition(a, low, high) {\n  const pivot = a[high];\n  let i = low;\n  for (let j = low; j < high; j++) {\n    if (a[j] < pivot) {\n      [a[i], a[j]] = [a[j], a[i]];\n      i++;\n    }\n  }\n  [a[i], a[high]] = [a[high], a[i]];\n  return i;\n}\n\nfunction quickSort(a, low, high) {\n  if (low < high) {\n    const p = partition(a, low, high);\n    quickSort(a, low, p - 1);\n    quickSort(a, p + 1, high);\n  }\n}\n\nconst data = [10, 7, 8, 9, 1, 5];\nquickSort(data, 0, data.length - 1);\nconsole.log(data.join(' '));\n",
+    "expectedOutput": "1 5 7 8 9 10\n",
+    "views": [
+     "sorting"
+    ]
+   },
+   "java": {
+    "code": "public class Main {\n    static int partition(int[] a, int low, int high) {\n        int pivot = a[high];\n        int i = low;\n        for (int j = low; j < high; j++) {\n            if (a[j] < pivot) {\n                int t = a[i];\n                a[i] = a[j];\n                a[j] = t;\n                i++;\n            }\n        }\n        int t = a[i];\n        a[i] = a[high];\n        a[high] = t;\n        return i;\n    }\n\n    static void quickSort(int[] a, int low, int high) {\n        if (low < high) {\n            int p = partition(a, low, high);\n            quickSort(a, low, p - 1);\n            quickSort(a, p + 1, high);\n        }\n    }\n\n    public static void main(String[] args) {\n        int[] data = {10, 7, 8, 9, 1, 5};\n        quickSort(data, 0, data.length - 1);\n        System.out.println(java.util.Arrays.toString(data));\n    }\n}\n",
+    "expectedOutput": "[1, 5, 7, 8, 9, 10]\n",
+    "views": [
+     "sorting"
+    ]
+   },
+   "c": {
+    "code": "#include <stdio.h>\n\nvoid swap(int *a, int *b) {\n    int temp = *a;\n    *a = *b;\n    *b = temp;\n}\n\nint partition(int a[], int low, int high) {\n    int pivot = a[high];\n    int i = low;\n    for (int j = low; j < high; j++) {\n        if (a[j] < pivot) {\n            swap(&a[i], &a[j]);\n            i++;\n        }\n    }\n    swap(&a[i], &a[high]);\n    return i;\n}\n\nvoid quick_sort(int a[], int low, int high) {\n    if (low < high) {\n        int p = partition(a, low, high);\n        quick_sort(a, low, p - 1);\n        quick_sort(a, p + 1, high);\n    }\n}\n\nint main(void) {\n    int numbers[] = {8, 3, 7, 1, 5};\n    int n = sizeof numbers / sizeof numbers[0];\n    quick_sort(numbers, 0, n - 1);\n    for (int i = 0; i < n; i++) {\n        printf(\"%d \", numbers[i]);\n    }\n    printf(\"\\n\");\n    return 0;\n}\n",
+    "expectedOutput": "1 3 5 7 8 \n",
+    "views": [
+     "sorting"
+    ]
+   }
+  }
+ },
+ {
+  "id": "radix-sort",
+  "name": "Radix sort (LSD)",
+  "category": "Sorting",
+  "topics": [
+   "sorting",
+   "non-comparison sort",
+   "integer sort",
+   "digits"
+  ],
+  "dataStructures": [
+   "array",
+   "buckets"
+  ],
+  "related": [
+   "counting-sort",
+   "bucket-sort"
+  ],
+  "aliases": [
+   "least significant digit radix sort"
+  ],
+  "difficulty": "intermediate",
+  "description": "Sorts whole numbers digit by digit, from the ones place upwards, keeping each pass stable by collecting values into ten buckets.",
+  "complexity": {
+   "time": {
+    "best": "O(d·(n + b))",
+    "average": "O(d·(n + b))",
+    "worst": "O(d·(n + b))"
+   },
+   "space": "O(n + b)"
+  },
+  "capabilities": [
+   "array"
+  ],
+  "implementations": {
+   "python": {
+    "code": "data = [170, 45, 75, 90, 2, 24]\nplace = 1\nwhile max(data) // place > 0:\n    buckets = [[] for _ in range(10)]\n    for value in data:\n        buckets[(value // place) % 10].append(value)\n    i = 0\n    for bucket in buckets:\n        for value in bucket:\n            data[i] = value\n            i += 1\n    place *= 10\nprint(data)\n",
+    "expectedOutput": "[2, 24, 45, 75, 90, 170]\n",
+    "views": [
+     "sorting"
+    ]
+   }
+  }
+ },
+ {
+  "id": "segment-tree",
+  "name": "Segment tree (range sum)",
+  "category": "Trees",
+  "topics": [
+   "range query",
+   "segment tree",
+   "prefix sums"
+  ],
+  "dataStructures": [
+   "segment tree",
+   "array"
+  ],
+  "related": [
+   "binary-heap"
+  ],
+  "aliases": [],
+  "difficulty": "advanced",
+  "description": "Keeps the sum of every range a binary split produces, in an array, so a range sum or a point update touches only O(log n) entries.",
+  "complexity": {
+   "time": {
+    "best": "O(log n) query",
+    "average": "O(log n) query",
+    "worst": "O(log n) query"
+   },
+   "space": "O(n)"
+  },
+  "capabilities": [
+   "array",
+   "table"
+  ],
+  "implementations": {
+   "python": {
+    "code": "data = [2, 1, 5, 3]\nn = len(data)\ntree = [0] * (2 * n)\nfor i in range(n):\n    tree[n + i] = data[i]\nfor i in range(n - 1, 0, -1):\n    tree[i] = tree[2 * i] + tree[2 * i + 1]\n\ndef range_sum(left, right):\n    total = 0\n    left += n\n    right += n\n    while left < right:\n        if left % 2 == 1:\n            total += tree[left]\n            left += 1\n        if right % 2 == 1:\n            right -= 1\n            total += tree[right]\n        left //= 2\n        right //= 2\n    return total\n\nprint(range_sum(1, 3))\n",
+    "expectedOutput": "6\n",
+    "views": [
+     "table"
+    ]
+   }
+  }
+ },
+ {
+  "id": "selection-sort",
+  "name": "Selection sort",
+  "category": "Sorting",
+  "topics": [
+   "sorting",
+   "comparison sort",
+   "in-place"
+  ],
+  "dataStructures": [
+   "array"
+  ],
+  "related": [
+   "bubble-sort",
+   "heap-sort"
+  ],
+  "aliases": [],
+  "difficulty": "beginner",
+  "description": "Finds the smallest value in the unsorted part and swaps it to the front of that part, growing a sorted prefix one value at a time.",
+  "complexity": {
+   "time": {
+    "best": "O(n²)",
+    "average": "O(n²)",
+    "worst": "O(n²)"
+   },
+   "space": "O(1)"
+  },
+  "capabilities": [
+   "array"
+  ],
+  "sample": "selection-sort",
+  "implementations": {
+   "python": {
+    "code": "nums = [29, 10, 14, 37, 13]\nfor start in range(len(nums) - 1):\n    smallest = start\n    for i in range(start + 1, len(nums)):\n        if nums[i] < nums[smallest]:\n            smallest = i\n    nums[start], nums[smallest] = nums[smallest], nums[start]\nprint(nums)\n",
+    "expectedOutput": "[10, 13, 14, 29, 37]\n",
+    "views": [
+     "sorting"
+    ]
+   },
+   "java": {
+    "code": "public class Main {\n    public static void main(String[] args) {\n        int[] nums = {29, 10, 14, 37, 13};\n        for (int start = 0; start < nums.length - 1; start++) {\n            int smallest = start;\n            for (int i = start + 1; i < nums.length; i++) {\n                if (nums[i] < nums[smallest]) {\n                    smallest = i;\n                }\n            }\n            int t = nums[start];\n            nums[start] = nums[smallest];\n            nums[smallest] = t;\n        }\n        System.out.println(java.util.Arrays.toString(nums));\n    }\n}\n",
+    "expectedOutput": "[10, 13, 14, 29, 37]\n",
+    "views": [
+     "sorting"
+    ]
+   },
+   "c": {
+    "code": "#include <stdio.h>\n\nvoid selection_sort(int numbers[], int n) {\n    for (int start = 0; start < n - 1; start++) {\n        int smallest = start;\n        for (int i = start + 1; i < n; i++) {\n            if (numbers[i] < numbers[smallest]) {\n                smallest = i;\n            }\n        }\n        int temp = numbers[start];\n        numbers[start] = numbers[smallest];\n        numbers[smallest] = temp;\n    }\n}\n\nint main(void) {\n    int values[] = {29, 10, 14, 37, 13};\n    int n = sizeof values / sizeof values[0];\n    selection_sort(values, n);\n    for (int i = 0; i < n; i++) {\n        printf(\"%d \", values[i]);\n    }\n    printf(\"\\n\");\n    return 0;\n}\n",
+    "expectedOutput": "10 13 14 29 37 \n",
+    "views": [
+     "sorting"
+    ]
+   }
+  }
+ },
+ {
+  "id": "shell-sort",
+  "name": "Shell sort",
+  "category": "Sorting",
+  "topics": [
+   "sorting",
+   "gap sequence",
+   "in-place",
+   "comparison sort"
+  ],
+  "dataStructures": [
+   "array"
+  ],
+  "related": [
+   "insertion-sort"
+  ],
+  "aliases": [
+   "shellsort"
+  ],
+  "difficulty": "intermediate",
+  "description": "An insertion sort on values a gap apart, with the gap shrinking each round until it is 1, which moves far-away values quickly.",
+  "complexity": {
+   "time": {
+    "best": "O(n log n)",
+    "average": "depends on gaps",
+    "worst": "O(n²)"
+   },
+   "space": "O(1)"
+  },
+  "capabilities": [
+   "array"
+  ],
+  "implementations": {
+   "python": {
+    "code": "data = [23, 12, 1, 8, 34, 54, 2]\ngap = len(data) // 2\nwhile gap > 0:\n    for i in range(gap, len(data)):\n        current = data[i]\n        j = i\n        while j >= gap and data[j - gap] > current:\n            data[j] = data[j - gap]\n            j -= gap\n        data[j] = current\n    gap //= 2\nprint(data)\n",
+    "expectedOutput": "[1, 2, 8, 12, 23, 34, 54]\n",
+    "views": [
+     "sorting"
+    ]
+   }
+  }
+ },
+ {
+  "id": "sieve",
+  "name": "Sieve of Eratosthenes",
+  "category": "Greedy & Other Techniques",
+  "topics": [
+   "number theory",
+   "primes",
+   "marking"
+  ],
+  "dataStructures": [
+   "array"
+  ],
+  "related": [
+   "gcd"
+  ],
+  "aliases": [
+   "prime sieve"
+  ],
+  "difficulty": "beginner",
+  "description": "Crosses out the multiples of each prime, starting from its square; the numbers never crossed out are prime.",
+  "complexity": {
+   "time": {
+    "best": "O(n log log n)",
+    "average": "O(n log log n)",
+    "worst": "O(n log log n)"
+   },
+   "space": "O(n)"
+  },
+  "capabilities": [
+   "array",
+   "table"
+  ],
+  "implementations": {
+   "python": {
+    "code": "n = 20\nprime = [True] * (n + 1)\nprime[0] = prime[1] = False\np = 2\nwhile p * p <= n:\n    if prime[p]:\n        for multiple in range(p * p, n + 1, p):\n            prime[multiple] = False\n    p += 1\nprint([i for i in range(n + 1) if prime[i]])\n",
+    "expectedOutput": "[2, 3, 5, 7, 11, 13, 17, 19]\n",
+    "views": [
+     "table"
+    ]
+   }
+  }
+ },
+ {
+  "id": "sliding-window",
+  "name": "Sliding window (best sum of k)",
+  "category": "Greedy & Other Techniques",
+  "topics": [
+   "sliding window",
+   "subarray",
+   "running sum"
+  ],
+  "dataStructures": [
+   "array"
+  ],
+  "related": [
+   "kadane",
+   "two-pointers"
+  ],
+  "aliases": [
+   "fixed window"
+  ],
+  "difficulty": "beginner",
+  "description": "Keeps the sum of a window of k values and slides it one step at a time, adding the value that enters and subtracting the one that leaves.",
+  "complexity": {
+   "time": {
+    "best": "O(n)",
+    "average": "O(n)",
+    "worst": "O(n)"
+   },
+   "space": "O(1)"
+  },
+  "capabilities": [
+   "array"
+  ],
+  "implementations": {
+   "python": {
+    "code": "nums = [2, 1, 5, 1, 3, 2]\nk = 3\nwindow = sum(nums[:k])\nbest = window\nfor i in range(k, len(nums)):\n    window += nums[i] - nums[i - k]\n    if window > best:\n        best = window\nprint(best)\n",
+    "expectedOutput": "9\n",
+    "views": []
+   },
+   "javascript": {
+    "code": "const nums = [2, 1, 5, 1, 3, 2];\nconst k = 3;\nlet window = nums[0] + nums[1] + nums[2];\nlet best = window;\nfor (let i = k; i < nums.length; i++) {\n  window += nums[i] - nums[i - k];\n  if (window > best) {\n    best = window;\n  }\n}\nconsole.log(best);\n",
+    "expectedOutput": "9\n",
+    "views": []
+   }
+  }
+ },
+ {
+  "id": "subsets",
+  "name": "All subsets (power set)",
+  "category": "Recursion & Backtracking",
+  "topics": [
+   "backtracking",
+   "combinatorics",
+   "include or exclude"
+  ],
+  "dataStructures": [
+   "array"
+  ],
+  "related": [
+   "permutations"
+  ],
+  "aliases": [
+   "power set"
+  ],
+  "difficulty": "intermediate",
+  "description": "For each item, explores both choices, leaving it out and taking it, which reaches every subset exactly once.",
+  "complexity": {
+   "time": {
+    "best": "O(2ⁿ·n)",
+    "average": "O(2ⁿ·n)",
+    "worst": "O(2ⁿ·n)"
+   },
+   "space": "O(n)"
+  },
+  "capabilities": [
+   "call-stack"
+  ],
+  "implementations": {
+   "python": {
+    "code": "items = ['a', 'b', 'c']\nchosen = []\nresult = []\n\ndef explore(i):\n    if i == len(items):\n        result.append(''.join(chosen))\n        return\n    explore(i + 1)\n    chosen.append(items[i])\n    explore(i + 1)\n    chosen.pop()\n\nexplore(0)\nprint(result)\n",
+    "expectedOutput": "['', 'c', 'b', 'bc', 'a', 'ac', 'ab', 'abc']\n",
+    "views": []
+   }
+  }
+ },
+ {
+  "id": "topological-sort",
+  "name": "Topological sort",
+  "category": "Graphs",
+  "topics": [
+   "ordering",
+   "directed acyclic graph",
+   "dependencies",
+   "Kahn's algorithm"
+  ],
+  "dataStructures": [
+   "graph",
+   "queue"
+  ],
+  "related": [
+   "dfs",
+   "cycle-detection"
+  ],
+  "aliases": [
+   "topological ordering",
+   "Kahn's algorithm"
+  ],
+  "difficulty": "intermediate",
+  "description": "Orders the nodes of a directed graph with no cycles so every edge points forward, by repeatedly taking a node with no remaining incoming edges.",
+  "complexity": {
+   "time": {
+    "best": "O(V + E)",
+    "average": "O(V + E)",
+    "worst": "O(V + E)"
+   },
+   "space": "O(V)"
+  },
+  "capabilities": [
+   "graph"
+  ],
+  "implementations": {
+   "python": {
+    "code": "graph = {'shop': ['cook'], 'cook': ['eat'], 'wash': ['cook'], 'eat': []}\nincoming = {node: 0 for node in graph}\nfor node in graph:\n    for nxt in graph[node]:\n        incoming[nxt] += 1\nready = [node for node in graph if incoming[node] == 0]\norder = []\nwhile ready:\n    node = ready.pop(0)\n    order.append(node)\n    for nxt in graph[node]:\n        incoming[nxt] -= 1\n        if incoming[nxt] == 0:\n            ready.append(nxt)\nprint(order)\n",
+    "expectedOutput": "['shop', 'wash', 'cook', 'eat']\n",
+    "views": [
+     "graph"
+    ]
+   }
+  }
+ },
+ {
+  "id": "tower-of-hanoi",
+  "name": "Tower of Hanoi",
+  "category": "Recursion & Backtracking",
+  "topics": [
+   "recursion",
+   "divide and conquer",
+   "puzzle"
+  ],
+  "dataStructures": [],
+  "related": [
+   "factorial"
+  ],
+  "aliases": [
+   "Towers of Hanoi"
+  ],
+  "difficulty": "intermediate",
+  "description": "Moves n disks by moving n − 1 out of the way, moving the largest, then moving the n − 1 back on top of it.",
+  "complexity": {
+   "time": {
+    "best": "O(2ⁿ)",
+    "average": "O(2ⁿ)",
+    "worst": "O(2ⁿ)"
+   },
+   "space": "O(n)"
+  },
+  "capabilities": [
+   "call-stack"
+  ],
+  "implementations": {
+   "python": {
+    "code": "def hanoi(n, source, target, spare):\n    if n == 0:\n        return\n    hanoi(n - 1, source, spare, target)\n    print(source, '->', target)\n    hanoi(n - 1, spare, target, source)\n\nhanoi(3, 'A', 'C', 'B')\n",
+    "expectedOutput": "A -> C\nA -> B\nC -> B\nA -> C\nB -> A\nB -> C\nA -> C\n",
+    "views": [
+     "hanoi"
+    ]
+   },
+   "javascript": {
+    "code": "function hanoi(n, source, target, spare) {\n  if (n === 0) {\n    return;\n  }\n  hanoi(n - 1, source, spare, target);\n  console.log(source + ' -> ' + target);\n  hanoi(n - 1, spare, target, source);\n}\n\nhanoi(2, 'A', 'C', 'B');\n",
+    "expectedOutput": "A -> B\nA -> C\nB -> C\n",
+    "views": [
+     "hanoi"
+    ]
+   },
+   "java": {
+    "code": "public class Main {\n    static void hanoi(int n, char source, char target, char spare) {\n        if (n == 0) {\n            return;\n        }\n        hanoi(n - 1, source, spare, target);\n        System.out.println(source + \" -> \" + target);\n        hanoi(n - 1, spare, target, source);\n    }\n\n    public static void main(String[] args) {\n        hanoi(2, 'A', 'C', 'B');\n    }\n}\n",
+    "expectedOutput": "A -> B\nA -> C\nB -> C\n",
+    "views": [
+     "hanoi"
+    ]
+   },
+   "c": {
+    "code": "#include <stdio.h>\n\nvoid hanoi(int n, char source, char target, char spare) {\n    if (n == 0) {\n        return;\n    }\n    hanoi(n - 1, source, spare, target);\n    printf(\"disk %d: %c -> %c\\n\", n, source, target);\n    hanoi(n - 1, spare, target, source);\n}\n\nint main(void) {\n    hanoi(3, 'A', 'C', 'B');\n    return 0;\n}\n",
+    "expectedOutput": "disk 1: A -> C\ndisk 2: A -> B\ndisk 1: C -> B\ndisk 3: A -> C\ndisk 1: B -> A\ndisk 2: B -> C\ndisk 1: A -> C\n",
+    "views": [
+     "hanoi"
+    ]
+   },
+   "cpp": {
+    "code": "#include <iostream>\n\nvoid hanoi(int n, char source, char target, char spare) {\n    if (n == 0) {\n        return;\n    }\n    hanoi(n - 1, source, spare, target);\n    std::cout << source << \" -> \" << target << std::endl;\n    hanoi(n - 1, spare, target, source);\n}\n\nint main() {\n    hanoi(2, 'A', 'C', 'B');\n    return 0;\n}\n",
+    "expectedOutput": "A -> B\nA -> C\nB -> C\n",
+    "views": [
+     "hanoi"
+    ]
+   }
+  }
+ },
+ {
+  "id": "tree-traversals",
+  "name": "Binary tree traversals",
+  "category": "Trees",
+  "topics": [
+   "tree traversal",
+   "inorder",
+   "preorder",
+   "postorder",
+   "recursion"
+  ],
+  "dataStructures": [
+   "binary tree"
+  ],
+  "related": [
+   "level-order-traversal",
+   "bst-insert-search"
+  ],
+  "aliases": [
+   "inorder",
+   "preorder",
+   "postorder",
+   "DFS on trees"
+  ],
+  "difficulty": "beginner",
+  "description": "Visits every node of a binary tree recursively; the order in which a node is recorded relative to its subtrees gives preorder, inorder and postorder.",
+  "complexity": {
+   "time": {
+    "best": "O(n)",
+    "average": "O(n)",
+    "worst": "O(n)"
+   },
+   "space": "O(h)"
+  },
+  "capabilities": [
+   "tree",
+   "call-stack"
+  ],
+  "implementations": {
+   "python": {
+    "code": "class Node:\n    def __init__(self, value, left=None, right=None):\n        self.value = value\n        self.left = left\n        self.right = right\n\ndef inorder(node, out):\n    if node is None:\n        return\n    inorder(node.left, out)\n    out.append(node.value)\n    inorder(node.right, out)\n\nroot = Node(4, Node(2, Node(1), Node(3)), Node(6))\nresult = []\ninorder(root, result)\nprint(result)\n",
+    "expectedOutput": "[1, 2, 3, 4, 6]\n",
+    "views": [
+     "binary-tree"
+    ]
+   },
+   "java": {
+    "code": "import java.util.*;\n\npublic class Main {\n    static class Node {\n        int value;\n        Node left;\n        Node right;\n        Node(int value) {\n            this.value = value;\n        }\n    }\n\n    static void inorder(Node node, List<Integer> out) {\n        if (node == null) {\n            return;\n        }\n        inorder(node.left, out);\n        out.add(node.value);\n        inorder(node.right, out);\n    }\n\n    public static void main(String[] args) {\n        Node root = new Node(4);\n        root.left = new Node(2);\n        root.right = new Node(6);\n        root.left.left = new Node(1);\n        List<Integer> out = new ArrayList<>();\n        inorder(root, out);\n        System.out.println(out);\n    }\n}\n",
+    "expectedOutput": "[1, 2, 4, 6]\n",
+    "views": [
+     "binary-tree"
+    ]
+   }
+  }
+ },
+ {
+  "id": "trie",
+  "name": "Trie (prefix tree)",
+  "category": "Trees",
+  "topics": [
+   "prefix tree",
+   "strings",
+   "autocomplete"
+  ],
+  "dataStructures": [
+   "trie",
+   "dictionary"
+  ],
+  "related": [
+   "hash-table"
+  ],
+  "aliases": [
+   "prefix tree"
+  ],
+  "difficulty": "intermediate",
+  "description": "Stores words letter by letter in a tree of dictionaries, so words that share a beginning share a path.",
+  "complexity": {
+   "time": {
+    "best": "O(m)",
+    "average": "O(m)",
+    "worst": "O(m)"
+   },
+   "space": "O(total characters)"
+  },
+  "capabilities": [
+   "general"
+  ],
+  "implementations": {
+   "python": {
+    "code": "root = {}\nfor word in ['car', 'cat', 'do']:\n    node = root\n    for letter in word:\n        if letter not in node:\n            node[letter] = {}\n        node = node[letter]\n    node['$'] = True\n\ndef starts_with(prefix):\n    node = root\n    for letter in prefix:\n        if letter not in node:\n            return False\n        node = node[letter]\n    return True\n\nprint(starts_with('ca'), starts_with('cd'))\n",
+    "expectedOutput": "True False\n",
+    "views": []
+   }
+  }
+ },
+ {
+  "id": "two-pointers",
+  "name": "Two pointers (pair with sum)",
+  "category": "Greedy & Other Techniques",
+  "topics": [
+   "two pointers",
+   "sorted array"
+  ],
+  "dataStructures": [
+   "array"
+  ],
+  "related": [
+   "two-sum-hash",
+   "binary-search"
+  ],
+  "aliases": [
+   "pair sum"
+  ],
+  "difficulty": "beginner",
+  "description": "Starts one pointer at each end of a sorted list and moves the left one up when the sum is too small, the right one down when too large.",
+  "complexity": {
+   "time": {
+    "best": "O(1)",
+    "average": "O(n)",
+    "worst": "O(n)"
+   },
+   "space": "O(1)"
+  },
+  "capabilities": [
+   "array"
+  ],
+  "implementations": {
+   "python": {
+    "code": "nums = [1, 3, 4, 6, 8, 11]\ntarget = 10\nleft, right = 0, len(nums) - 1\npair = None\nwhile left < right:\n    total = nums[left] + nums[right]\n    if total == target:\n        pair = (nums[left], nums[right])\n        break\n    if total < target:\n        left += 1\n    else:\n        right -= 1\nprint(pair)\n",
+    "expectedOutput": "(4, 6)\n",
+    "views": []
+   },
+   "cpp": {
+    "code": "#include <iostream>\n#include <vector>\n\nint main() {\n    std::vector<int> nums = {1, 3, 4, 6, 8, 11};\n    int target = 10;\n    int left = 0;\n    int right = (int)nums.size() - 1;\n    while (left < right) {\n        int total = nums[left] + nums[right];\n        if (total == target) {\n            std::cout << nums[left] << \" \" << nums[right] << std::endl;\n            return 0;\n        }\n        if (total < target) {\n            left++;\n        } else {\n            right--;\n        }\n    }\n    std::cout << \"none\" << std::endl;\n    return 0;\n}\n",
+    "expectedOutput": "4 6\n",
+    "views": []
+   }
+  }
+ },
+ {
+  "id": "two-sum-hash",
+  "name": "Two sum with a hash map",
+  "category": "Greedy & Other Techniques",
+  "topics": [
+   "hashing",
+   "lookup",
+   "complement"
+  ],
+  "dataStructures": [
+   "hash table",
+   "array"
+  ],
+  "related": [
+   "two-pointers",
+   "hash-table"
+  ],
+  "aliases": [
+   "two sum"
+  ],
+  "difficulty": "beginner",
+  "description": "Remembers each value's position; for each new value, looks up whether the value that completes the target was already seen.",
+  "complexity": {
+   "time": {
+    "best": "O(1)",
+    "average": "O(n)",
+    "worst": "O(n)"
+   },
+   "space": "O(n)"
+  },
+  "capabilities": [
+   "array"
+  ],
+  "implementations": {
+   "python": {
+    "code": "nums = [2, 7, 11, 15]\ntarget = 18\nseen = {}\nanswer = None\nfor i, value in enumerate(nums):\n    if target - value in seen:\n        answer = (seen[target - value], i)\n        break\n    seen[value] = i\nprint(answer)\n",
+    "expectedOutput": "(1, 2)\n",
+    "views": []
+   }
+  }
+ }
+]

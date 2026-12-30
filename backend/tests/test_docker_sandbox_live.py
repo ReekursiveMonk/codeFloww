@@ -8,7 +8,7 @@ show the boundary holds.
 Requirements: a running Docker daemon and the sandbox image, built from the
 project root with
 
-    docker build -f backend/Dockerfile.sandbox -t codeflow-sandbox:1 .
+    docker build -f backend/Dockerfile.sandbox -t codeflow-sandbox:2 .
 
 If either is missing every test here is SKIPPED and listed under "SECURITY
 CHECKS NOT VERIFIED" at the end of the run. If the image exists but was built
@@ -122,6 +122,25 @@ def test_the_full_service_path_accepts_a_real_container_result():
     assert result.status is ExecutionStatus.OK, result.message
     assert result.stdout == "abab\n"
     assert result.trace is not None
+
+
+def test_class_instances_are_recorded_inside_the_container():
+    """Stage 6.0: the recorder in the image reads instances without running their code."""
+    body = payload(
+        "calls = []\n"
+        "class Node:\n"
+        "    def __init__(self, v):\n        self.v = v\n        self.next = None\n"
+        "    @property\n    def boom(self):\n        calls.append(1)\n        return 0\n"
+        "a = Node(1)\na.next = Node(2)\na.next.next = a\nprint(len(calls))\n"
+    )
+    assert body["result"] == "ok"
+    assert body["stdout"] == "0\n"
+    trace = validate(body["trace"])
+    last = trace["steps"][-1]
+    a = next(v["value"] for v in last["frames"][0]["locals"] if v["name"] == "a")
+    node = last["heap"][str(a["id"])]
+    assert node["type"] == "object" and node["className"] == "Node"
+    assert [f["name"] for f in node["fields"]] == ["v", "next"]
 
 
 # --------------------------------------------------------------- identity

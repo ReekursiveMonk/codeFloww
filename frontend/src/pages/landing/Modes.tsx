@@ -14,7 +14,7 @@ function ExploreTry() {
   const explanation = useMemo(() => explain(trace, index), [trace, index]);
   return (
     <div className="mode-try">
-      <StoryCode trace={trace} index={index} label="Bubble sort" className="is-small" />
+      <StoryCode trace={trace} index={index} label="Bubble sort" className="is-small ink" />
       <p className="mode-step" aria-live="polite">
         <span className="story-step">Step {index + 1} of {trace.steps.length}</span> <RichText text={explanation.details[0] ?? explanation.title} />
       </p>
@@ -81,10 +81,10 @@ function ChallengeTry() {
 export function Modes() {
   return (
     <section id="modes" className="chapter modes" aria-labelledby="modes-title">
-      <h2 id="modes-title" tabIndex={-1} className="display-2 chapter-title">Explore it. Then prove you understand it.</h2>
+      <h2 id="modes-title" tabIndex={-1} className="display-2 chapter-title">Watch it. Then prove you understand it.</h2>
       <div className="modes-pair">
         <div className="mode">
-          <h3>Explore</h3>
+          <h3>Watch</h3>
           <p>Play, pause and rewind. Every step says what changed and which line runs next.</p>
           <ExploreTry />
         </div>
@@ -94,7 +94,7 @@ export function Modes() {
           <ChallengeTry />
         </div>
       </div>
-      <p className="modes-note">Switch between them with Explore and Challenge at the top of the <a href={WORKSPACE_LINK}>workspace</a>.</p>
+      <p className="modes-note">Switch between them with Watch and Challenge at the top of the <a href={WORKSPACE_LINK}>workspace</a>.</p>
     </section>
   );
 }

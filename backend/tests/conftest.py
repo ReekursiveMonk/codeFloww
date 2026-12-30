@@ -1,5 +1,12 @@
 import json
+import os
 from pathlib import Path
+
+# Before anything imports app.main: the tests never read a developer's real
+# backend/.env, and never see a real key, so no test can reach a real AI service.
+os.environ["CODEFLOW_ENV_FILE"] = os.devnull
+for _name in ("GROQ_API_KEY", "GROQ_MODEL", "ANTHROPIC_API_KEY", "CODEFLOW_AI_PROVIDER", "CODEFLOW_AI_MODEL", "CODEFLOW_AI_TIMEOUT"):
+    os.environ.pop(_name, None)
 
 import pytest
 

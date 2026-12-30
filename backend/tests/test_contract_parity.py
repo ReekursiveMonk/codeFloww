@@ -69,6 +69,11 @@ PROGRAMS = {
     "truncated": "while True:\n    x = 1\n",
     "removed": "temp = 5\nkeep = temp + 1\ndel temp\nprint(keep)\n",
     "except_as": "try:\n    1 / 0\nexcept ZeroDivisionError as problem:\n    kind = type(problem).__name__\nprint(kind)\n",
+    "objects": "class Node:\n    def __init__(self, v):\n        self.v = v\n        self.next = None\n"
+               "a = Node(1)\na.next = Node(2)\na.next.v = 5\na.v = 9\na.extra = []\na.extra.append(a)\ndel a.extra\nprint(a.v)\n",
+    "object_recursion": "class T:\n    def __init__(self, k):\n        self.k = k\n        self.kids = []\n"
+                        "def grow(t, n):\n    if n == 0:\n        return t\n    t.kids.append(T(n))\n    return grow(t.kids[0], n - 1)\n"
+                        "root = T(0)\ngrow(root, 2)\nprint(root.kids[0].k)\n",
     "if_elif_else": "def grade(s):\n    if s >= 90:\n        return 'A'\n    elif s >= 75:\n        return 'B'\n    else:\n        return 'C'\nprint([grade(95), grade(80), grade(10)])\n",
 }
 
@@ -138,6 +143,23 @@ def test_committed_sample_traces_also_match(trace_dir, tmp_path):
         trace = validate(json.loads(path.read_text(encoding="utf-8")))
         expected = typescript(trace, tmp_path)["explanations"]
         assert explain_all(trace) == expected, f"{path.stem} explanations differ"
+
+
+def test_other_languages_traces_validate_and_explain_identically(tmp_path):
+    """JavaScript, Java, C and C++ recordings (made with the real tracers, see
+    frontend/tests/fixtures/lang) are explained the same by both sides, in
+    each language's own words."""
+    fixtures = ROOT / "frontend" / "tests" / "fixtures" / "lang"
+    seen = set()
+    for path in sorted(fixtures.glob("*.json")):
+        trace = validate(json.loads(path.read_text(encoding="utf-8")))
+        seen.add(trace["language"])
+        result = typescript(trace, tmp_path)
+        assert result["valid"], f"{path.stem}: {result['error']}"
+        assert explain_all(trace) == result["explanations"], f"{path.stem} explanations differ"
+        words = " ".join(d for e in result["explanations"] for d in e["details"])
+        assert "Python" not in words, f"{path.stem} is not Python but is explained as Python"
+    assert seen == {"javascript", "java", "c", "cpp"}
 
 
 def test_the_typescript_validator_rejects_what_python_rejects(tmp_path):

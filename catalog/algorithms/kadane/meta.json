@@ -1,0 +1,40 @@
+{
+  "id": "kadane",
+  "name": "Kadane's maximum subarray",
+  "category": "Greedy & Other Techniques",
+  "topics": [
+    "subarray",
+    "dynamic programming",
+    "running maximum"
+  ],
+  "dataStructures": [
+    "array"
+  ],
+  "related": [
+    "sliding-window",
+    "divide-and-conquer-max"
+  ],
+  "aliases": [
+    "maximum subarray"
+  ],
+  "difficulty": "intermediate",
+  "description": "Tracks the best sum of a run ending at the current value: extend the previous run, or start over here, whichever is larger.",
+  "complexity": {
+    "time": {
+      "best": "O(n)",
+      "average": "O(n)",
+      "worst": "O(n)"
+    },
+    "space": "O(1)"
+  },
+  "capabilities": [
+    "array"
+  ],
+  "implementations": {
+    "python": {
+      "file": "solution.py",
+      "expectedOutput": "6\n",
+      "views": []
+    }
+  }
+}

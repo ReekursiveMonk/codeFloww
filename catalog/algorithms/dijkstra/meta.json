@@ -1,0 +1,54 @@
+{
+  "id": "dijkstra",
+  "name": "Dijkstra's shortest paths",
+  "category": "Graphs",
+  "topics": [
+    "shortest path",
+    "weighted graph",
+    "greedy",
+    "priority queue"
+  ],
+  "dataStructures": [
+    "graph",
+    "priority queue",
+    "adjacency list"
+  ],
+  "related": [
+    "bellman-ford",
+    "bfs",
+    "prim"
+  ],
+  "aliases": [
+    "Dijkstra"
+  ],
+  "difficulty": "intermediate",
+  "description": "Finds the cheapest distance from a start node to every other node when edge weights are not negative, always settling the closest unsettled node next.",
+  "complexity": {
+    "time": {
+      "best": "O((V + E) log V)",
+      "average": "O((V + E) log V)",
+      "worst": "O((V + E) log V)"
+    },
+    "space": "O(V)"
+  },
+  "capabilities": [
+    "graph"
+  ],
+  "implementations": {
+    "python": {
+      "file": "solution.py",
+      "expectedOutput": "{'A': 0, 'B': 3, 'C': 1, 'D': 4}\n",
+      "views": [
+        "graph"
+      ]
+    },
+    "cpp": {
+      "file": "solution.cpp",
+      "expectedOutput": "0 3 1 4 \n",
+      "views": [
+        "graph",
+        "table"
+      ]
+    }
+  }
+}

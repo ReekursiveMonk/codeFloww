@@ -1,0 +1,39 @@
+{
+  "id": "fast-power",
+  "name": "Fast exponentiation",
+  "category": "Greedy & Other Techniques",
+  "topics": [
+    "divide and conquer",
+    "exponentiation by squaring",
+    "bit manipulation"
+  ],
+  "dataStructures": [],
+  "related": [
+    "divide-and-conquer-max",
+    "count-set-bits"
+  ],
+  "aliases": [
+    "exponentiation by squaring",
+    "binary exponentiation"
+  ],
+  "difficulty": "intermediate",
+  "description": "Computes base to the power n by squaring, using the bits of n to decide when to multiply the result.",
+  "complexity": {
+    "time": {
+      "best": "O(log n)",
+      "average": "O(log n)",
+      "worst": "O(log n)"
+    },
+    "space": "O(1)"
+  },
+  "capabilities": [
+    "general"
+  ],
+  "implementations": {
+    "python": {
+      "file": "solution.py",
+      "expectedOutput": "1594323\n",
+      "views": []
+    }
+  }
+}

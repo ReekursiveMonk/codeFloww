@@ -1,0 +1,55 @@
+{
+  "id": "tree-traversals",
+  "name": "Binary tree traversals",
+  "category": "Trees",
+  "topics": [
+    "tree traversal",
+    "inorder",
+    "preorder",
+    "postorder",
+    "recursion"
+  ],
+  "dataStructures": [
+    "binary tree"
+  ],
+  "related": [
+    "level-order-traversal",
+    "bst-insert-search"
+  ],
+  "aliases": [
+    "inorder",
+    "preorder",
+    "postorder",
+    "DFS on trees"
+  ],
+  "difficulty": "beginner",
+  "description": "Visits every node of a binary tree recursively; the order in which a node is recorded relative to its subtrees gives preorder, inorder and postorder.",
+  "complexity": {
+    "time": {
+      "best": "O(n)",
+      "average": "O(n)",
+      "worst": "O(n)"
+    },
+    "space": "O(h)"
+  },
+  "capabilities": [
+    "tree",
+    "call-stack"
+  ],
+  "implementations": {
+    "python": {
+      "file": "solution.py",
+      "expectedOutput": "[1, 2, 3, 4, 6]\n",
+      "views": [
+        "binary-tree"
+      ]
+    },
+    "java": {
+      "file": "Main.java",
+      "expectedOutput": "[1, 2, 4, 6]\n",
+      "views": [
+        "binary-tree"
+      ]
+    }
+  }
+}

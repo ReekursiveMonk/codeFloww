@@ -1,0 +1,41 @@
+{
+  "id": "lis",
+  "name": "Longest increasing subsequence",
+  "category": "Dynamic Programming",
+  "topics": [
+    "dynamic programming",
+    "subsequence"
+  ],
+  "dataStructures": [
+    "array"
+  ],
+  "related": [
+    "lcs"
+  ],
+  "aliases": [
+    "LIS"
+  ],
+  "difficulty": "intermediate",
+  "description": "best[i] is the length of the longest increasing run of values, not necessarily adjacent, that ends at position i.",
+  "complexity": {
+    "time": {
+      "best": "O(n²)",
+      "average": "O(n²)",
+      "worst": "O(n²)"
+    },
+    "space": "O(n)"
+  },
+  "capabilities": [
+    "array",
+    "table"
+  ],
+  "implementations": {
+    "python": {
+      "file": "solution.py",
+      "expectedOutput": "3\n",
+      "views": [
+        "table"
+      ]
+    }
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "id": "greedy-coins",
+  "name": "Greedy coin change",
+  "category": "Greedy & Other Techniques",
+  "topics": [
+    "greedy",
+    "coins"
+  ],
+  "dataStructures": [
+    "array"
+  ],
+  "related": [
+    "coin-change",
+    "activity-selection"
+  ],
+  "aliases": [
+    "making change"
+  ],
+  "difficulty": "beginner",
+  "description": "Always takes the largest coin that still fits. Correct for coin systems like 1, 5, 10, 25, but not for every set of coins.",
+  "complexity": {
+    "time": {
+      "best": "O(coins)",
+      "average": "O(coins + amount / smallest)",
+      "worst": "O(amount)"
+    },
+    "space": "O(1)"
+  },
+  "capabilities": [
+    "array"
+  ],
+  "implementations": {
+    "python": {
+      "file": "solution.py",
+      "expectedOutput": "[25, 25, 10, 1, 1, 1]\n",
+      "views": []
+    }
+  }
+}

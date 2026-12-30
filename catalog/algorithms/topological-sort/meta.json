@@ -1,0 +1,45 @@
+{
+  "id": "topological-sort",
+  "name": "Topological sort",
+  "category": "Graphs",
+  "topics": [
+    "ordering",
+    "directed acyclic graph",
+    "dependencies",
+    "Kahn's algorithm"
+  ],
+  "dataStructures": [
+    "graph",
+    "queue"
+  ],
+  "related": [
+    "dfs",
+    "cycle-detection"
+  ],
+  "aliases": [
+    "topological ordering",
+    "Kahn's algorithm"
+  ],
+  "difficulty": "intermediate",
+  "description": "Orders the nodes of a directed graph with no cycles so every edge points forward, by repeatedly taking a node with no remaining incoming edges.",
+  "complexity": {
+    "time": {
+      "best": "O(V + E)",
+      "average": "O(V + E)",
+      "worst": "O(V + E)"
+    },
+    "space": "O(V)"
+  },
+  "capabilities": [
+    "graph"
+  ],
+  "implementations": {
+    "python": {
+      "file": "solution.py",
+      "expectedOutput": "['shop', 'wash', 'cook', 'eat']\n",
+      "views": [
+        "graph"
+      ]
+    }
+  }
+}

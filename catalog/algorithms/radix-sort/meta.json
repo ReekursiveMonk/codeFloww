@@ -1,0 +1,44 @@
+{
+  "id": "radix-sort",
+  "name": "Radix sort (LSD)",
+  "category": "Sorting",
+  "topics": [
+    "sorting",
+    "non-comparison sort",
+    "integer sort",
+    "digits"
+  ],
+  "dataStructures": [
+    "array",
+    "buckets"
+  ],
+  "related": [
+    "counting-sort",
+    "bucket-sort"
+  ],
+  "aliases": [
+    "least significant digit radix sort"
+  ],
+  "difficulty": "intermediate",
+  "description": "Sorts whole numbers digit by digit, from the ones place upwards, keeping each pass stable by collecting values into ten buckets.",
+  "complexity": {
+    "time": {
+      "best": "O(d·(n + b))",
+      "average": "O(d·(n + b))",
+      "worst": "O(d·(n + b))"
+    },
+    "space": "O(n + b)"
+  },
+  "capabilities": [
+    "array"
+  ],
+  "implementations": {
+    "python": {
+      "file": "solution.py",
+      "expectedOutput": "[2, 24, 45, 75, 90, 170]\n",
+      "views": [
+        "sorting"
+      ]
+    }
+  }
+}

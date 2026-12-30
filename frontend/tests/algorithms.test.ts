@@ -33,7 +33,7 @@ const LIST = 1;
 
 const items = (trace: Trace, i: number, id = LIST) => {
   const o = trace.steps[i]?.heap[String(id)];
-  return o && o.type !== 'dict' ? o.items.map((v) => (v.k === 'prim' ? v.v : '?')) : null;
+  return o && 'items' in o ? o.items.map((v) => (v.k === 'prim' ? v.v : '?')) : null;
 };
 const local = (trace: Trace, i: number, name: string) => {
   const v = trace.steps[i].frames.at(-1)!.locals.find((x) => x.name === name)?.value;

@@ -1,0 +1,49 @@
+{
+  "id": "coin-change",
+  "name": "Coin change (fewest coins)",
+  "category": "Dynamic Programming",
+  "topics": [
+    "dynamic programming",
+    "unbounded knapsack",
+    "optimisation"
+  ],
+  "dataStructures": [
+    "array"
+  ],
+  "related": [
+    "knapsack-01",
+    "greedy-coins"
+  ],
+  "aliases": [
+    "minimum coins"
+  ],
+  "difficulty": "intermediate",
+  "description": "best[t] is the fewest coins that make total t; each total tries every coin on top of a smaller total already solved.",
+  "complexity": {
+    "time": {
+      "best": "O(amount·coins)",
+      "average": "O(amount·coins)",
+      "worst": "O(amount·coins)"
+    },
+    "space": "O(amount)"
+  },
+  "capabilities": [
+    "table"
+  ],
+  "implementations": {
+    "python": {
+      "file": "solution.py",
+      "expectedOutput": "2\n",
+      "views": [
+        "table"
+      ]
+    },
+    "javascript": {
+      "file": "solution.js",
+      "expectedOutput": "2\n",
+      "views": [
+        "table"
+      ]
+    }
+  }
+}

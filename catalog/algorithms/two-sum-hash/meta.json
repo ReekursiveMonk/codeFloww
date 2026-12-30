@@ -1,0 +1,41 @@
+{
+  "id": "two-sum-hash",
+  "name": "Two sum with a hash map",
+  "category": "Greedy & Other Techniques",
+  "topics": [
+    "hashing",
+    "lookup",
+    "complement"
+  ],
+  "dataStructures": [
+    "hash table",
+    "array"
+  ],
+  "related": [
+    "two-pointers",
+    "hash-table"
+  ],
+  "aliases": [
+    "two sum"
+  ],
+  "difficulty": "beginner",
+  "description": "Remembers each value's position; for each new value, looks up whether the value that completes the target was already seen.",
+  "complexity": {
+    "time": {
+      "best": "O(1)",
+      "average": "O(n)",
+      "worst": "O(n)"
+    },
+    "space": "O(n)"
+  },
+  "capabilities": [
+    "array"
+  ],
+  "implementations": {
+    "python": {
+      "file": "solution.py",
+      "expectedOutput": "(1, 2)\n",
+      "views": []
+    }
+  }
+}

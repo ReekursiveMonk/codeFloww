@@ -1,0 +1,43 @@
+{
+  "id": "merge-sort",
+  "name": "Merge sort",
+  "category": "Sorting",
+  "topics": [
+    "sorting",
+    "divide and conquer",
+    "recursion",
+    "stable"
+  ],
+  "dataStructures": [
+    "array"
+  ],
+  "related": [
+    "quick-sort",
+    "divide-and-conquer-max"
+  ],
+  "aliases": [],
+  "difficulty": "intermediate",
+  "description": "Splits the list in halves, sorts each half recursively, then merges the two sorted halves back together.",
+  "complexity": {
+    "time": {
+      "best": "O(n log n)",
+      "average": "O(n log n)",
+      "worst": "O(n log n)"
+    },
+    "space": "O(n)"
+  },
+  "capabilities": [
+    "array",
+    "call-stack"
+  ],
+  "implementations": {
+    "python": {
+      "file": "solution.py",
+      "expectedOutput": "[3, 9, 27, 38, 43]\n",
+      "views": [
+        "sorting"
+      ]
+    }
+  },
+  "sample": "merge-sort"
+}

@@ -25,7 +25,8 @@
 .fx-ambient { opacity: 0.9; }
 :root[data-theme='light'] .fx-ambient { opacity: 0.7; }
 
-@media print { .fx-field, .fx-veil { display: none; } }
+@media print { .fx-field, .fx-veil { display: none; }
+}
 
 /* ---------------------------------------------------------------- the story */
 
@@ -33,17 +34,6 @@
    light is its own layer and only opacity changes between them, so the switch
    is composited instead of repainting a full-screen gradient every frame. */
 @property --atmo { syntax: '<color>'; inherits: true; initial-value: #13234f; }
-.story-backdrop { position: fixed; inset: 0; z-index: -2; pointer-events: none; background: var(--paper); }
-.story-light {
-  position: absolute; inset: 0; opacity: 0;
-  background:
-    radial-gradient(70% 55% at 78% 18%, color-mix(in srgb, var(--atmo) 85%, transparent), transparent 72%),
-    radial-gradient(60% 50% at 10% 90%, color-mix(in srgb, var(--atmo) 45%, transparent), transparent 70%);
-  visibility: hidden;
-  /* Hidden layers are not painted at all; visibility waits for the fade out. */
-  transition: opacity 1.2s var(--ease-in-out), visibility 0s linear 1.2s;
-}
-.story-light.is-on { opacity: 1; visibility: visible; transition: opacity 1.2s var(--ease-in-out), visibility 0s; }
 
 /* Reveals: different arrivals for different content, never the same everywhere. */
 .reveal { --reveal-delay: 0ms; }
@@ -62,10 +52,7 @@
 .reveal-sequence > :nth-child(n + 7) { transition-delay: calc(var(--reveal-delay) + 660ms); }
 
 /* Scroll-linked parallax: elements move a little with their section's --p. */
-.parallax { transform: translate3d(0, calc((0.5 - var(--p, 0.5)) * var(--depth, 40px)), 0); will-change: transform; }
 
 @media (prefers-reduced-motion: reduce) {
   .reveal-rise, .reveal-fade, .reveal-wipe, .reveal-sequence > * { opacity: 1 !important; transform: none !important; clip-path: none !important; }
-  .parallax { transform: none; }
-  .story-light, .story-light.is-on { transition: none; }
 }

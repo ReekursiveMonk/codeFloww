@@ -23,9 +23,10 @@ interface comes from a program that really ran, recorded through CPython's own
 `sys.settrace` hook. The recorder's test suite runs each sample twice — once
 traced, once untraced — and asserts the output and final variables match exactly.
 
-AI is not used anywhere in this build. Explanations and the questions in
-Challenge mode are derived from the recorded trace by fixed rules. Should AI be
-added later, its role is to describe a finished trace, never to produce one.
+AI is optional and off until you add a key (see **AI answers with Groq**). It
+only describes a finished recording and never produces one. The explanation of
+each step and the questions in Challenge mode are derived from the recorded
+trace by fixed rules, with or without AI.
 
 ---
 
@@ -55,7 +56,7 @@ switched off.
 | Feature | State |
 | --- | --- |
 | Interactive code editor | Syntax highlighting, auto-indent, keyboard accessible |
-| Multi-language selection | **Python runs.** JavaScript, Java and C++ are listed and clearly marked as not runnable |
+| Five languages | **Python, C, C++, Java and JavaScript** each run in their own Docker sandbox and are recorded by a real debugger. A language is selectable only while its image exists; otherwise it stays disabled and says why |
 | Step-by-step execution | First, previous, play/pause, next, last; "Step 4 of 18"; speed; scrubbable timeline; Home/End/arrow keys |
 | Loop visualization | Pass counter, per-pass values, nested loops shown nested; every pass and the final exit listed as decisions |
 | If / elif / else | Each decision with its real outcome and where execution went next; which side is running now, including `else` and `elif` chains |
@@ -68,6 +69,95 @@ switched off.
 | Contextual questions | Generated from the trace; every answer checked against the next recorded step |
 | Explore / Challenge modes | Both work on samples and on your own code |
 | Standard input | Supplied per run and delivered to `input()` |
+
+
+## Interactive workspace
+
+The workspace (`#/workspace/<example>`, `#/algorithm/<id>/<language>`, `#/playground`) is one screen, with panes that meet at a single line and nothing to scroll past on a desktop:
+
+- **Left, about 45%:** the editor. The line that runs next is amber, the line that just ran is teal, and a dot marks lines that ran earlier. A language that cannot run here is disabled and says why. Copy, reset, and a full-width editor (Esc returns).
+- **Right:** an **Input** row (only for programs that take a list or read input), the **picture**, one line saying what the step did, and the detail tabs. Sorting presets are written into the code and the program is run again.
+- **Bottom:** play/pause, previous, next, the step slider, speed, and a full-screen picture.
+- Drag the line between the panes to resize them (or focus it and use the arrow keys; double-click resets). **Ctrl+Enter** runs the code.
+- The **?** button explains the colours and keys.
+
+On a phone the screen becomes three tabs (Code, Visualization, Details). Everything on screen is read from the trace, whose format is unchanged.
+
+## Languages
+
+| Language | Runs with | Recorded by | Image |
+| --- | --- | --- | --- |
+| Python | CPython 3.13 | the interpreter's own trace hook | `codeflow-sandbox:2` |
+| C | gcc, C17 | gdb, stopping at every statement | `codeflow-sandbox-c:2` |
+| C++ | g++, C++17 | gdb, with the libstdc++ printers | `codeflow-sandbox-cpp:3` |
+| Java | JDK 21 | the JVM's debugger interface (JDI) | `codeflow-sandbox-java:1` |
+| JavaScript | Node 22 | the V8 inspector | `codeflow-sandbox-javascript:1` |
+
+All five produce the same trace (version 1), so every view works for every
+language, and a view is chosen by what the values did, not by names. Programs
+run with no network, no host folders, a read-only file system, an unprivileged
+user, and limits on time, memory, processes, files and output. Only C and C++
+get a small executable folder, because their programs are native files.
+
+Good to know:
+
+- **C:** an array passed to a function is shown as the caller's own array, and memory from `malloc`, `calloc` or `realloc` as an array of the length asked for. A pointer into an array reads `&numbers[2]`; any other pointer is its address. Values a program never set are shown as they are in memory, which can be any number.
+- **C and C++:** one source file. Program variables outside functions are listed with `main`. Unions, bit fields and threads are shown only as far as gdb can read them.
+- **Java:** one file; the class with `main` is found for you. Threads the program starts are not followed.
+- **JavaScript:** one script (CommonJS). Code after an `await` or inside timers is recorded as its own calls. Getters are never run.
+- An adjacency *matrix* is drawn as a table, not as a graph.
+- A recording stops at 1,000 steps, or at 4 MB, which programs with large arrays can reach first. What was recorded is kept.
+
+## AI answers with Groq
+
+**Learn with AI** answers questions about an algorithm, and under **My code**
+runs your program in the sandbox, explains that run and answers questions about
+it. The workspace has the same under **Ask AI**, for the step you are on.
+Without a key all of it says so, and everything else works as before.
+
+Set it up once, in PowerShell, from the `backend` folder:
+
+```powershell
+.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+copy .env.example .env
+notepad .env
+```
+
+Create a key at <https://console.groq.com/keys>, paste it after `GROQ_API_KEY=`,
+save, and restart the backend. `http://localhost:8000/api/ai/status` then says
+`"available": true`.
+
+| Setting in `backend/.env` | Meaning |
+| --- | --- |
+| `GROQ_API_KEY` | Your key. Without it, AI is off |
+| `GROQ_MODEL` | The model; `openai/gpt-oss-120b` if unset |
+| `CODEFLOW_AI_TIMEOUT` | Seconds to wait for an answer, 3 to 28; 20 if unset |
+| `CODEFLOW_AI_PROVIDER` | `none` switches AI off |
+
+- The key stays in the backend. `backend/.env` is ignored by Git, and the key is never sent to the browser, logged, or passed to the sandbox. Never put it in `frontend/` or a `VITE_` variable.
+- Asking a question sends your code, its input and output, and the recorded values to Groq. Nothing is sent until you ask.
+- The AI is given the recording up to the step you are on. An answer with a number the recording does not contain, or a value a variable never had, is not shown; the recording's own explanation is shown instead. Wording and reasoning cannot be checked this way, so an answer can still be wrong about *why*.
+- Groq limits requests per minute and per day. When a limit is reached you are told how long to wait.
+
+## Manim animations
+
+Twelve programs are animated with [Manim](https://www.manim.community/): BFS, DFS, Dijkstra, Prim, topological sort and cycle detection as graphs; bubble, selection, insertion and merge sort, linear and binary search as bars.
+
+- `scripts/manim/render.py` takes the recorded trace, asks the app's own code what every step looks like (`frontend/src/core/movie.ts`), and animates the change from each step to the next. The result, in a dark and a light version, is in `frontend/public/manim/<id>/`.
+- The playback bar drives the film: one step forward plays that step, and previous or the slider jump to it.
+- A film is used only while the run on screen has exactly the states it was drawn from. Edit the code or change the input and the same picture is drawn live in the browser instead, because Manim takes many seconds to render and cannot follow an edit.
+- The graph algorithms also ship their recording, so they open ready to play without the backend.
+
+Running CodeFlow does not need Manim. To render again after changing one of these programs, the recorder or the drawing:
+
+```
+pip install manim          # also needs ffmpeg and the JetBrains Mono font
+python scripts/manim/render.py            # all twelve, a few minutes
+python scripts/manim/render.py bfs        # or only some
+```
+
+`npm test` fails if a film no longer matches its recording.
 
 ---
 
@@ -89,15 +179,20 @@ working. There is deliberately no fallback that runs code without isolation.
 
 Three things to start, in this order.
 
-### 1. Build the sandbox image (once)
+### 1. Build the sandbox images (once)
 
-Run from the **project root**, not from `backend/` — the build needs both the
-recorder and the runner:
+Docker Desktop must be running. From the project root:
 
-```powershell
-cd D:\Codefloww
-docker build -f backend/Dockerfile.sandbox -t codeflow-sandbox:1 .
 ```
+docker build -f backend/Dockerfile.sandbox            -t codeflow-sandbox:2 .
+docker build -f backend/Dockerfile.sandbox-c          -t codeflow-sandbox-c:2 .
+docker build -f backend/Dockerfile.sandbox-cpp        -t codeflow-sandbox-cpp:3 .
+docker build -f backend/Dockerfile.sandbox-java       -t codeflow-sandbox-java:1 .
+docker build -f backend/Dockerfile.sandbox-javascript -t codeflow-sandbox-javascript:1 .
+```
+
+Python needs only the first. Each other language is available as soon as its
+image exists. `scripts\verify-phase2.cmd` builds all five and tests them.
 
 ### 2. Start the backend
 
@@ -143,9 +238,9 @@ can widen a limit past its hard ceiling.**
 | `CODEFLOW_MEMORY_MB` | 256 | Container memory cap |
 | `CODEFLOW_WALL_CLOCK_SECONDS` | 10 | Real-time limit for one run |
 | `CODEFLOW_MAX_TRACE_BYTES` | 4000000 | Largest trace returned |
-| `CODEFLOW_SANDBOX_IMAGE` | `codeflow-sandbox:1` | Image used for execution |
+| `CODEFLOW_SANDBOX_IMAGE` | `codeflow-sandbox:2` | Image used for execution |
 | `CODEFLOW_DOCKER_BINARY` | `docker` | Path to the Docker client |
-| `CODEFLOW_CORS_ORIGINS` | Vite dev server | Comma-separated allowed origins |
+| `CODEFLOW_CORS_ORIGINS` | Local dev servers: `localhost`, `127.0.0.1` and `[::1]` on ports 5173-5179 and 4173 | Comma-separated exact origins (`https://codeflow.example.org`). Replaces the defaults entirely; a trailing `/` is ignored and `*` is refused |
 | `VITE_CODEFLOW_API` | `http://localhost:8000` | Where the frontend looks for the API |
 
 Never commit real secrets. Nothing in this project needs an API key.
@@ -158,7 +253,7 @@ Never commit real secrets. Nothing in this project needs an API key.
 
 ```json
 { "status": "ok", "version": "0.2.0", "traceVersion": 1,
-  "sandbox": { "available": true, "kind": "docker", "detail": "Docker 27.0.1, image codeflow-sandbox:1." },
+  "sandbox": { "available": true, "kind": "docker", "detail": "Docker 27.0.1, image codeflow-sandbox:2." },
   "limits": { "maxSteps": 1000, "wallClockSeconds": 10 } }
 ```
 
@@ -287,9 +382,9 @@ production build, and prints each step's exit code. Or run them one at a time:
 ```powershell
 # Rebuild the image whenever runner.py or recorder.py changes
 cd D:\Codefloww
-docker build -f backend/Dockerfile.sandbox -t codeflow-sandbox:1 .
+docker build -f backend/Dockerfile.sandbox -t codeflow-sandbox:2 .
 
-# Backend: 126 tests, including 20 live Docker security tests
+# Backend: 247 tests, 85 of them live tests inside the five sandbox containers
 cd D:\Codefloww\backend
 .\.venv\Scripts\python.exe -m pytest -v -rs
 
@@ -297,7 +392,7 @@ cd D:\Codefloww\backend
 cd D:\Codefloww
 .\backend\.venv\Scripts\python.exe -m unittest discover -s tools\trace-recorder\tests
 
-# Frontend: 86 tests, type check, build
+# Frontend: 135 tests, type check, build
 cd D:\Codefloww\frontend
 npm test
 npm run typecheck
@@ -359,11 +454,50 @@ D:\Codefloww
 
 ---
 
+## Stage 6.0 notes
+
+- The trace format gained optional, backward-compatible additions (other
+  language names, type labels, class instances) and stays at version 1. See
+  docs/architecture.md section 5f.
+- Class instances defined by your program now appear field by field in the
+  Variables panel and in step explanations (`` `head.next` changed from ... ``).
+  Their properties, getters and `__repr__` are never run to show them.
+- The sandbox image tag is now `codeflow-sandbox:2`. Rebuild it once:
+  `docker build -f backend/Dockerfile.sandbox -t codeflow-sandbox:2 .`
+- (Then) JavaScript, Java and C++ were not runnable yet; see [Languages](#languages).
+
+## Graphical algorithm views (Stage 6.2)
+
+Some algorithms get their own picture, drawn step by step from the real run.
+The first is Fibonacci: the sequence as cards, the two numbers being added, the
+sum, and the new number joining the sequence. It appears for both Fibonacci
+examples and for your own code whenever the recording shows the Fibonacci rule
+(a list, two variables, or a recursive function). See docs/architecture.md 5h.
+
+## If the frontend says the backend is not answering
+
+When `/api/health` works in the browser address bar but the page reports that
+the backend is not answering, the browser refused the reply because of the
+page's origin. Look at the address the frontend is open on: Vite moves to
+5174 or later when 5173 is busy, and `npm run preview` uses 4173. All of these
+are allowed on `localhost`, `127.0.0.1` and `[::1]`. Any other origin is
+refused, and the backend log says which one, once:
+`Refused a browser request from origin ...`. To allow another address, list it
+in `CODEFLOW_CORS_ORIGINS`.
+
+## Write your own code (Stage 6.1)
+
+Open `#/playground` (or "Write your own code" on the landing page and in the
+workspace header). Type or paste a program, press **Visualize**, and step
+through what it really did. No example has to be chosen first. Your code is
+kept per language in this browser; recordings are not, so a reloaded program is
+run again before anything is shown. Only Python runs today.
+
 ## Limitations to know before testing
 
 1. **Docker must be running** to execute anything. Without it you get a clear "environment unavailable" message, not a silent fallback.
 2. **Only Python runs.** The other three languages are selectable and say so plainly, in the UI and in `/api/languages`.
-3. **Questions and explanations are rule-based, not AI.** Every answer is verified against the next recorded step.
+3. **Challenge questions and step explanations are rule-based, not AI.** Every answer is verified against the next recorded step. AI answers are separate, labelled, and need your own Groq key.
 4. **No accounts, saving or history.** That is Phase 3. Only your theme choice persists.
 5. **Single user, no rate limiting.** Do not expose this to a network.
 6. **`npm install` and `pip install` have not been run in this build environment** — it has no network access. Your install is the first time the real toolchains see this project.

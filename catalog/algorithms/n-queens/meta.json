@@ -1,0 +1,43 @@
+{
+  "id": "n-queens",
+  "name": "N-Queens",
+  "category": "Recursion & Backtracking",
+  "topics": [
+    "backtracking",
+    "constraint satisfaction",
+    "chess board"
+  ],
+  "dataStructures": [
+    "grid"
+  ],
+  "related": [
+    "maze-solver",
+    "permutations"
+  ],
+  "aliases": [
+    "eight queens"
+  ],
+  "difficulty": "advanced",
+  "description": "Places queens row by row, backing up whenever no square in the row is safe from the queens already placed.",
+  "complexity": {
+    "time": {
+      "best": "O(n!)",
+      "average": "O(n!)",
+      "worst": "O(n!)"
+    },
+    "space": "O(n²)"
+  },
+  "capabilities": [
+    "grid",
+    "call-stack"
+  ],
+  "implementations": {
+    "python": {
+      "file": "solution.py",
+      "expectedOutput": "[[0, 1, 0, 0], [0, 0, 0, 1], [1, 0, 0, 0], [0, 0, 1, 0]]\n",
+      "views": [
+        "table"
+      ]
+    }
+  }
+}

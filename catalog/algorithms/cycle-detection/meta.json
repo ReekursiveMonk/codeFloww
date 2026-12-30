@@ -1,0 +1,45 @@
+{
+  "id": "cycle-detection",
+  "name": "Cycle detection (directed graph)",
+  "category": "Graphs",
+  "topics": [
+    "cycle",
+    "directed graph",
+    "depth-first search",
+    "colouring"
+  ],
+  "dataStructures": [
+    "graph",
+    "stack"
+  ],
+  "related": [
+    "dfs",
+    "topological-sort"
+  ],
+  "aliases": [
+    "detect cycle"
+  ],
+  "difficulty": "intermediate",
+  "description": "Runs a depth-first search and reports a cycle when it meets a node that is still on the current path.",
+  "complexity": {
+    "time": {
+      "best": "O(V + E)",
+      "average": "O(V + E)",
+      "worst": "O(V + E)"
+    },
+    "space": "O(V)"
+  },
+  "capabilities": [
+    "graph",
+    "call-stack"
+  ],
+  "implementations": {
+    "python": {
+      "file": "solution.py",
+      "expectedOutput": "True\n",
+      "views": [
+        "graph"
+      ]
+    }
+  }
+}

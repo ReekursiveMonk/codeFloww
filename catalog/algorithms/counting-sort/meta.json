@@ -1,0 +1,42 @@
+{
+  "id": "counting-sort",
+  "name": "Counting sort",
+  "category": "Sorting",
+  "topics": [
+    "sorting",
+    "non-comparison sort",
+    "integer sort",
+    "stable"
+  ],
+  "dataStructures": [
+    "array"
+  ],
+  "related": [
+    "radix-sort",
+    "bucket-sort"
+  ],
+  "aliases": [],
+  "difficulty": "intermediate",
+  "description": "Counts how many times each value occurs, then writes the values back in order using those counts. Works for small whole numbers.",
+  "complexity": {
+    "time": {
+      "best": "O(n + k)",
+      "average": "O(n + k)",
+      "worst": "O(n + k)"
+    },
+    "space": "O(n + k)"
+  },
+  "capabilities": [
+    "array"
+  ],
+  "implementations": {
+    "python": {
+      "file": "solution.py",
+      "expectedOutput": "[1, 2, 2, 3, 3, 4, 8]\n",
+      "views": [
+        "sorting",
+        "table"
+      ]
+    }
+  }
+}

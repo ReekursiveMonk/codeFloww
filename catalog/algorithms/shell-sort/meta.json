@@ -1,0 +1,42 @@
+{
+  "id": "shell-sort",
+  "name": "Shell sort",
+  "category": "Sorting",
+  "topics": [
+    "sorting",
+    "gap sequence",
+    "in-place",
+    "comparison sort"
+  ],
+  "dataStructures": [
+    "array"
+  ],
+  "related": [
+    "insertion-sort"
+  ],
+  "aliases": [
+    "shellsort"
+  ],
+  "difficulty": "intermediate",
+  "description": "An insertion sort on values a gap apart, with the gap shrinking each round until it is 1, which moves far-away values quickly.",
+  "complexity": {
+    "time": {
+      "best": "O(n log n)",
+      "average": "depends on gaps",
+      "worst": "O(n²)"
+    },
+    "space": "O(1)"
+  },
+  "capabilities": [
+    "array"
+  ],
+  "implementations": {
+    "python": {
+      "file": "solution.py",
+      "expectedOutput": "[1, 2, 8, 12, 23, 34, 54]\n",
+      "views": [
+        "sorting"
+      ]
+    }
+  }
+}

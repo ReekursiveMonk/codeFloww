@@ -83,25 +83,34 @@ class _Serializer:
     def __init__(self) -> None:
         self._ids: dict[int, int] = {}
         self._alive: list[object] = []  # stops CPython from reusing id()
+        self._classes: dict[type, bool] = {}  # which classes can be read safely
 
     def value(self, obj: object, heap: dict, depth: int = 0) -> dict:
-        kind = type(obj)
+        kind = _TYPE(obj)
         if kind in (int, float, str, bool, type(None)):
             return {"k": "prim", "t": kind.__name__, "v": _clip(repr(obj))}
-        if isinstance(obj, types.FunctionType):
+        # An exact type check, not isinstance: isinstance falls back to reading
+        # obj.__class__, which runs a class's own __getattribute__.
+        if kind is _FUNCTION:
             return {"k": "func", "name": obj.__name__}
         if kind in (list, tuple, set, dict) and depth < MAX_DEPTH:
-            if id(obj) not in self._ids:
-                self._ids[id(obj)] = len(self._ids) + 1
-                self._alive.append(obj)
-            ref = self._ids[id(obj)]
-            key = str(ref)
-            if key not in heap:
-                heap[key] = {}  # placeholder first, so cycles terminate
-                heap[key] = self._container(obj, heap, depth + 1)
-            return {"k": "ref", "id": ref}
+            return self._ref(obj, heap, lambda: self._container(obj, heap, depth + 1))
+        if depth < MAX_DEPTH and _readable_class(kind, self._classes):
+            return self._ref(obj, heap, lambda: _instance(self, obj, kind, heap, depth + 1))
         # Never use repr() here: it can run user code and often embeds addresses.
-        return {"k": "other", "t": kind.__name__, "v": f"<{kind.__name__}>"}
+        name = _NAME_OF(kind)
+        return {"k": "other", "t": name, "v": f"<{name}>"}
+
+    def _ref(self, obj: object, heap: dict, build) -> dict:
+        if id(obj) not in self._ids:
+            self._ids[id(obj)] = len(self._ids) + 1
+            self._alive.append(obj)
+        ref = self._ids[id(obj)]
+        key = str(ref)
+        if key not in heap:
+            heap[key] = {}  # placeholder first, so cycles terminate
+            heap[key] = build()
+        return {"k": "ref", "id": ref}
 
     def _container(self, obj, heap: dict, depth: int) -> dict:
         truncated = len(obj) > MAX_ITEMS
@@ -114,7 +123,10 @@ class _Serializer:
         else:
             items = list(obj)
             if type(obj) is set:
-                items.sort(key=repr)  # string hashing is randomised per process
+                # String hashing is randomised per process, so sets are sorted.
+                # repr only for builtin scalars: on anything else it could run
+                # the program's own __repr__.
+                items.sort(key=_set_order)
             result = {
                 "type": type(obj).__name__,
                 "items": [self.value(i, heap, depth) for i in items[:MAX_ITEMS]],
@@ -122,6 +134,203 @@ class _Serializer:
         if truncated:
             result["truncated"] = True
         return result
+
+
+# ------------------------------------------------------------ class instances
+#
+# Instances of classes the recorded program defined are shown field by field.
+# Reading them must never run the program's code: no properties, getters,
+# __getattr__, __repr__ or __eq__. So fields are read only through the two
+# C-level descriptors CPython itself uses for plain attributes:
+#   * the instance-dict getset descriptor that `type` creates for a class, and
+#   * member descriptors, which is how __slots__ are stored.
+# Anything else makes the class unreadable, and its instances are shown by
+# class name only, exactly as before.
+
+USER_MODULE = "__main__"
+# Captured when the recorder is imported, before any recorded code runs, so a
+# program that reassigns builtins.type or the `types` module cannot change what
+# these checks mean.
+_TYPE = type
+_OBJECT = object
+_DICT = dict
+_STR = str
+_GETSET = types.GetSetDescriptorType
+_MEMBER = types.MemberDescriptorType
+_FUNCTION = types.FunctionType
+_MRO_OF = type.__dict__["__mro__"].__get__
+_NAMESPACE_OF = type.__dict__["__dict__"].__get__
+_NAME_OF = type.__dict__["__name__"].__get__
+# Attributes whose presence means the class customises how attributes are found.
+_CUSTOM_LOOKUP = ("__getattribute__", "__getattr__", "__dict__")
+
+
+_SCALARS = (int, float, str, bool, type(None))
+
+
+def _set_order(item: object) -> tuple:
+    kind = _TYPE(item)
+    if kind in _SCALARS or (kind is tuple and all(_set_order(i)[0] == 0 for i in item)):
+        return (0, repr(item))
+    return (1, _NAME_OF(kind))
+
+
+# ------------------------------------------------------- exception messages
+#
+# A program's exception must be described without running the program's code:
+# a user-defined __str__ or __repr__, or the __str__/__repr__ of an object passed
+# as an argument, could print, loop, raise or change state while CodeFlow is
+# only trying to report what went wrong.
+#
+# Builtin exceptions whose arguments and stored fields are all plain values are
+# formatted by their own C implementation, so their messages are exactly
+# Python's ("list index out of range", "[Errno 2] ..."). Everything else gets a
+# message built here from the arguments, the way BaseException.__str__ builds
+# one, with any value that is not a plain builtin shown as <TypeName>.
+
+_ARGS_OF = BaseException.__dict__["args"].__get__
+_TEXT = str
+_PLAIN = (int, float, complex, str, bytes, bool, type(None))
+_PLAIN_CONTAINERS = (tuple, list)
+_KEY_ERROR = KeyError
+_FLAGS_OF = type.__dict__["__flags__"].__get__
+_HEAP_TYPE = 1 << 9  # Py_TPFLAGS_HEAPTYPE: set on every class defined in Python code
+
+
+def _plain(value: object, depth: int = 0) -> bool:
+    """True when repr() of `value` can only run CPython's own code."""
+    kind = _TYPE(value)
+    if kind in _PLAIN:
+        return True
+    if kind in _PLAIN_CONTAINERS and depth < 3 and len(value) <= 50:
+        return all(_plain(item, depth + 1) for item in value)
+    return False
+
+
+def _shown(value: object, quoted: bool) -> str:
+    if not _plain(value):
+        return f"<{_NAME_OF(_TYPE(value))}>"
+    try:
+        return repr(value) if quoted else _TEXT(value)
+    except ValueError:  # e.g. an int too long to convert to text
+        return f"<{_NAME_OF(_TYPE(value))}>"
+
+
+def exception_type_name(exc: BaseException) -> str:
+    return _NAME_OF(_TYPE(exc))
+
+
+def exception_message(exc: BaseException) -> str:
+    """The exception's message, without running any of the program's code."""
+    cls = _TYPE(exc)
+    mro = _MRO_OF(cls)
+    try:
+        args = _ARGS_OF(exc)
+    except Exception:  # not a BaseException at all
+        return f"<{_NAME_OF(cls)}>"
+    # Built into CPython: no class in the chain was defined in Python code, so
+    # their __str__ is CPython's own.
+    builtin = all(not _FLAGS_OF(c) & _HEAP_TYPE for c in mro)
+    if builtin and _plain(args) and _plain_fields(exc, cls, mro):
+        try:
+            return _clip(_TEXT(exc))
+        except Exception:
+            pass
+    # What BaseException.__str__ does, using only plain values.
+    if len(args) == 0:
+        return ""
+    if len(args) == 1:
+        # KeyError, and classes built on it, show their single argument quoted.
+        return _clip(_shown(args[0], quoted=_KEY_ERROR in mro))
+    return _clip("(" + ", ".join(_shown(a, quoted=True) for a in args) + ")")
+
+
+def _plain_fields(exc: BaseException, cls: type, mro: tuple) -> bool:
+    """Builtin exceptions keep extra fields (filename, msg, ...) in member slots."""
+    for base in mro:
+        for descriptor in _NAMESPACE_OF(base).values():
+            if _TYPE(descriptor) is _MEMBER:
+                try:
+                    value = descriptor.__get__(exc, cls)
+                except AttributeError:
+                    continue
+                if not _plain(value):
+                    return False
+    return True
+
+
+def _readable_class(cls: type, cache: dict) -> bool:
+    known = cache.get(cls)
+    if known is None:
+        known = cache[cls] = _check_class(cls)
+    return known
+
+
+def _check_class(cls: type) -> bool:
+    # type(cls) is checked first: every attribute read below goes through the
+    # metaclass, and only plain `type` is known not to run Python code there.
+    if _TYPE(cls) is not _TYPE:
+        return False
+    mro = _MRO_OF(cls)
+    if not mro or mro[-1] is not _OBJECT:
+        return False
+    for base in mro[:-1]:
+        if _TYPE(base) is not _TYPE:
+            return False
+        namespace = _NAMESPACE_OF(base)
+        if namespace.get("__module__") != USER_MODULE:
+            return False  # a builtin or imported class in the chain: not the program's own
+        for name in _CUSTOM_LOOKUP:
+            entry = namespace.get(name)
+            if name == "__dict__":
+                # `type` puts a getset descriptor here; anything else replaced it.
+                if entry is not None and _TYPE(entry) is not _GETSET:
+                    return False
+            elif entry is not None:
+                return False
+    return True
+
+
+def _instance(serializer: "_Serializer", obj: object, cls: type, heap: dict, depth: int) -> dict:
+    fields: list[dict] = []
+    seen: set[str] = set()
+    truncated = False
+    mro = _MRO_OF(cls)
+
+    def add(name: object, value: object) -> bool:
+        nonlocal truncated
+        if _TYPE(name) is not _STR or name in seen or name.startswith("__"):
+            return True
+        if len(fields) >= MAX_ITEMS:
+            truncated = True
+            return False
+        seen.add(name)
+        fields.append({"name": _clip(name), "value": serializer.value(value, heap, depth)})
+        return True
+
+    for base in mro[:-1]:
+        descriptor = _NAMESPACE_OF(base).get("__dict__")
+        if _TYPE(descriptor) is _GETSET:
+            attributes = descriptor.__get__(obj, cls)
+            if _TYPE(attributes) is _DICT:
+                for name, value in list(attributes.items()):
+                    if not add(name, value):
+                        break
+            break
+    for base in mro[:-1]:
+        for name, descriptor in list(_NAMESPACE_OF(base).items()):
+            if _TYPE(descriptor) is not _MEMBER:
+                continue
+            try:
+                value = descriptor.__get__(obj, cls)
+            except AttributeError:
+                continue  # a slot that was never assigned
+            if not add(name, value):
+                break
+    result = {"type": "object", "className": _clip(_NAME_OF(cls)), "fields": fields}
+    if truncated:
+        result["truncated"] = True
+    return result
 
 
 def analyze(source: str) -> dict:
@@ -270,7 +479,7 @@ def record_detailed(
             if not any(value is seen for seen in reported):
                 reported.append(value)
                 snapshot(frame, "exception",
-                         error={"type": kind.__name__, "message": _clip(str(value))})
+                         error={"type": exception_type_name(value), "message": exception_message(value)})
             unwinding.add(frame)
         elif event == "return":
             if frame in unwinding:

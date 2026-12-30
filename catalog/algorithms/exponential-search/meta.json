@@ -1,0 +1,41 @@
+{
+  "id": "exponential-search",
+  "name": "Exponential search",
+  "category": "Searching",
+  "topics": [
+    "searching",
+    "sorted array",
+    "unbounded search",
+    "doubling"
+  ],
+  "dataStructures": [
+    "array"
+  ],
+  "related": [
+    "binary-search"
+  ],
+  "aliases": [
+    "doubling search",
+    "galloping search"
+  ],
+  "difficulty": "intermediate",
+  "description": "Doubles a bound until it passes the value, then runs a binary search inside the last range.",
+  "complexity": {
+    "time": {
+      "best": "O(1)",
+      "average": "O(log i)",
+      "worst": "O(log n)"
+    },
+    "space": "O(1)"
+  },
+  "capabilities": [
+    "array"
+  ],
+  "implementations": {
+    "python": {
+      "file": "solution.py",
+      "expectedOutput": "5\n",
+      "views": []
+    }
+  }
+}

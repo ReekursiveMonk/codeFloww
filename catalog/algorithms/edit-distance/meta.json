@@ -1,0 +1,41 @@
+{
+  "id": "edit-distance",
+  "name": "Edit distance",
+  "category": "Dynamic Programming",
+  "topics": [
+    "dynamic programming",
+    "strings",
+    "Levenshtein"
+  ],
+  "dataStructures": [
+    "2D table"
+  ],
+  "related": [
+    "lcs"
+  ],
+  "aliases": [
+    "Levenshtein distance"
+  ],
+  "difficulty": "intermediate",
+  "description": "table[i][j] is the fewest inserts, deletes and replacements that turn the first i letters of one word into the first j of the other.",
+  "complexity": {
+    "time": {
+      "best": "O(m·n)",
+      "average": "O(m·n)",
+      "worst": "O(m·n)"
+    },
+    "space": "O(m·n)"
+  },
+  "capabilities": [
+    "table"
+  ],
+  "implementations": {
+    "python": {
+      "file": "solution.py",
+      "expectedOutput": "1\n",
+      "views": [
+        "table"
+      ]
+    }
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "id": "bubble-sort",
+  "name": "Bubble sort",
+  "category": "Sorting",
+  "topics": [
+    "sorting",
+    "comparison sort",
+    "in-place",
+    "stable"
+  ],
+  "dataStructures": [
+    "array"
+  ],
+  "related": [
+    "selection-sort",
+    "insertion-sort"
+  ],
+  "aliases": [
+    "sinking sort"
+  ],
+  "difficulty": "beginner",
+  "description": "Repeatedly walks the list and swaps neighbours that are out of order, so the largest remaining value bubbles to the end on each pass.",
+  "complexity": {
+    "time": {
+      "best": "O(n)",
+      "average": "O(n²)",
+      "worst": "O(n²)"
+    },
+    "space": "O(1)"
+  },
+  "capabilities": [
+    "array"
+  ],
+  "implementations": {
+    "python": {
+      "file": "solution.py",
+      "expectedOutput": "[1, 2, 4, 5, 8]\n",
+      "views": [
+        "sorting"
+      ]
+    },
+    "javascript": {
+      "file": "solution.js",
+      "expectedOutput": "1 2 4 5 8\n",
+      "views": [
+        "sorting"
+      ]
+    },
+    "java": {
+      "file": "Main.java",
+      "expectedOutput": "[1, 2, 4, 5, 8]\n",
+      "views": [
+        "sorting"
+      ]
+    },
+    "c": {
+      "file": "solution.c",
+      "expectedOutput": "1 2 4 5 8 \n",
+      "views": [
+        "sorting"
+      ]
+    },
+    "cpp": {
+      "file": "solution.cpp",
+      "expectedOutput": "1 2 4 5 8 \n",
+      "views": [
+        "sorting"
+      ]
+    }
+  },
+  "sample": "bubble-sort"
+}

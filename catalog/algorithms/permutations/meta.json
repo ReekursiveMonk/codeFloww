@@ -1,0 +1,39 @@
+{
+  "id": "permutations",
+  "name": "All permutations",
+  "category": "Recursion & Backtracking",
+  "topics": [
+    "backtracking",
+    "combinatorics",
+    "swapping"
+  ],
+  "dataStructures": [
+    "array"
+  ],
+  "related": [
+    "subsets",
+    "n-queens"
+  ],
+  "aliases": [],
+  "difficulty": "intermediate",
+  "description": "Fixes each item in the first position in turn and permutes the rest, undoing each swap on the way back.",
+  "complexity": {
+    "time": {
+      "best": "O(n·n!)",
+      "average": "O(n·n!)",
+      "worst": "O(n·n!)"
+    },
+    "space": "O(n)"
+  },
+  "capabilities": [
+    "array",
+    "call-stack"
+  ],
+  "implementations": {
+    "python": {
+      "file": "solution.py",
+      "expectedOutput": "6 [1, 3, 2]\n",
+      "views": []
+    }
+  }
+}

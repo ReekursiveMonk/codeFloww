@@ -1,86 +1,34 @@
-/* CodeFlow design system: "the page runs like a program".
-   Dark is the default and primary theme; light is kept as a secondary theme.
-   Colour meanings never change between themes:
-   amber = runs next, teal = changed, blue = new / structure, violet = sorted,
-   red = error. Surfaces are matte (no glass, no blur). Glow is reserved for one
-   thing: the line that runs next. The background network uses only the brand
-   blue and white, so it never borrows a meaning. */
+/* CodeFlow design system: white surfaces, near-black ink cards, one burnt-orange
+   accent, one typeface (Onest) beside the code face.
+
+   Light is the default theme. `.ink` puts the dark values on one card, so a
+   black card in the light theme uses exactly what the dark theme uses.
+
+   Two families of colour that never mix:
+   - interface: --action (filled buttons), --accent (brand, focus, current);
+   - what a program is doing: amber = runs next, teal = changed, blue = pointed
+     at or new, violet = in its final place, red = error. */
 :root,
-:root[data-theme='dark'] {
-  color-scheme: dark;
-  /* Deep navy rather than black: depth reads better and text halos less. */
-  --paper: #060a14;
-  --surface: #0d1322;
-  --raised: #131b2e;
-  --sunken: #18213a;
-  --ink: #e6ebf5;
-  --muted: #a3aec4;
-  --line: #222c44;
-  --line-strong: #5c6884;
-  --flow: #8aa6ff;
-  --flow-hover: #b0c2ff;
-  --on-flow: #060a14;
-  --flow-soft: #1a2550;
-  --now: #f2b33d;
-  --now-soft: #3a2c0c;
-  --changed: #4fd1b5;
-  --changed-soft: #0f3530;
-  --error: #ff8f85;
-  --error-soft: #3d1a1d;
-  --sorted: #c99deb;
-  --sorted-soft: #2e2342;
-  --tok-keyword: #a5b6ff;
-  --tok-string: #7fd6c4;
-  --tok-number: #f0bd78;
-  --tok-comment: #a6b0c4;
-  --tok-builtin: #d3a8ee;
-
-  /* Matte surfaces. The --glass names remain only as solid aliases, so older
-     rules keep working; nothing is translucent or blurred. */
-  --glass: var(--surface);
-  --glass-strong: var(--surface);
-  --glass-border: var(--line);
-  --shadow-raised: 0 1px 0 rgb(255 255 255 / 0.03) inset, 0 10px 30px -18px rgb(0 0 0 / 0.7);
-  --shadow-float: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 30px 70px -30px rgb(0 0 0 / 0.85);
-
-  /* Outlines, not halos. Only "runs next" may glow. */
-  --glow-flow: 0 0 0 1px var(--flow);
-  --glow-changed: 0 0 0 1px var(--changed);
-  --glow-now: 0 0 0 1px rgb(242 179 61 / 0.6), 0 0 16px -4px rgb(242 179 61 / 0.45);
-
-  /* Atmospheres: each story section tints one fixed backdrop, so the page's
-     light shifts gradually as you read. Deep, low-saturation, never a meaning. */
-  --atmo-opening: #13234f;
-  --atmo-problem: #1c1736;
-  --atmo-transformation: #0d2638;
-  --atmo-concepts: #161c3d;
-  --atmo-languages: #221a35;
-  --atmo-workspace: #0b1120;
-  --atmo-modes: #172040;
-  --atmo-finale: #13234f;
-
-  /* The background network reads these, so it follows the theme. */
-  --fx-node: 168 190 255;
-  --fx-link: 110 140 255;
-  --fx-pulse: 225 235 255;
-  --fx-blend: lighter;
-  --fx-strength: 0.7;
-}
-
 :root[data-theme='light'] {
   color-scheme: light;
-  --paper: #f3f5f8;
+  --paper: #ffffff;
   --surface: #ffffff;
   --raised: #ffffff;
-  --sunken: #e9edf3;
-  --ink: #172033;
-  --muted: #4d586d;
-  --line: #d3d9e3;
-  --line-strong: #8590a5;
-  --flow: #2d47b8;
-  --flow-hover: #223895;
-  --on-flow: #ffffff;
-  --flow-soft: #e6eafa;
+  /* The tray the workspace's cards lie on. */
+  --tray: #f1f0ee;
+  --chrome: #ffffff;
+  --sunken: #f1f0ee;
+  --hover: #e3e2df;
+  --ink: #111111;
+  --muted: #66625d;
+  --line: #e6e5e2;
+  --line-strong: #a3a09a;
+  --action: #0a0a0a;
+  --action-hover: #2b2927;
+  --on-action: #ffffff;
+  --accent: #b15f2c;
+  --accent-from: #cf8047;
+  --accent-to: #97501f;
   --now: #b77900;
   --now-soft: #fff0bd;
   --changed: #0b6e60;
@@ -89,41 +37,71 @@
   --error-soft: #fbe4e2;
   --sorted: #6b3a8c;
   --sorted-soft: #f1e7f8;
+  --flow: #2d47b8;
+  --flow-soft: #e6eafa;
   --tok-keyword: #2d47b8;
   --tok-string: #0b6e60;
   --tok-number: #8a4b00;
-  --tok-comment: #5b667b;
+  --tok-comment: #66625d;
   --tok-builtin: #6b3a8c;
-
-  --glass: var(--surface);
-  --glass-strong: var(--surface);
-  --glass-border: var(--line);
-  --shadow-raised: 0 1px 2px rgb(23 32 51 / 0.06), 0 10px 28px -16px rgb(23 32 51 / 0.22);
-  --shadow-float: 0 2px 4px rgb(23 32 51 / 0.06), 0 26px 60px -28px rgb(23 32 51 / 0.32);
-  --glow-flow: 0 0 0 1px var(--flow);
+  --select: rgb(177 95 44 / 0.22);
   --glow-changed: 0 0 0 1px var(--changed);
-  --glow-now: 0 0 0 1px rgb(183 121 0 / 0.55), 0 0 12px -4px rgb(183 121 0 / 0.3);
-
-  --atmo-opening: #dfe6fb;
-  --atmo-problem: #ebe6f6;
-  --atmo-transformation: #dfeef3;
-  --atmo-concepts: #e4e8f8;
-  --atmo-languages: #efe7f3;
-  --atmo-workspace: #eef1f6;
-  --atmo-modes: #e3e9f7;
-  --atmo-finale: #dfe6fb;
-
-  --fx-node: 45 71 184;
-  --fx-link: 45 71 184;
-  --fx-pulse: 34 56 149;
-  --fx-blend: source-over;
-  --fx-strength: 0.4;
+  --glow-flow: 0 0 0 1px var(--flow);
+  --glow-now: 0 0 0 1px rgb(183 121 0 / 0.55);
+  --shadow-raised: 0 1px 2px rgb(17 17 17 / 0.05), 0 12px 30px -18px rgb(17 17 17 / 0.25);
+  --shadow-float: 0 30px 70px -30px rgb(17 17 17 / 0.4);
 }
 
+:root[data-theme='dark'],
+.ink {
+  color-scheme: dark;
+  --paper: #0a0a0a;
+  /* The Manim movies are rendered on --surface (scripts/manim/scenes.py). */
+  --surface: #141312;
+  --raised: #1d1b1a;
+  --tray: #0a0a0a;
+  --chrome: #141312;
+  --sunken: #1f1d1b;
+  --hover: #2d2a28;
+  --ink: #f4f3f1;
+  --muted: #a8a49e;
+  --line: #2a2826;
+  --line-strong: #6a665f;
+  --action: #f1f0ee;
+  --action-hover: #ffffff;
+  --on-action: #0a0a0a;
+  --accent: #cf8047;
+  --accent-from: #cf8047;
+  --accent-to: #97501f;
+  --now: #f2b33d;
+  --now-soft: #3a2c0c;
+  --changed: #4fd1b5;
+  --changed-soft: #0f3530;
+  --error: #ff8f85;
+  --error-soft: #3d1a1d;
+  --sorted: #c99deb;
+  --sorted-soft: #2e2342;
+  --flow: #8aa6ff;
+  --flow-soft: #1a2550;
+  --tok-keyword: #a5b6ff;
+  --tok-string: #7fd6c4;
+  --tok-number: #f0bd78;
+  --tok-comment: #a8a49e;
+  --tok-builtin: #d3a8ee;
+  --select: rgb(207 128 71 / 0.38);
+  --glow-changed: 0 0 0 1px var(--changed);
+  --glow-flow: 0 0 0 1px var(--flow);
+  --glow-now: 0 0 0 1px rgb(242 179 61 / 0.6);
+  --shadow-raised: none;
+  --shadow-float: 0 30px 70px -30px rgb(0 0 0 / 0.85);
+}
+/* On white, an ink card is the full near-black. */
+.ink { color: var(--ink); background: var(--surface); }
+:root[data-theme='light'] .ink { --surface: #0a0a0a; --chrome: #0a0a0a; }
+
 :root {
-  /* Three voices: display headlines, readable body, honest code. */
-  --font-display: 'Bricolage Grotesque', 'Atkinson Hyperlegible Next', system-ui, sans-serif;
-  --font-ui: 'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Onest', system-ui, sans-serif;
+  --font-ui: 'Onest', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-code: 'JetBrains Mono', 'Cascadia Code', Consolas, ui-monospace, monospace;
 
   /* Type scale (ratio about 1.25, fluid between phone and desktop). */
@@ -132,8 +110,8 @@
   --step-1: clamp(1.13rem, 1.06rem + 0.3vw, 1.3rem);
   --step-2: clamp(1.35rem, 1.2rem + 0.7vw, 1.75rem);
   --step-3: clamp(1.7rem, 1.4rem + 1.4vw, 2.5rem);
-  --step-4: clamp(2.2rem, 1.6rem + 2.8vw, 3.75rem);
-  --step-5: clamp(2.8rem, 1.8rem + 4.8vw, 5.75rem);
+  --step-4: clamp(2.1rem, 1.6rem + 2vw, 3rem);
+  --step-5: clamp(2.6rem, 1.9rem + 3.4vw, 4.5rem);
   --measure: 62ch;
 
   /* Space scale, for the generous rhythm of the story. */
@@ -145,9 +123,25 @@
   --space-6: 64px;
   --space-7: 104px;
   --space-8: 168px;
-  --radius-s: 4px;
-  --radius-m: 8px;
-  --radius-l: 14px;
+  /* Interface sizes: one control height, one small height for dense toolbars. */
+  --control: 40px;
+  --control-s: 32px;
+  --header-h: 64px;
+  --page: 1344px;
+  --gutter: clamp(16px, 4vw, 48px);
+  /* Interface text. Headings of pages use --step-2, of panels --text-m. */
+  --text-l: 1.0625rem;
+  --text-m: 0.9375rem;
+  --text-s: 0.875rem;
+  --text-xs: 0.8125rem;
+  --radius-s: 6px;
+  --radius-m: 14px;
+  --radius-l: 20px;
+  --radius-xl: 32px;
+  --radius-pill: 9999px;
+  /* Springs, as curves: arriving, and answering the pointer. */
+  --spring: cubic-bezier(0.16, 1, 0.3, 1);
+  --spring-snap: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --dur-fast: 120ms;

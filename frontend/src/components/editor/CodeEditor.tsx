@@ -13,13 +13,17 @@ interface Props {
   /** The line that just ran. */
   ranLine: number | null;
   errorLine: number | null;
+  /** Lines that have already run at least once by this step. */
+  visited?: ReadonlySet<number>;
+  /** The lines that ran before that one, newest first: a fading trail in the gutter. */
+  recent?: readonly number[];
 }
 
 /**
  * A dependency-free editor: a transparent textarea over highlighted text.
  * Its props are the whole interface, so a richer editor can replace it later.
  */
-export function CodeEditor({ value, language, onChange, activeLine, ranLine, errorLine }: Props) {
+export function CodeEditor({ value, language, onChange, activeLine, ranLine, errorLine, visited, recent }: Props) {
   const scroller = useRef<HTMLDivElement>(null);
   const releaseTab = useRef(false);
   const helpId = useId();
@@ -110,7 +114,7 @@ export function CodeEditor({ value, language, onChange, activeLine, ranLine, err
           {errorLine !== null ? band(errorLine, 'error') : band(activeLine, 'active')}
           <ol className="editor-gutter" aria-hidden="true">
             {lines.map((_, i) => (
-              <li key={i} className={i + 1 === (errorLine ?? activeLine) ? 'is-active' : i + 1 === ranLine ? 'is-ran' : ''}>
+              <li key={i} className={i + 1 === (errorLine ?? activeLine) ? 'is-active' : i + 1 === ranLine ? 'is-ran' : recent?.includes(i + 1) ? `is-visited is-recent-${recent.indexOf(i + 1) + 1}` : visited?.has(i + 1) ? 'is-visited' : ''}>
                 {i + 1}
               </li>
             ))}

@@ -125,6 +125,42 @@ def test_runtime_error_keeps_the_trace_up_to_the_failure():
     assert trace["steps"][-1]["event"] == "exception"
 
 
+def test_custom_exception_text_is_never_produced_by_the_program(tmp_path):
+    """Reporting an error must not run the program's __str__ or __repr__.
+
+    Each hook writes a marker file when it runs. The exceptions here include one
+    derived straight from BaseException, which escapes the recorder and is
+    reported by the runner itself.
+    """
+    marker = tmp_path / "ran"
+    hooks = (
+        f"MARK = {str(marker)!r}\n"
+        "def mark(what):\n"
+        "    with open(MARK, 'a') as f:\n        f.write(what + '\\n')\n"
+        "class Spy:\n"
+        "    def __str__(self):\n        mark('arg str')\n        return 'S'\n"
+        "    def __repr__(self):\n        mark('arg repr')\n        return 'R'\n"
+    )
+    cases = {
+        "Exception": ("class Loud(Exception):\n"
+                      "    def __str__(self):\n        mark('str')\n        return 'custom'\n"
+                      "    def __repr__(self):\n        mark('repr')\n        return 'Loud()'\n"
+                      "raise Loud('from args')\n", "runtime_error", "Loud", "from args"),
+        "BaseException": ("class Escape(BaseException):\n"
+                          "    def __str__(self):\n        mark('str')\n        return 'custom'\n"
+                          "    def __repr__(self):\n        mark('repr')\n        return 'Escape()'\n"
+                          "raise Escape('gone', Spy())\n", "runner_error", "Escape", "('gone', <Spy>)"),
+        "argument": ("raise ValueError(Spy())\n", "runtime_error", "ValueError", "<Spy>"),
+    }
+    for name, (body, result, kind, message) in cases.items():
+        out = run_job(hooks + body, writeBytes=1_000_000)
+        assert not marker.exists(), f"{name}: the program's code ran: {marker.read_text()}"
+        assert out["result"] == result, name
+        assert out["error"]["type"] == kind and out["error"]["message"] == message, (name, out["error"])
+        if out.get("trace"):
+            validate(out["trace"])
+
+
 def test_exit_does_not_take_the_runner_down():
     out = run_job("print('before')\nexit()\nprint('after')\n")
     assert out["result"] in {"ok", "runtime_error"}

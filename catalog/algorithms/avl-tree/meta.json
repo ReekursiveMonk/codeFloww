@@ -1,0 +1,44 @@
+{
+  "id": "avl-tree",
+  "name": "AVL tree insertion",
+  "category": "Trees",
+  "topics": [
+    "self-balancing tree",
+    "rotations",
+    "binary search tree",
+    "height balance"
+  ],
+  "dataStructures": [
+    "AVL tree",
+    "binary search tree"
+  ],
+  "related": [
+    "bst-insert-search"
+  ],
+  "aliases": [
+    "AVL"
+  ],
+  "difficulty": "advanced",
+  "description": "A binary search tree that rotates after an insert whenever one side becomes more than one level taller than the other, keeping lookups logarithmic.",
+  "complexity": {
+    "time": {
+      "best": "O(log n)",
+      "average": "O(log n)",
+      "worst": "O(log n)"
+    },
+    "space": "O(h)"
+  },
+  "capabilities": [
+    "tree",
+    "call-stack"
+  ],
+  "implementations": {
+    "python": {
+      "file": "solution.py",
+      "expectedOutput": "20 10 30\n",
+      "views": [
+        "binary-tree"
+      ]
+    }
+  }
+}

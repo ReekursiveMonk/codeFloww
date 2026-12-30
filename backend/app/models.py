@@ -77,6 +77,10 @@ class LanguageInfo(Camel):
     name: str
     executable: bool
     note: str
+    # Whether this language's sandbox image is built and Docker is running, and
+    # if not, what to do about it. None for a language that cannot run at all.
+    available: bool | None = None
+    detail: str | None = None
 
 
 class LanguagesResponse(Camel):
@@ -113,3 +117,49 @@ class StepExplanation(Camel):
 class ExplainResponse(Camel):
     source: str = "rules"  # never "ai" unless an AI engine actually produced it
     explanations: list[StepExplanation]
+
+
+# ------------------------------------------------------------------ AI
+# Every AI request carries only what the browser already has: a recording it
+# was given by /api/execute, a catalog id, or code the learner typed.
+
+class AISearchRequest(Camel):
+    query: str = Field(max_length=300)
+
+
+class AIStepRequest(Camel):
+    trace: dict[str, Any]
+    step_index: int
+
+
+class AIAskRequest(Camel):
+    trace: dict[str, Any]
+    step_index: int
+    question: str = Field(max_length=600)
+
+
+class AITraceRequest(Camel):
+    trace: dict[str, Any]
+
+
+class AIErrorRequest(Camel):
+    trace: dict[str, Any] | None = None
+    language: str | None = Field(default=None, max_length=40)
+    source: str | None = Field(default=None, max_length=64_000)
+    error: dict[str, Any] | None = None
+
+
+class AICodeRequest(Camel):
+    language: str = Field(max_length=40)
+    source: str = Field(max_length=64_000)
+
+
+class AIComplexityRequest(Camel):
+    algorithm_id: str | None = Field(default=None, max_length=80)
+    language: str | None = Field(default=None, max_length=40)
+    source: str | None = Field(default=None, max_length=64_000)
+
+
+class AITutorRequest(Camel):
+    algorithm_id: str = Field(max_length=80)
+    question: str = Field(max_length=600)

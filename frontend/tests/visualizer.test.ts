@@ -390,7 +390,7 @@ describe('arrays', () => {
       trace.steps.forEach((step, i) => {
         for (const view of arrayViews(trace, i)) {
           const obj = step.heap[String(view.objectId)];
-          assert.ok(obj && obj.type !== 'dict');
+          assert.ok(obj && 'items' in obj);
           assert.equal(view.cells.length, obj.items.length, `${name} ${i}`);
         }
       });

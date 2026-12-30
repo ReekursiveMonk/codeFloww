@@ -38,7 +38,7 @@ export function Problem() {
     <section ref={ref} id="problem" className={`chapter problem${pinned ? ' is-pinned' : ''}`} aria-labelledby="problem-title">
       <div className="problem-pin">
         <h2 id="problem-title" tabIndex={-1} className="display-2 chapter-title">Ever wondered what actually happens when your code runs?</h2>
-        <div className="problem-board" style={{ '--rows': lines.length } as CSSProperties}>
+        <div className="problem-board ink" style={{ '--rows': lines.length } as CSSProperties}>
           <div className="problem-head">
             <p><strong>What you write</strong> {lines.length} lines, read top to bottom</p>
             <p><strong>What Python does</strong> <span className="story-step">Step {index + 1} of {count}</span></p>

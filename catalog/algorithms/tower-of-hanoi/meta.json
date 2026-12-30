@@ -1,0 +1,67 @@
+{
+  "id": "tower-of-hanoi",
+  "name": "Tower of Hanoi",
+  "category": "Recursion & Backtracking",
+  "topics": [
+    "recursion",
+    "divide and conquer",
+    "puzzle"
+  ],
+  "dataStructures": [],
+  "related": [
+    "factorial"
+  ],
+  "aliases": [
+    "Towers of Hanoi"
+  ],
+  "difficulty": "intermediate",
+  "description": "Moves n disks by moving n − 1 out of the way, moving the largest, then moving the n − 1 back on top of it.",
+  "complexity": {
+    "time": {
+      "best": "O(2ⁿ)",
+      "average": "O(2ⁿ)",
+      "worst": "O(2ⁿ)"
+    },
+    "space": "O(n)"
+  },
+  "capabilities": [
+    "call-stack"
+  ],
+  "implementations": {
+    "python": {
+      "file": "solution.py",
+      "expectedOutput": "A -> C\nA -> B\nC -> B\nA -> C\nB -> A\nB -> C\nA -> C\n",
+      "views": [
+        "hanoi"
+      ]
+    },
+    "javascript": {
+      "file": "solution.js",
+      "expectedOutput": "A -> B\nA -> C\nB -> C\n",
+      "views": [
+        "hanoi"
+      ]
+    },
+    "java": {
+      "file": "Main.java",
+      "expectedOutput": "A -> B\nA -> C\nB -> C\n",
+      "views": [
+        "hanoi"
+      ]
+    },
+    "c": {
+      "file": "solution.c",
+      "expectedOutput": "disk 1: A -> C\ndisk 2: A -> B\ndisk 1: C -> B\ndisk 3: A -> C\ndisk 1: B -> A\ndisk 2: B -> C\ndisk 1: A -> C\n",
+      "views": [
+        "hanoi"
+      ]
+    },
+    "cpp": {
+      "file": "solution.cpp",
+      "expectedOutput": "A -> B\nA -> C\nB -> C\n",
+      "views": [
+        "hanoi"
+      ]
+    }
+  }
+}

@@ -1,0 +1,34 @@
+# The JavaScript execution sandbox for CodeFlow.
+#
+# Build from the PROJECT ROOT:
+#   docker build -f backend/Dockerfile.sandbox-javascript -t codeflow-sandbox-javascript:1 .
+#
+# Node.js runs the program; a second Node process records it through the V8
+# inspector on the loopback interface (the container has no other network).
+# Python is present only to run the shared runner protocol (lang_runner.py).
+# About 80 MB for the Node base image, plus about 30 MB for Python.
+FROM node:22-bookworm-slim
+
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends python3 \
+ && rm -rf /var/lib/apt/lists/* /usr/share/doc /usr/share/man \
+ && rm -f /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack \
+ && rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack
+
+WORKDIR /sandbox
+COPY tools/tracers/lang_runner.py           /sandbox/lang_runner.py
+COPY tools/tracers/clike_structure.py       /sandbox/clike_structure.py
+COPY tools/tracers/javascript/tracer.mjs    /sandbox/javascript/tracer.mjs
+
+# Nothing under /sandbox may be modified by the account that runs user code.
+RUN chmod -R a-w /sandbox && chmod -R a+rX /sandbox
+
+USER 65534:65534
+ENV CODEFLOW_LANGUAGE=javascript \
+    CODEFLOW_WORKDIR=/tmp/run \
+    CODEFLOW_TRACERS=/sandbox \
+    PYTHONDONTWRITEBYTECODE=1 \
+    NODE_OPTIONS= \
+    NODE_DISABLE_COLORS=1
+
+ENTRYPOINT ["python3", "-I", "-B", "/sandbox/lang_runner.py"]

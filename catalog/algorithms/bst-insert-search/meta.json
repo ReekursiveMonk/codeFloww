@@ -1,0 +1,66 @@
+{
+  "id": "bst-insert-search",
+  "name": "Binary search tree: insert and search",
+  "category": "Trees",
+  "topics": [
+    "binary search tree",
+    "insertion",
+    "search",
+    "ordered data"
+  ],
+  "dataStructures": [
+    "binary search tree"
+  ],
+  "related": [
+    "bst-delete",
+    "avl-tree",
+    "binary-search"
+  ],
+  "aliases": [
+    "BST"
+  ],
+  "difficulty": "beginner",
+  "description": "Keeps smaller keys to the left and larger to the right, so inserting and searching each follow one path down the tree.",
+  "complexity": {
+    "time": {
+      "best": "O(log n)",
+      "average": "O(log n)",
+      "worst": "O(n)"
+    },
+    "space": "O(h)"
+  },
+  "capabilities": [
+    "tree",
+    "call-stack"
+  ],
+  "implementations": {
+    "python": {
+      "file": "solution.py",
+      "expectedOutput": "True False\n",
+      "views": [
+        "binary-tree"
+      ]
+    },
+    "javascript": {
+      "file": "solution.js",
+      "expectedOutput": "6\n",
+      "views": [
+        "binary-tree"
+      ]
+    },
+    "c": {
+      "file": "solution.c",
+      "expectedOutput": "1 0\n",
+      "views": [
+        "binary-tree"
+      ]
+    },
+    "cpp": {
+      "file": "solution.cpp",
+      "expectedOutput": "6\n",
+      "views": [
+        "binary-tree"
+      ]
+    }
+  }
+}

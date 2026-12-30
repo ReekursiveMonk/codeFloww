@@ -15,12 +15,14 @@ import json
 from typing import Any
 
 TRACE_VERSION = 1
-LANGUAGES = {"python"}
+# Languages a trace may name. Naming one here does not make it executable; that
+# is decided in app/languages.py once its adapter passes its tests.
+LANGUAGES = {"python", "javascript", "java", "c", "cpp"}
 TRACE_STATUSES = {"completed", "error", "truncated"}
 STEP_EVENTS = {"line", "call", "return", "exception", "end"}
 VALUE_KINDS = {"prim", "ref", "func", "other"}
 PRIM_TYPES = {"int", "float", "str", "bool", "NoneType"}
-HEAP_TYPES = {"list", "tuple", "set", "dict"}
+HEAP_TYPES = {"list", "tuple", "set", "dict", "object"}
 
 
 class TraceInvalid(ValueError):
@@ -42,6 +44,8 @@ def _check_value(value: Any, where: str) -> None:
             _fail(f"{where} has unknown primitive type {value.get('t')!r}")
         if not isinstance(value.get("v"), str):
             _fail(f"{where} is missing its text value")
+        if "label" in value and not isinstance(value["label"], str):
+            _fail(f"{where} has a non-text type label")
     elif kind == "ref":
         if not isinstance(value.get("id"), int) or isinstance(value.get("id"), bool):
             _fail(f"{where} has a non-integer object id")
@@ -64,7 +68,23 @@ def _check_heap(heap: Any, where: str) -> set[int]:
             _fail(f"{where} heap key {key!r} is not a number")
         if not isinstance(obj, dict) or obj.get("type") not in HEAP_TYPES:
             _fail(f"{where} heap object {key} has unknown type")
-        if obj["type"] == "dict":
+        if "label" in obj and not isinstance(obj["label"], str):
+            _fail(f"{where} heap object {key} has a non-text type label")
+        if obj["type"] == "object":
+            if not isinstance(obj.get("className"), str) or not obj["className"]:
+                _fail(f"{where} heap object {key} has no class name")
+            fields = obj.get("fields")
+            if not isinstance(fields, list):
+                _fail(f"{where} heap object {key} is missing fields")
+            names: set[str] = set()
+            for i, field in enumerate(fields):
+                if not isinstance(field, dict) or not isinstance(field.get("name"), str):
+                    _fail(f"{where} heap object {key} field {i} has no name")
+                if field["name"] in names:
+                    _fail(f"{where} heap object {key} repeats field {field['name']!r}")
+                names.add(field["name"])
+                _check_value(field.get("value"), f"{where} heap {key} field {field['name']!r}")
+        elif obj["type"] == "dict":
             entries = obj.get("entries")
             if not isinstance(entries, list):
                 _fail(f"{where} heap object {key} is missing entries")
@@ -95,7 +115,7 @@ def measured_size(value: Any, cap: int) -> int | None:
     return total
 
 
-def _check_sequence(steps: list[Any]) -> None:
+def _check_sequence(steps: list[Any], language: str) -> None:
     """Consistency rules that hold for any trace a real interpreter produced."""
     last = len(steps) - 1
     for i, step in enumerate(steps):
@@ -103,8 +123,12 @@ def _check_sequence(steps: list[Any]) -> None:
         event = step["event"]
         frames = step["frames"]
 
-        if frames[0]["name"] != "<module>":
+        # Python's outermost frame is always the module. Other languages start in
+        # a named entry function (main), so only Python can be held to this.
+        if language == "python" and frames[0]["name"] != "<module>":
             _fail(f"{where} does not start at the top level")
+        if not frames[0]["name"]:
+            _fail(f"{where} has an unnamed outermost frame")
         ids = [f["id"] for f in frames]
         if len(set(ids)) != len(ids):
             _fail(f"{where} repeats a frame id")
@@ -203,7 +227,7 @@ def validate(data: Any, *, max_bytes: int | None = None) -> dict[str, Any]:
             if not isinstance(error, dict) or not isinstance(error.get("type"), str):
                 _fail(f"{where} has a malformed error")
 
-    _check_sequence(steps)
+    _check_sequence(steps, data["language"])
     _check_ending(data["status"], steps)
 
     if max_bytes is not None and measured_size(data, max_bytes) is None:

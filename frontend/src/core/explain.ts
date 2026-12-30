@@ -1,5 +1,5 @@
 import type { Trace } from '../../../shared/trace';
-import { changesAt, lineThatRan, topFrame } from './diff';
+import { changesAt, lineThatRan, topFrame, type FieldChange } from './diff';
 import { formatValue, frameLabel } from './format';
 import { outcomeAt } from './outcome';
 
@@ -20,8 +20,75 @@ const ERROR_HELP: Record<string, string> = {
   RecursionError: 'The function kept calling itself without reaching a stopping case.',
 };
 
+const LANGUAGE_NAMES: Record<string, string> = { python: 'Python', javascript: 'JavaScript', java: 'Java', c: 'C', cpp: 'C++' };
+
+/** Help for the errors each other language reports most often. Mirrors backend/app/explain.py. */
+const LANGUAGE_ERROR_HELP: Record<string, Record<string, string>> = {
+  javascript: {
+    TypeError: 'A value was used in a way its type does not allow, such as reading a property of null or undefined, or calling something that is not a function.',
+    ReferenceError: 'A name was used that was never declared, or a `let`/`const` was used before its line ran.',
+    RangeError: 'A value was outside the allowed range. "Maximum call stack size exceeded" means a function kept calling itself without reaching a stopping case.',
+    SyntaxError: 'Some text could not be read as JavaScript.',
+  },
+  java: {
+    ArrayIndexOutOfBoundsException: 'The program asked for a position that is not in the array. Positions start at 0, so the last one is the length minus 1.',
+    IndexOutOfBoundsException: 'The program asked for a position that is not in the list. Positions start at 0, so the last one is the size minus 1.',
+    StringIndexOutOfBoundsException: 'The program asked for a character position that is not in the string.',
+    NullPointerException: 'A variable that holds null was used as if it referred to an object.',
+    ArithmeticException: 'An integer was divided by zero, which has no result.',
+    StackOverflowError: 'The method kept calling itself without reaching a stopping case.',
+    OutOfMemoryError: 'The program used more memory than it is allowed.',
+    NumberFormatException: 'Text was converted to a number, but it does not look like one.',
+    ClassCastException: 'An object was treated as a type it is not.',
+  },
+  c: {
+    SegmentationFault: 'The program read or wrote memory it does not own. A NULL or dangling pointer, or an index past the end of an array, is the usual cause.',
+    ArithmeticError: 'An integer was divided by zero, which has no result.',
+    Abort: 'The program stopped itself by calling abort(), or a failed check (assert, a damaged malloc block) stopped it.',
+  },
+  cpp: {
+    SegmentationFault: 'The program read or wrote memory it does not own. A null or dangling pointer, or an index past the end of an array, is the usual cause.',
+    ArithmeticError: 'An integer was divided by zero, which has no result.',
+    'std::out_of_range': '`.at()` was asked for a position that is not there. Positions start at 0, so the last one is the size minus 1.',
+    'std::bad_alloc': 'The program asked for more memory than it is allowed.',
+    Abort: 'The program stopped itself by calling abort().',
+  },
+};
+
+export function languageName(trace: Trace): string {
+  return LANGUAGE_NAMES[trace.language] ?? 'The program';
+}
+
+function errorHelp(trace: Trace, type: string): string {
+  if (trace.language === 'python') return ERROR_HELP[type] ?? 'Python could not complete this line.';
+  return LANGUAGE_ERROR_HELP[trace.language]?.[type] ?? `${languageName(trace)} could not complete this line.`;
+}
+
+/**
+ * Python's `for` takes items; so do JS for-of, Java for-each and C++ range-for.
+ * A C-style `for (init; condition; update)` tests a condition instead.
+ */
+function loopSentence(trace: Trace, header: string, entered: boolean): string {
+  if (trace.language !== 'python' && header.includes(';')) {
+    return entered ? `The condition in \`${header}\` held, so a new pass of the loop began.`
+      : `The condition in \`${header}\` no longer held, so the loop ended.`;
+  }
+  return entered ? `\`${header}\` had another item, so a new pass of the loop began.`
+    : `\`${header}\` had no items left, so the loop ended.`;
+}
+
 export function sourceLine(trace: Trace, line: number): string {
   return (trace.source.split('\n')[line - 1] ?? '').trim();
+}
+
+/** More changed fields than this read better as one before-and-after. */
+const MAX_FIELD_SENTENCES = 3;
+
+function fieldSentence(name: string, f: FieldChange): string {
+  const where = `\`${name}.${f.field}\``;
+  if (f.before === null) return `${where} was set to \`${f.after}\`.`;
+  if (f.after === null) return `${where} no longer exists.`;
+  return `${where} changed from \`${f.before}\` to \`${f.after}\`.`;
 }
 
 export function explain(trace: Trace, index: number): Explanation {
@@ -32,22 +99,26 @@ export function explain(trace: Trace, index: number): Explanation {
   const outcome = outcomeAt(trace, index);
   if (outcome?.kind === 'branch') {
     const { test, kind } = outcome.branch;
+    const name = languageName(trace);
+    const block = trace.language === 'python' ? 'indented block' : 'block';
     details.push(outcome.result
-      ? `The condition \`${test}\` was true, so Python went into the ${kind === 'while' ? 'loop' : 'indented block'}.`
-      : `The condition \`${test}\` was false, so Python skipped ${kind === 'while' ? 'past the loop' : 'that block'}.`);
+      ? `The condition \`${test}\` was true, so ${name} went into the ${kind === 'while' ? 'loop' : block}.`
+      : `The condition \`${test}\` was false, so ${name} skipped ${kind === 'while' ? 'past the loop' : 'that block'}.`);
   } else if (outcome?.kind === 'loop') {
-    details.push(outcome.entered
-      ? `\`${outcome.loop.header}\` had another item, so a new pass of the loop began.`
-      : `\`${outcome.loop.header}\` had no items left, so the loop ended.`);
+    details.push(loopSentence(trace, outcome.loop.header, outcome.entered));
   }
 
   for (const change of changesAt(trace, index)) {
     if (change.kind === 'new') details.push(`\`${change.name}\` was created with the value \`${change.after}\`.`);
     else if (change.kind === 'update') details.push(`\`${change.name}\` changed from \`${change.before}\` to \`${change.after}\`.`);
     else if (change.kind === 'mutate') {
-      details.push(change.swapped
-        ? `Positions ${change.swapped[0]} and ${change.swapped[1]} of \`${change.name}\` traded places.`
-        : `The contents of \`${change.name}\` changed from \`${change.before}\` to \`${change.after}\`.`);
+      if (change.swapped) {
+        details.push(`Positions ${change.swapped[0]} and ${change.swapped[1]} of \`${change.name}\` traded places.`);
+      } else if (change.fields?.length && change.fields.length <= MAX_FIELD_SENTENCES) {
+        for (const f of change.fields) details.push(fieldSentence(change.name, f));
+      } else {
+        details.push(`The contents of \`${change.name}\` changed from \`${change.before}\` to \`${change.after}\`.`);
+      }
     } else if (change.kind === 'removed') {
       details.push(`\`${change.name}\` no longer exists.`);
     } else details.push(`The program printed \`${change.text.replace(/\n$/, '')}\`.`);
@@ -72,9 +143,9 @@ export function explain(trace: Trace, index: number): Explanation {
   } else if (step.event === 'exception' && step.error) {
     title = `Error on line ${step.line}`;
     details.push(`\`${step.error.type}: ${step.error.message}\``);
-    details.push(ERROR_HELP[step.error.type] ?? 'Python could not complete this line.');
+    details.push(errorHelp(trace, step.error.type));
     next = trace.status === 'error' && index === trace.steps.length - 1
-      ? 'The program stopped here.' : 'Next, Python looks for code that handles this error.';
+      ? 'The program stopped here.' : `Next, ${languageName(trace)} looks for code that handles this error.`;
   } else if (step.event === 'end') {
     title = 'Program finished';
     next = 'There are no more lines to run.';

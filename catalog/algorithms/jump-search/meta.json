@@ -1,0 +1,40 @@
+{
+  "id": "jump-search",
+  "name": "Jump search",
+  "category": "Searching",
+  "topics": [
+    "searching",
+    "sorted array",
+    "block search"
+  ],
+  "dataStructures": [
+    "array"
+  ],
+  "related": [
+    "linear-search",
+    "binary-search"
+  ],
+  "aliases": [
+    "block search"
+  ],
+  "difficulty": "intermediate",
+  "description": "Jumps ahead through a sorted list in blocks of about √n, then searches the one block that can hold the value.",
+  "complexity": {
+    "time": {
+      "best": "O(1)",
+      "average": "O(√n)",
+      "worst": "O(√n)"
+    },
+    "space": "O(1)"
+  },
+  "capabilities": [
+    "array"
+  ],
+  "implementations": {
+    "python": {
+      "file": "solution.py",
+      "expectedOutput": "6\n",
+      "views": []
+    }
+  }
+}

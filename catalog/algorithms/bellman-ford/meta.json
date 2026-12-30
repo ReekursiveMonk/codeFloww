@@ -1,0 +1,43 @@
+{
+  "id": "bellman-ford",
+  "name": "Bellman-Ford",
+  "category": "Graphs",
+  "topics": [
+    "shortest path",
+    "weighted graph",
+    "negative weights",
+    "edge relaxation"
+  ],
+  "dataStructures": [
+    "graph",
+    "edge list"
+  ],
+  "related": [
+    "dijkstra",
+    "floyd-warshall"
+  ],
+  "aliases": [],
+  "difficulty": "intermediate",
+  "description": "Relaxes every edge V − 1 times, which finds shortest distances even with negative edge weights, and can detect a negative cycle.",
+  "complexity": {
+    "time": {
+      "best": "O(V·E)",
+      "average": "O(V·E)",
+      "worst": "O(V·E)"
+    },
+    "space": "O(V)"
+  },
+  "capabilities": [
+    "graph",
+    "table"
+  ],
+  "implementations": {
+    "python": {
+      "file": "solution.py",
+      "expectedOutput": "[0, 4, 1, 5]\n",
+      "views": [
+        "table"
+      ]
+    }
+  }
+}

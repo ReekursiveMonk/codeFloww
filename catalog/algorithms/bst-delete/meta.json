@@ -1,0 +1,41 @@
+{
+  "id": "bst-delete",
+  "name": "Binary search tree: delete",
+  "category": "Trees",
+  "topics": [
+    "binary search tree",
+    "deletion",
+    "inorder successor"
+  ],
+  "dataStructures": [
+    "binary search tree"
+  ],
+  "related": [
+    "bst-insert-search",
+    "avl-tree"
+  ],
+  "aliases": [],
+  "difficulty": "intermediate",
+  "description": "Removes a key: a leaf is dropped, a node with one child is replaced by it, and a node with two children takes its inorder successor's key.",
+  "complexity": {
+    "time": {
+      "best": "O(log n)",
+      "average": "O(log n)",
+      "worst": "O(n)"
+    },
+    "space": "O(h)"
+  },
+  "capabilities": [
+    "tree",
+    "call-stack"
+  ],
+  "implementations": {
+    "python": {
+      "file": "solution.py",
+      "expectedOutput": "6 7\n",
+      "views": [
+        "binary-tree"
+      ]
+    }
+  }
+}

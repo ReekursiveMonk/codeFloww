@@ -38,11 +38,11 @@ test('stepPath draws across then jumps, never diagonally', () => {
   assert.equal(stepPath([], 100, (l) => l), '');
 });
 
-test('all 13 examples are grouped by topic in catalog order', () => {
+test('all 14 examples are grouped by topic in catalog order', () => {
   const groups = groupInOrder(SAMPLES, (s) => s.concept);
-  assert.equal(SAMPLES.length, 13);
+  assert.equal(SAMPLES.length, 14);
   assert.deepEqual(groups.map((g) => g.key), ['Loops', 'Searching', 'Sorting', 'Recursion', 'Memory', 'Errors']);
-  assert.equal(groups.reduce((n, g) => n + g.items.length, 0), 13);
+  assert.equal(groups.reduce((n, g) => n + g.items.length, 0), 14);
   for (const sample of SAMPLES) assert.ok(recordedTrace(sample.id).steps.length > 1, `${sample.id} has a recording`);
 });
 
@@ -60,11 +60,11 @@ test('findStep finds real events or reports none', () => {
   assert.equal(findStep(bubble, () => false), -1);
 });
 
-test('the Python sample is exactly the recorded program, and only Python claims to run', () => {
+test('the Python sample is exactly the recorded program, and only Python claims a bundled recording', () => {
   const python = LANGUAGE_SAMPLES.find((s) => s.id === 'python')!;
   assert.equal(python.code, bubble.source.trimEnd());
   assert.equal(python.prints + '\n', bubble.steps.at(-1)!.stdout);
-  assert.deepEqual(LANGUAGE_SAMPLES.filter((s) => s.runs).map((s) => s.id), ['python']);
+  assert.deepEqual(LANGUAGE_SAMPLES.filter((s) => s.bundled).map((s) => s.id), ['python']);
   assert.deepEqual(LANGUAGE_SAMPLES.map((s) => s.id), LANGUAGES.map((l) => l.id));
 });
 

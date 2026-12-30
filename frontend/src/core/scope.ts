@@ -1,5 +1,5 @@
 import type { Frame, Step, Trace, Value } from '../../../shared/trace';
-import { topFrame } from './diff';
+import { fieldChanges, topFrame } from './diff';
 import { formatValue, frameLabel, sameValue, typeOf } from './format';
 
 export type VariableStatus = 'new' | 'modified' | 'unchanged';
@@ -14,6 +14,26 @@ export interface VariableView {
   previous?: string;
   /** Set when more than one name currently refers to this object. */
   sharedObjectId?: number;
+  /** For an instance of a class: its fields, one level deep, and which just changed. */
+  fields?: FieldView[];
+}
+
+export interface FieldView {
+  name: string;
+  display: string;
+  type: string;
+  changed: boolean;
+}
+
+/** The fields of the instance `value` refers to, or undefined for anything else. */
+export function fieldsOf(value: Value, step: Step, previous: Step | undefined): FieldView[] | undefined {
+  if (value.k !== 'ref') return undefined;
+  const object = step.heap[String(value.id)];
+  if (object?.type !== 'object') return undefined;
+  const changed = new Set(previous ? (fieldChanges(value.id, previous, step) ?? []).map((c) => c.field) : []);
+  return object.fields.map((f) => ({
+    name: f.name, display: formatValue(f.value, step.heap), type: typeOf(f.value, step.heap), changed: changed.has(f.name),
+  }));
 }
 
 export interface FrameView {
@@ -72,6 +92,8 @@ export function scopeAt(trace: Trace, index: number): ScopeView {
         name, value, display, type: typeOf(value, step.heap), status: 'unchanged',
       };
       if (value.k === 'ref' && (uses.get(value.id) ?? 0) > 1) view.sharedObjectId = value.id;
+      const fields = fieldsOf(value, step, previous);
+      if (fields) view.fields = fields;
       if (!previous) return view;
       if (entered) return { ...view, status: 'new' };
       const was = before?.locals.find((v) => v.name === name)?.value;

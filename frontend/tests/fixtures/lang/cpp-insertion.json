@@ -1,0 +1,2639 @@
+{
+ "version": 1,
+ "language": "cpp",
+ "runtime": "g++ 13.3.0 / gdb 15.1",
+ "source": "#include <iostream>\n#include <vector>\n\nint main() {\n    std::vector<int> a = {4, 3, 1, 2};\n    for (int i = 1; i < (int)a.size(); i++) {\n        int key = a[i];\n        int j = i - 1;\n        while (j >= 0 && a[j] > key) {\n            a[j + 1] = a[j];\n            j = j - 1;\n        }\n        a[j + 1] = key;\n    }\n    std::cout << a[0] << a[3] << std::endl;\n    return 0;\n}\n",
+ "status": "completed",
+ "structure": {
+  "loops": [
+   {
+    "kind": "for",
+    "line": 6,
+    "bodyStart": 7,
+    "endLine": 13,
+    "header": "for (int i = 1; i < (int)a.size(); i++)"
+   },
+   {
+    "kind": "while",
+    "line": 9,
+    "bodyStart": 10,
+    "endLine": 11,
+    "header": "while (j >= 0 && a[j] > key)"
+   }
+  ],
+  "branches": [
+   {
+    "kind": "while",
+    "line": 9,
+    "bodyStart": 10,
+    "bodyEnd": 11,
+    "test": "j >= 0 && a[j] > key"
+   }
+  ],
+  "subscripts": [
+   {
+    "line": 7,
+    "array": "a",
+    "name": "i",
+    "offset": 0
+   },
+   {
+    "line": 9,
+    "array": "a",
+    "name": "j",
+    "offset": 0
+   },
+   {
+    "line": 10,
+    "array": "a",
+    "name": "j",
+    "offset": 0
+   },
+   {
+    "line": 10,
+    "array": "a",
+    "name": "j",
+    "offset": 1
+   },
+   {
+    "line": 13,
+    "array": "a",
+    "name": "j",
+    "offset": 1
+   },
+   {
+    "line": 15,
+    "array": "a",
+    "name": null,
+    "offset": 0
+   },
+   {
+    "line": 15,
+    "array": "a",
+    "name": null,
+    "offset": 3
+   }
+  ]
+ },
+ "steps": [
+  {
+   "event": "line",
+   "line": 4,
+   "frames": [
+    {
+     "id": 1,
+     "name": "main",
+     "line": 4,
+     "locals": []
+    }
+   ],
+   "heap": {},
+   "stdout": ""
+  },
+  {
+   "event": "line",
+   "line": 5,
+   "frames": [
+    {
+     "id": 1,
+     "name": "main",
+     "line": 5,
+     "locals": []
+    }
+   ],
+   "heap": {},
+   "stdout": ""
+  },
+  {
+   "event": "line",
+   "line": 6,
+   "frames": [
+    {
+     "id": 1,
+     "name": "main",
+     "line": 6,
+     "locals": [
+      {
+       "name": "a",
+       "value": {
+        "k": "ref",
+        "id": 1
+       }
+      }
+     ]
+    }
+   ],
+   "heap": {
+    "1": {
+     "type": "list",
+     "items": [
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "4",
+       "label": "int"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "3",
+       "label": "int"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "1",
+       "label": "int"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "2",
+       "label": "int"
+      }
+     ],
+     "label": "vector<int>"
+    }
+   },
+   "stdout": ""
+  },
+  {
+   "event": "line",
+   "line": 7,
+   "frames": [
+    {
+     "id": 1,
+     "name": "main",
+     "line": 7,
+     "locals": [
+      {
+       "name": "a",
+       "value": {
+        "k": "ref",
+        "id": 1
+       }
+      },
+      {
+       "name": "i",
+       "value": {
+        "k": "prim",
+        "t": "int",
+        "v": "1",
+        "label": "int"
+       }
+      }
+     ]
+    }
+   ],
+   "heap": {
+    "1": {
+     "type": "list",
+     "items": [
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "4",
+       "label": "int"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "3",
+       "label": "int"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "1",
+       "label": "int"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "2",
+       "label": "int"
+      }
+     ],
+     "label": "vector<int>"
+    }
+   },
+   "stdout": ""
+  },
+  {
+   "event": "line",
+   "line": 8,
+   "frames": [
+    {
+     "id": 1,
+     "name": "main",
+     "line": 8,
+     "locals": [
+      {
+       "name": "a",
+       "value": {
+        "k": "ref",
+        "id": 1
+       }
+      },
+      {
+       "name": "i",
+       "value": {
+        "k": "prim",
+        "t": "int",
+        "v": "1",
+        "label": "int"
+       }
+      },
+      {
+       "name": "key",
+       "value": {
+        "k": "prim",
+        "t": "int",
+        "v": "3",
+        "label": "int"
+       }
+      }
+     ]
+    }
+   ],
+   "heap": {
+    "1": {
+     "type": "list",
+     "items": [
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "4",
+       "label": "int"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "3",
+       "label": "int"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "1",
+       "label": "int"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "2",
+       "label": "int"
+      }
+     ],
+     "label": "vector<int>"
+    }
+   },
+   "stdout": ""
+  },
+  {
+   "event": "line",
+   "line": 9,
+   "frames": [
+    {
+     "id": 1,
+     "name": "main",
+     "line": 9,
+     "locals": [
+      {
+       "name": "a",
+       "value": {
+        "k": "ref",
+        "id": 1
+       }
+      },
+      {
+       "name": "i",
+       "value": {
+        "k": "prim",
+        "t": "int",
+        "v": "1",
+        "label": "int"
+       }
+      },
+      {
+       "name": "key",
+       "value": {
+        "k": "prim",
+        "t": "int",
+        "v": "3",
+        "label": "int"
+       }
+      },
+      {
+       "name": "j",
+       "value": {
+        "k": "prim",
+        "t": "int",
+        "v": "0",
+        "label": "int"
+       }
+      }
+     ]
+    }
+   ],
+   "heap": {
+    "1": {
+     "type": "list",
+     "items": [
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "4",
+       "label": "int"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "3",
+       "label": "int"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "1",
+       "label": "int"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "2",
+       "label": "int"
+      }
+     ],
+     "label": "vector<int>"
+    }
+   },
+   "stdout": ""
+  },
+  {
+   "event": "line",
+   "line": 10,
+   "frames": [
+    {
+     "id": 1,
+     "name": "main",
+     "line": 10,
+     "locals": [
+      {
+       "name": "a",
+       "value": {
+        "k": "ref",
+        "id": 1
+       }
+      },
+      {
+       "name": "i",
+       "value": {
+        "k": "prim",
+        "t": "int",
+        "v": "1",
+        "label": "int"
+       }
+      },
+      {
+       "name": "key",
+       "value": {
+        "k": "prim",
+        "t": "int",
+        "v": "3",
+        "label": "int"
+       }
+      },
+      {
+       "name": "j",
+       "value": {
+        "k": "prim",
+        "t": "int",
+        "v": "0",
+        "label": "int"
+       }
+      }
+     ]
+    }
+   ],
+   "heap": {
+    "1": {
+     "type": "list",
+     "items": [
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "4",
+       "label": "int"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "3",
+       "label": "int"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "1",
+       "label": "int"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "2",
+       "label": "int"
+      }
+     ],
+     "label": "vector<int>"
+    }
+   },
+   "stdout": ""
+  },
+  {
+   "event": "line",
+   "line": 11,
+   "frames": [
+    {
+     "id": 1,
+     "name": "main",
+     "line": 11,
+     "locals": [
+      {
+       "name": "a",
+       "value": {
+        "k": "ref",
+        "id": 1
+       }
+      },
+      {
+       "name": "i",
+       "value": {
+        "k": "prim",
+        "t": "int",
+        "v": "1",
+        "label": "int"
+       }
+      },
+      {
+       "name": "key",
+       "value": {
+        "k": "prim",
+        "t": "int",
+        "v": "3",
+        "label": "int"
+       }
+      },
+      {
+       "name": "j",
+       "value": {
+        "k": "prim",
+        "t": "int",
+        "v": "0",
+        "label": "int"
+       }
+      }
+     ]
+    }
+   ],
+   "heap": {
+    "1": {
+     "type": "list",
+     "items": [
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "4",
+       "label": "int"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "4",
+       "label": "int"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "1",
+       "label": "int"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "2",
+       "label": "int"
+      }
+     ],
+     "label": "vector<int>"
+    }
+   },
+   "stdout": ""
+  },
+  {
+   "event": "line",
+   "line": 9,
+   "frames": [
+    {
+     "id": 1,
+     "name": "main",
+     "line": 9,
+     "locals": [
+      {
+       "name": "a",
+       "value": {
+        "k": "ref",
+        "id": 1
+       }
+      },
+      {
+       "name": "i",
+       "value": {
+        "k": "prim",
+        "t": "int",
+        "v": "1",
+        "label": "int"
+       }
+      },
+      {
+       "name": "key",
+       "value": {
+        "k": "prim",
+        "t": "int",
+        "v": "3",
+        "label": "int"
+       }
+      },
+      {
+       "name": "j",
+       "value": {
+        "k": "prim",
+        "t": "int",
+        "v": "-1",
+        "label": "int"
+       }
+      }
+     ]
+    }
+   ],
+   "heap": {
+    "1": {
+     "type": "list",
+     "items": [
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "4",
+       "label": "int"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "4",
+       "label": "int"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "1",
+       "label": "int"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "2",
+       "label": "int"
+      }
+     ],
+     "label": "vector<int>"
+    }
+   },
+   "stdout": ""
+  },
+  {
+   "event": "line",
+   "line": 13,
+   "frames": [
+    {
+     "id": 1,
+     "name": "main",
+     "line": 13,
+     "locals": [
+      {
+       "name": "a",
+       "value": {
+        "k": "ref",
+        "id": 1
+       }
+      },
+      {
+       "name": "i",
+       "value": {
+        "k": "prim",
+        "t": "int",
+        "v": "1",
+        "label": "int"
+       }
+      },
+      {
+       "name": "key",
+       "value": {
+        "k": "prim",
+        "t": "int",
+        "v": "3",
+        "label": "int"
+       }
+      },
+      {
+       "name": "j",
+       "value": {
+        "k": "prim",
+        "t": "int",
+        "v": "-1",
+        "label": "int"
+       }
+      }
+     ]
+    }
+   ],
+   "heap": {
+    "1": {
+     "type": "list",
+     "items": [
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "4",
+       "label": "int"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "4",
+       "label": "int"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "1",
+       "label": "int"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "2",
+       "label": "int"
+      }
+     ],
+     "label": "vector<int>"
+    }
+   },
+   "stdout": ""
+  },
+  {
+   "event": "line",
+   "line": 6,
+   "frames": [
+    {
+     "id": 1,
+     "name": "main",
+     "line": 6,
+     "locals": [
+      {
+       "name": "a",
+       "value": {
+        "k": "ref",
+        "id": 1
+       }
+      },
+      {
+       "name": "i",
+       "value": {
+        "k": "prim",
+        "t": "int",
+        "v": "1",
+        "label": "int"
+       }
+      }
+     ]
+    }
+   ],
+   "heap": {
+    "1": {
+     "type": "list",
+     "items": [
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "3",
+       "label": "int"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "4",
+       "label": "int"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "1",
+       "label": "int"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "2",
+       "label": "int"
+      }
+     ],
+     "label": "vector<int>"
+    }
+   },
+   "stdout": ""
+  },
+  {
+   "event": "line",
+   "line": 7,
+   "frames": [
+    {
+     "id": 1,
+     "name": "main",
+     "line": 7,
+     "locals": [
+      {
+       "name": "a",
+       "value": {
+        "k": "ref",
+        "id": 1
+       }
+      },
+      {
+       "name": "i",
+       "value": {
+        "k": "prim",
+        "t": "int",
+        "v": "2",
+        "label": "int"
+       }
+      },
+      {
+       "name": "key",
+       "value": {
+        "k": "prim",
+        "t": "int",
+        "v": "3",
+        "label": "int"
+       }
+      },
+      {
+       "name": "j",
+       "value": {
+        "k": "prim",
+        "t": "int",
+        "v": "-1",
+        "label": "int"
+       }
+      }
+     ]
+    }
+   ],
+   "heap": {
+    "1": {
+     "type": "list",
+     "items": [
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "3",
+       "label": "int"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "4",
+       "label": "int"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "1",
+       "label": "int"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "2",
+       "label": "int"
+      }
+     ],
+     "label": "vector<int>"
+    }
+   },
+   "stdout": ""
+  },
+  {
+   "event": "line",
+   "line": 8,
+   "frames": [
+    {
+     "id": 1,
+     "name": "main",
+     "line": 8,
+     "locals": [
+      {
+       "name": "a",
+       "value": {
+        "k": "ref",
+        "id": 1
+       }
+      },
+      {
+       "name": "i",
+       "value": {
+        "k": "prim",
+        "t": "int",
+        "v": "2",
+        "label": "int"
+       }
+      },
+      {
+       "name": "key",
+       "value": {
+        "k": "prim",
+        "t": "int",
+        "v": "1",
+        "label": "int"
+       }
+      },
+      {
+       "name": "j",
+       "value": {
+        "k": "prim",
+        "t": "int",
+        "v": "-1",
+        "label": "int"
+       }
+      }
+     ]
+    }
+   ],
+   "heap": {
+    "1": {
+     "type": "list",
+     "items": [
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "3",
+       "label": "int"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "4",
+       "label": "int"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "1",
+       "label": "int"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "2",
+       "label": "int"
+      }
+     ],
+     "label": "vector<int>"
+    }
+   },
+   "stdout": ""
+  },
+  {
+   "event": "line",
+   "line": 9,
+   "frames": [
+    {
+     "id": 1,
+     "name": "main",
+     "line": 9,
+     "locals": [
+      {
+       "name": "a",
+       "value": {
+        "k": "ref",
+        "id": 1
+       }
+      },
+      {
+       "name": "i",
+       "value": {
+        "k": "prim",
+        "t": "int",
+        "v": "2",
+        "label": "int"
+       }
+      },
+      {
+       "name": "key",
+       "value": {
+        "k": "prim",
+        "t": "int",
+        "v": "1",
+        "label": "int"
+       }
+      },
+      {
+       "name": "j",
+       "value": {
+        "k": "prim",
+        "t": "int",
+        "v": "1",
+        "label": "int"
+       }
+      }
+     ]
+    }
+   ],
+   "heap": {
+    "1": {
+     "type": "list",
+     "items": [
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "3",
+       "label": "int"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "4",
+       "label": "int"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "1",
+       "label": "int"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "2",
+       "label": "int"
+      }
+     ],
+     "label": "vector<int>"
+    }
+   },
+   "stdout": ""
+  },
+  {
+   "event": "line",
+   "line": 10,
+   "frames": [
+    {
+     "id": 1,
+     "name": "main",
+     "line": 10,
+     "locals": [
+      {
+       "name": "a",
+       "value": {
+        "k": "ref",
+        "id": 1
+       }
+      },
+      {
+       "name": "i",
+       "value": {
+        "k": "prim",
+        "t": "int",
+        "v": "2",
+        "label": "int"
+       }
+      },
+      {
+       "name": "key",
+       "value": {
+        "k": "prim",
+        "t": "int",
+        "v": "1",
+        "label": "int"
+       }
+      },
+      {
+       "name": "j",
+       "value": {
+        "k": "prim",
+        "t": "int",
+        "v": "1",
+        "label": "int"
+       }
+      }
+     ]
+    }
+   ],
+   "heap": {
+    "1": {
+     "type": "list",
+     "items": [
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "3",
+       "label": "int"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "4",
+       "label": "int"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "1",
+       "label": "int"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "2",
+       "label": "int"
+      }
+     ],
+     "label": "vector<int>"
+    }
+   },
+   "stdout": ""
+  },
+  {
+   "event": "line",
+   "line": 11,
+   "frames": [
+    {
+     "id": 1,
+     "name": "main",
+     "line": 11,
+     "locals": [
+      {
+       "name": "a",
+       "value": {
+        "k": "ref",
+        "id": 1
+       }
+      },
+      {
+       "name": "i",
+       "value": {
+        "k": "prim",
+        "t": "int",
+        "v": "2",
+        "label": "int"
+       }
+      },
+      {
+       "name": "key",
+       "value": {
+        "k": "prim",
+        "t": "int",
+        "v": "1",
+        "label": "int"
+       }
+      },
+      {
+       "name": "j",
+       "value": {
+        "k": "prim",
+        "t": "int",
+        "v": "1",
+        "label": "int"
+       }
+      }
+     ]
+    }
+   ],
+   "heap": {
+    "1": {
+     "type": "list",
+     "items": [
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "3",
+       "label": "int"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "4",
+       "label": "int"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "4",
+       "label": "int"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "2",
+       "label": "int"
+      }
+     ],
+     "label": "vector<int>"
+    }
+   },
+   "stdout": ""
+  },
+  {
+   "event": "line",
+   "line": 9,
+   "frames": [
+    {
+     "id": 1,
+     "name": "main",
+     "line": 9,
+     "locals": [
+      {
+       "name": "a",
+       "value": {
+        "k": "ref",
+        "id": 1
+       }
+      },
+      {
+       "name": "i",
+       "value": {
+        "k": "prim",
+        "t": "int",
+        "v": "2",
+        "label": "int"
+       }
+      },
+      {
+       "name": "key",
+       "value": {
+        "k": "prim",
+        "t": "int",
+        "v": "1",
+        "label": "int"
+       }
+      },
+      {
+       "name": "j",
+       "value": {
+        "k": "prim",
+        "t": "int",
+        "v": "0",
+        "label": "int"
+       }
+      }
+     ]
+    }
+   ],
+   "heap": {
+    "1": {
+     "type": "list",
+     "items": [
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "3",
+       "label": "int"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "4",
+       "label": "int"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "4",
+       "label": "int"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "2",
+       "label": "int"
+      }
+     ],
+     "label": "vector<int>"
+    }
+   },
+   "stdout": ""
+  },
+  {
+   "event": "line",
+   "line": 10,
+   "frames": [
+    {
+     "id": 1,
+     "name": "main",
+     "line": 10,
+     "locals": [
+      {
+       "name": "a",
+       "value": {
+        "k": "ref",
+        "id": 1
+       }
+      },
+      {
+       "name": "i",
+       "value": {
+        "k": "prim",
+        "t": "int",
+        "v": "2",
+        "label": "int"
+       }
+      },
+      {
+       "name": "key",
+       "value": {
+        "k": "prim",
+        "t": "int",
+        "v": "1",
+        "label": "int"
+       }
+      },
+      {
+       "name": "j",
+       "value": {
+        "k": "prim",
+        "t": "int",
+        "v": "0",
+        "label": "int"
+       }
+      }
+     ]
+    }
+   ],
+   "heap": {
+    "1": {
+     "type": "list",
+     "items": [
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "3",
+       "label": "int"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "4",
+       "label": "int"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "4",
+       "label": "int"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "2",
+       "label": "int"
+      }
+     ],
+     "label": "vector<int>"
+    }
+   },
+   "stdout": ""
+  },
+  {
+   "event": "line",
+   "line": 11,
+   "frames": [
+    {
+     "id": 1,
+     "name": "main",
+     "line": 11,
+     "locals": [
+      {
+       "name": "a",
+       "value": {
+        "k": "ref",
+        "id": 1
+       }
+      },
+      {
+       "name": "i",
+       "value": {
+        "k": "prim",
+        "t": "int",
+        "v": "2",
+        "label": "int"
+       }
+      },
+      {
+       "name": "key",
+       "value": {
+        "k": "prim",
+        "t": "int",
+        "v": "1",
+        "label": "int"
+       }
+      },
+      {
+       "name": "j",
+       "value": {
+        "k": "prim",
+        "t": "int",
+        "v": "0",
+        "label": "int"
+       }
+      }
+     ]
+    }
+   ],
+   "heap": {
+    "1": {
+     "type": "list",
+     "items": [
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "3",
+       "label": "int"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "3",
+       "label": "int"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "4",
+       "label": "int"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "2",
+       "label": "int"
+      }
+     ],
+     "label": "vector<int>"
+    }
+   },
+   "stdout": ""
+  },
+  {
+   "event": "line",
+   "line": 9,
+   "frames": [
+    {
+     "id": 1,
+     "name": "main",
+     "line": 9,
+     "locals": [
+      {
+       "name": "a",
+       "value": {
+        "k": "ref",
+        "id": 1
+       }
+      },
+      {
+       "name": "i",
+       "value": {
+        "k": "prim",
+        "t": "int",
+        "v": "2",
+        "label": "int"
+       }
+      },
+      {
+       "name": "key",
+       "value": {
+        "k": "prim",
+        "t": "int",
+        "v": "1",
+        "label": "int"
+       }
+      },
+      {
+       "name": "j",
+       "value": {
+        "k": "prim",
+        "t": "int",
+        "v": "-1",
+        "label": "int"
+       }
+      }
+     ]
+    }
+   ],
+   "heap": {
+    "1": {
+     "type": "list",
+     "items": [
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "3",
+       "label": "int"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "3",
+       "label": "int"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "4",
+       "label": "int"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "2",
+       "label": "int"
+      }
+     ],
+     "label": "vector<int>"
+    }
+   },
+   "stdout": ""
+  },
+  {
+   "event": "line",
+   "line": 13,
+   "frames": [
+    {
+     "id": 1,
+     "name": "main",
+     "line": 13,
+     "locals": [
+      {
+       "name": "a",
+       "value": {
+        "k": "ref",
+        "id": 1
+       }
+      },
+      {
+       "name": "i",
+       "value": {
+        "k": "prim",
+        "t": "int",
+        "v": "2",
+        "label": "int"
+       }
+      },
+      {
+       "name": "key",
+       "value": {
+        "k": "prim",
+        "t": "int",
+        "v": "1",
+        "label": "int"
+       }
+      },
+      {
+       "name": "j",
+       "value": {
+        "k": "prim",
+        "t": "int",
+        "v": "-1",
+        "label": "int"
+       }
+      }
+     ]
+    }
+   ],
+   "heap": {
+    "1": {
+     "type": "list",
+     "items": [
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "3",
+       "label": "int"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "3",
+       "label": "int"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "4",
+       "label": "int"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "2",
+       "label": "int"
+      }
+     ],
+     "label": "vector<int>"
+    }
+   },
+   "stdout": ""
+  },
+  {
+   "event": "line",
+   "line": 6,
+   "frames": [
+    {
+     "id": 1,
+     "name": "main",
+     "line": 6,
+     "locals": [
+      {
+       "name": "a",
+       "value": {
+        "k": "ref",
+        "id": 1
+       }
+      },
+      {
+       "name": "i",
+       "value": {
+        "k": "prim",
+        "t": "int",
+        "v": "2",
+        "label": "int"
+       }
+      }
+     ]
+    }
+   ],
+   "heap": {
+    "1": {
+     "type": "list",
+     "items": [
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "1",
+       "label": "int"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "3",
+       "label": "int"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "4",
+       "label": "int"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "2",
+       "label": "int"
+      }
+     ],
+     "label": "vector<int>"
+    }
+   },
+   "stdout": ""
+  },
+  {
+   "event": "line",
+   "line": 7,
+   "frames": [
+    {
+     "id": 1,
+     "name": "main",
+     "line": 7,
+     "locals": [
+      {
+       "name": "a",
+       "value": {
+        "k": "ref",
+        "id": 1
+       }
+      },
+      {
+       "name": "i",
+       "value": {
+        "k": "prim",
+        "t": "int",
+        "v": "3",
+        "label": "int"
+       }
+      },
+      {
+       "name": "key",
+       "value": {
+        "k": "prim",
+        "t": "int",
+        "v": "1",
+        "label": "int"
+       }
+      },
+      {
+       "name": "j",
+       "value": {
+        "k": "prim",
+        "t": "int",
+        "v": "-1",
+        "label": "int"
+       }
+      }
+     ]
+    }
+   ],
+   "heap": {
+    "1": {
+     "type": "list",
+     "items": [
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "1",
+       "label": "int"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "3",
+       "label": "int"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "4",
+       "label": "int"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "2",
+       "label": "int"
+      }
+     ],
+     "label": "vector<int>"
+    }
+   },
+   "stdout": ""
+  },
+  {
+   "event": "line",
+   "line": 8,
+   "frames": [
+    {
+     "id": 1,
+     "name": "main",
+     "line": 8,
+     "locals": [
+      {
+       "name": "a",
+       "value": {
+        "k": "ref",
+        "id": 1
+       }
+      },
+      {
+       "name": "i",
+       "value": {
+        "k": "prim",
+        "t": "int",
+        "v": "3",
+        "label": "int"
+       }
+      },
+      {
+       "name": "key",
+       "value": {
+        "k": "prim",
+        "t": "int",
+        "v": "2",
+        "label": "int"
+       }
+      },
+      {
+       "name": "j",
+       "value": {
+        "k": "prim",
+        "t": "int",
+        "v": "-1",
+        "label": "int"
+       }
+      }
+     ]
+    }
+   ],
+   "heap": {
+    "1": {
+     "type": "list",
+     "items": [
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "1",
+       "label": "int"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "3",
+       "label": "int"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "4",
+       "label": "int"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "2",
+       "label": "int"
+      }
+     ],
+     "label": "vector<int>"
+    }
+   },
+   "stdout": ""
+  },
+  {
+   "event": "line",
+   "line": 9,
+   "frames": [
+    {
+     "id": 1,
+     "name": "main",
+     "line": 9,
+     "locals": [
+      {
+       "name": "a",
+       "value": {
+        "k": "ref",
+        "id": 1
+       }
+      },
+      {
+       "name": "i",
+       "value": {
+        "k": "prim",
+        "t": "int",
+        "v": "3",
+        "label": "int"
+       }
+      },
+      {
+       "name": "key",
+       "value": {
+        "k": "prim",
+        "t": "int",
+        "v": "2",
+        "label": "int"
+       }
+      },
+      {
+       "name": "j",
+       "value": {
+        "k": "prim",
+        "t": "int",
+        "v": "2",
+        "label": "int"
+       }
+      }
+     ]
+    }
+   ],
+   "heap": {
+    "1": {
+     "type": "list",
+     "items": [
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "1",
+       "label": "int"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "3",
+       "label": "int"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "4",
+       "label": "int"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "2",
+       "label": "int"
+      }
+     ],
+     "label": "vector<int>"
+    }
+   },
+   "stdout": ""
+  },
+  {
+   "event": "line",
+   "line": 10,
+   "frames": [
+    {
+     "id": 1,
+     "name": "main",
+     "line": 10,
+     "locals": [
+      {
+       "name": "a",
+       "value": {
+        "k": "ref",
+        "id": 1
+       }
+      },
+      {
+       "name": "i",
+       "value": {
+        "k": "prim",
+        "t": "int",
+        "v": "3",
+        "label": "int"
+       }
+      },
+      {
+       "name": "key",
+       "value": {
+        "k": "prim",
+        "t": "int",
+        "v": "2",
+        "label": "int"
+       }
+      },
+      {
+       "name": "j",
+       "value": {
+        "k": "prim",
+        "t": "int",
+        "v": "2",
+        "label": "int"
+       }
+      }
+     ]
+    }
+   ],
+   "heap": {
+    "1": {
+     "type": "list",
+     "items": [
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "1",
+       "label": "int"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "3",
+       "label": "int"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "4",
+       "label": "int"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "2",
+       "label": "int"
+      }
+     ],
+     "label": "vector<int>"
+    }
+   },
+   "stdout": ""
+  },
+  {
+   "event": "line",
+   "line": 11,
+   "frames": [
+    {
+     "id": 1,
+     "name": "main",
+     "line": 11,
+     "locals": [
+      {
+       "name": "a",
+       "value": {
+        "k": "ref",
+        "id": 1
+       }
+      },
+      {
+       "name": "i",
+       "value": {
+        "k": "prim",
+        "t": "int",
+        "v": "3",
+        "label": "int"
+       }
+      },
+      {
+       "name": "key",
+       "value": {
+        "k": "prim",
+        "t": "int",
+        "v": "2",
+        "label": "int"
+       }
+      },
+      {
+       "name": "j",
+       "value": {
+        "k": "prim",
+        "t": "int",
+        "v": "2",
+        "label": "int"
+       }
+      }
+     ]
+    }
+   ],
+   "heap": {
+    "1": {
+     "type": "list",
+     "items": [
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "1",
+       "label": "int"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "3",
+       "label": "int"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "4",
+       "label": "int"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "4",
+       "label": "int"
+      }
+     ],
+     "label": "vector<int>"
+    }
+   },
+   "stdout": ""
+  },
+  {
+   "event": "line",
+   "line": 9,
+   "frames": [
+    {
+     "id": 1,
+     "name": "main",
+     "line": 9,
+     "locals": [
+      {
+       "name": "a",
+       "value": {
+        "k": "ref",
+        "id": 1
+       }
+      },
+      {
+       "name": "i",
+       "value": {
+        "k": "prim",
+        "t": "int",
+        "v": "3",
+        "label": "int"
+       }
+      },
+      {
+       "name": "key",
+       "value": {
+        "k": "prim",
+        "t": "int",
+        "v": "2",
+        "label": "int"
+       }
+      },
+      {
+       "name": "j",
+       "value": {
+        "k": "prim",
+        "t": "int",
+        "v": "1",
+        "label": "int"
+       }
+      }
+     ]
+    }
+   ],
+   "heap": {
+    "1": {
+     "type": "list",
+     "items": [
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "1",
+       "label": "int"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "3",
+       "label": "int"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "4",
+       "label": "int"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "4",
+       "label": "int"
+      }
+     ],
+     "label": "vector<int>"
+    }
+   },
+   "stdout": ""
+  },
+  {
+   "event": "line",
+   "line": 10,
+   "frames": [
+    {
+     "id": 1,
+     "name": "main",
+     "line": 10,
+     "locals": [
+      {
+       "name": "a",
+       "value": {
+        "k": "ref",
+        "id": 1
+       }
+      },
+      {
+       "name": "i",
+       "value": {
+        "k": "prim",
+        "t": "int",
+        "v": "3",
+        "label": "int"
+       }
+      },
+      {
+       "name": "key",
+       "value": {
+        "k": "prim",
+        "t": "int",
+        "v": "2",
+        "label": "int"
+       }
+      },
+      {
+       "name": "j",
+       "value": {
+        "k": "prim",
+        "t": "int",
+        "v": "1",
+        "label": "int"
+       }
+      }
+     ]
+    }
+   ],
+   "heap": {
+    "1": {
+     "type": "list",
+     "items": [
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "1",
+       "label": "int"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "3",
+       "label": "int"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "4",
+       "label": "int"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "4",
+       "label": "int"
+      }
+     ],
+     "label": "vector<int>"
+    }
+   },
+   "stdout": ""
+  },
+  {
+   "event": "line",
+   "line": 11,
+   "frames": [
+    {
+     "id": 1,
+     "name": "main",
+     "line": 11,
+     "locals": [
+      {
+       "name": "a",
+       "value": {
+        "k": "ref",
+        "id": 1
+       }
+      },
+      {
+       "name": "i",
+       "value": {
+        "k": "prim",
+        "t": "int",
+        "v": "3",
+        "label": "int"
+       }
+      },
+      {
+       "name": "key",
+       "value": {
+        "k": "prim",
+        "t": "int",
+        "v": "2",
+        "label": "int"
+       }
+      },
+      {
+       "name": "j",
+       "value": {
+        "k": "prim",
+        "t": "int",
+        "v": "1",
+        "label": "int"
+       }
+      }
+     ]
+    }
+   ],
+   "heap": {
+    "1": {
+     "type": "list",
+     "items": [
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "1",
+       "label": "int"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "3",
+       "label": "int"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "3",
+       "label": "int"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "4",
+       "label": "int"
+      }
+     ],
+     "label": "vector<int>"
+    }
+   },
+   "stdout": ""
+  },
+  {
+   "event": "line",
+   "line": 9,
+   "frames": [
+    {
+     "id": 1,
+     "name": "main",
+     "line": 9,
+     "locals": [
+      {
+       "name": "a",
+       "value": {
+        "k": "ref",
+        "id": 1
+       }
+      },
+      {
+       "name": "i",
+       "value": {
+        "k": "prim",
+        "t": "int",
+        "v": "3",
+        "label": "int"
+       }
+      },
+      {
+       "name": "key",
+       "value": {
+        "k": "prim",
+        "t": "int",
+        "v": "2",
+        "label": "int"
+       }
+      },
+      {
+       "name": "j",
+       "value": {
+        "k": "prim",
+        "t": "int",
+        "v": "0",
+        "label": "int"
+       }
+      }
+     ]
+    }
+   ],
+   "heap": {
+    "1": {
+     "type": "list",
+     "items": [
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "1",
+       "label": "int"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "3",
+       "label": "int"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "3",
+       "label": "int"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "4",
+       "label": "int"
+      }
+     ],
+     "label": "vector<int>"
+    }
+   },
+   "stdout": ""
+  },
+  {
+   "event": "line",
+   "line": 13,
+   "frames": [
+    {
+     "id": 1,
+     "name": "main",
+     "line": 13,
+     "locals": [
+      {
+       "name": "a",
+       "value": {
+        "k": "ref",
+        "id": 1
+       }
+      },
+      {
+       "name": "i",
+       "value": {
+        "k": "prim",
+        "t": "int",
+        "v": "3",
+        "label": "int"
+       }
+      },
+      {
+       "name": "key",
+       "value": {
+        "k": "prim",
+        "t": "int",
+        "v": "2",
+        "label": "int"
+       }
+      },
+      {
+       "name": "j",
+       "value": {
+        "k": "prim",
+        "t": "int",
+        "v": "0",
+        "label": "int"
+       }
+      }
+     ]
+    }
+   ],
+   "heap": {
+    "1": {
+     "type": "list",
+     "items": [
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "1",
+       "label": "int"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "3",
+       "label": "int"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "3",
+       "label": "int"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "4",
+       "label": "int"
+      }
+     ],
+     "label": "vector<int>"
+    }
+   },
+   "stdout": ""
+  },
+  {
+   "event": "line",
+   "line": 6,
+   "frames": [
+    {
+     "id": 1,
+     "name": "main",
+     "line": 6,
+     "locals": [
+      {
+       "name": "a",
+       "value": {
+        "k": "ref",
+        "id": 1
+       }
+      },
+      {
+       "name": "i",
+       "value": {
+        "k": "prim",
+        "t": "int",
+        "v": "3",
+        "label": "int"
+       }
+      }
+     ]
+    }
+   ],
+   "heap": {
+    "1": {
+     "type": "list",
+     "items": [
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "1",
+       "label": "int"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "2",
+       "label": "int"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "3",
+       "label": "int"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "4",
+       "label": "int"
+      }
+     ],
+     "label": "vector<int>"
+    }
+   },
+   "stdout": ""
+  },
+  {
+   "event": "line",
+   "line": 15,
+   "frames": [
+    {
+     "id": 1,
+     "name": "main",
+     "line": 15,
+     "locals": [
+      {
+       "name": "a",
+       "value": {
+        "k": "ref",
+        "id": 1
+       }
+      }
+     ]
+    }
+   ],
+   "heap": {
+    "1": {
+     "type": "list",
+     "items": [
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "1",
+       "label": "int"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "2",
+       "label": "int"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "3",
+       "label": "int"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "4",
+       "label": "int"
+      }
+     ],
+     "label": "vector<int>"
+    }
+   },
+   "stdout": ""
+  },
+  {
+   "event": "line",
+   "line": 16,
+   "frames": [
+    {
+     "id": 1,
+     "name": "main",
+     "line": 16,
+     "locals": [
+      {
+       "name": "a",
+       "value": {
+        "k": "ref",
+        "id": 1
+       }
+      }
+     ]
+    }
+   ],
+   "heap": {
+    "1": {
+     "type": "list",
+     "items": [
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "1",
+       "label": "int"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "2",
+       "label": "int"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "3",
+       "label": "int"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "4",
+       "label": "int"
+      }
+     ],
+     "label": "vector<int>"
+    }
+   },
+   "stdout": "14\n"
+  },
+  {
+   "event": "end",
+   "line": 16,
+   "frames": [
+    {
+     "id": 1,
+     "name": "main",
+     "line": 16,
+     "locals": [
+      {
+       "name": "a",
+       "value": {
+        "k": "ref",
+        "id": 1
+       }
+      }
+     ]
+    }
+   ],
+   "heap": {
+    "1": {
+     "type": "list",
+     "items": [
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "1",
+       "label": "int"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "2",
+       "label": "int"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "3",
+       "label": "int"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "4",
+       "label": "int"
+      }
+     ],
+     "label": "vector<int>"
+    }
+   },
+   "stdout": "14\n"
+  }
+ ]
+}

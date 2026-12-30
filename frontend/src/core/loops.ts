@@ -11,6 +11,21 @@ export interface LoopState {
   values: string[];
 }
 
+/**
+ * The variable a `for` loop steps through, read from its header: `x` in
+ * Python's `for x in xs`, JS `for (const x of xs)`, Java `for (int x : xs)` and
+ * C-style `for (int i = 0; ...)`. Empty when the header has no single target.
+ */
+export function loopTarget(loop: LoopInfo, language: string): string {
+  if (loop.kind !== 'for') return '';
+  if (language === 'python') return loop.header.slice(4).split(' in ')[0];
+  const inner = loop.header.replace(/^for\s*\(/, '').replace(/\)\s*$/, '');
+  const each = /^(?:[\w$<>,\s:&*]+?\s)?\s*&?([A-Za-z_$][\w$]*)\s+(?:of|in|:)\s/.exec(inner);
+  if (each && !inner.includes(';')) return each[1];
+  const init = /^(?:[\w$<>:,\s&*]+?\s)?\s*([A-Za-z_$][\w$]*)\s*=/.exec(inner.split(';')[0] ?? '');
+  return init ? init[1] : '';
+}
+
 /** Loops that execution is currently inside, outermost first. */
 export function activeLoops(trace: Trace, index: number): LoopState[] {
   const lastLine = new Map<number, number>();
@@ -32,7 +47,7 @@ export function activeLoops(trace: Trace, index: number): LoopState[] {
       const state = states.get(key);
       if (state && previous === loop.line && step.line >= loop.bodyStart && step.line <= loop.endLine) {
         state.passes += 1;
-        const target = loop.kind === 'for' ? loop.header.slice(4).split(' in ')[0] : '';
+        const target = loopTarget(loop, trace.language);
         const variable = frame.locals.find((v) => v.name === target);
         if (variable) state.values.push(formatValue(variable.value, step.heap));
       }

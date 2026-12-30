@@ -1,0 +1,32 @@
+# The C execution sandbox for CodeFlow.
+#
+# Build from the PROJECT ROOT:
+#   docker build -f backend/Dockerfile.sandbox-c -t codeflow-sandbox-c:2 .
+#
+# gcc compiles the program (C17, debug information, no optimisation) into the
+# executable scratch area /scratch, which the backend mounts for C and C++ only;
+# gdb runs it and records it, with the same tracer as C++. Built like the C++
+# image, so most layers are shared except the compiler's.
+FROM ubuntu:24.04
+
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends gcc gdb python3 libc6-dev \
+ && rm -rf /var/lib/apt/lists/* /usr/share/doc /usr/share/man
+
+WORKDIR /sandbox
+COPY tools/tracers/lang_runner.py        /sandbox/lang_runner.py
+COPY tools/tracers/clike_structure.py    /sandbox/clike_structure.py
+COPY tools/tracers/cpp/gdb_tracer.py     /sandbox/cpp/gdb_tracer.py
+COPY tools/tracers/cpp/blocks.c          /sandbox/cpp/blocks.c
+RUN gcc -O1 -fPIC -c -o /sandbox/cpp/blocks-c.o /sandbox/cpp/blocks.c
+
+RUN chmod -R a-w /sandbox && chmod -R a+rX /sandbox
+
+USER 65534:65534
+ENV CODEFLOW_LANGUAGE=c \
+    CODEFLOW_WORKDIR=/tmp/run \
+    CODEFLOW_SCRATCH=/scratch \
+    CODEFLOW_TRACERS=/sandbox \
+    PYTHONDONTWRITEBYTECODE=1
+
+ENTRYPOINT ["python3", "-I", "-B", "/sandbox/lang_runner.py"]

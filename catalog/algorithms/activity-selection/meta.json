@@ -1,0 +1,39 @@
+{
+  "id": "activity-selection",
+  "name": "Activity selection (greedy)",
+  "category": "Greedy & Other Techniques",
+  "topics": [
+    "greedy",
+    "intervals",
+    "scheduling"
+  ],
+  "dataStructures": [
+    "array"
+  ],
+  "related": [
+    "greedy-coins"
+  ],
+  "aliases": [
+    "interval scheduling"
+  ],
+  "difficulty": "beginner",
+  "description": "Sorts activities by finishing time and keeps each one that starts after the last kept one finished.",
+  "complexity": {
+    "time": {
+      "best": "O(n log n)",
+      "average": "O(n log n)",
+      "worst": "O(n log n)"
+    },
+    "space": "O(n)"
+  },
+  "capabilities": [
+    "array"
+  ],
+  "implementations": {
+    "python": {
+      "file": "solution.py",
+      "expectedOutput": "[(1, 3), (4, 6), (6, 8)]\n",
+      "views": []
+    }
+  }
+}

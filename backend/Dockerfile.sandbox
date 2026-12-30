@@ -1,7 +1,7 @@
 # The execution sandbox for CodeFlow.
 #
 # Build from the PROJECT ROOT so both files below are in the build context:
-#   docker build -f backend/Dockerfile.sandbox -t codeflow-sandbox:1 .
+#   docker build -f backend/Dockerfile.sandbox -t codeflow-sandbox:2 .
 #
 # The image holds CPython, the recorder and the runner, and nothing else: no
 # shell utilities to reach for, no package manager, no network tools.

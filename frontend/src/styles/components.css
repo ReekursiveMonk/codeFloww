@@ -1,0 +1,152 @@
+/* Shared components. Every page uses these and nothing page-specific restates
+   them: header, menu, icon buttons, inputs, segmented choices, tabs, chips,
+   panels, notices, and the empty and loading states.
+
+   Rules that hold everywhere:
+   - one filled (near-black) button per view: its main action;
+   - a chosen option is a neutral fill, so it never competes with it;
+   - orange is the brand, focus and the current place, in small amounts;
+   - amber, teal, blue, violet and red are kept for what a program is doing. */
+
+/* ------------------------------------------------------------------ header */
+.appnav {
+  position: relative; z-index: 30; flex: none; box-sizing: border-box; height: var(--header-h);
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 24px; padding: 0 20px;
+}
+.appnav-home { display: inline-flex; justify-self: start; }
+.appnav > nav { display: flex; gap: 32px; }
+.appnav > nav a {
+  display: inline-block; padding: 6px 0; color: var(--ink); opacity: 0.72; font-size: var(--text-s); font-weight: 500; text-decoration: none; white-space: nowrap;
+  transition: transform 350ms var(--spring-snap), opacity var(--dur-fast);
+}
+.appnav > nav a[aria-current='page'] { opacity: 1; box-shadow: 0 2px 0 var(--accent); }
+@media (hover: hover) { .appnav > nav a:hover { opacity: 1; transform: translateY(-2px); }
+}
+.appnav-actions { display: flex; align-items: center; justify-self: end; gap: 8px; }
+.menu-button { min-height: 36px; padding: 0 14px 0 12px; font-size: var(--text-xs); }
+
+/* The full-screen menu. A native dialog: focus stays inside, Escape closes it. */
+.navmenu {
+  position: fixed; inset: 0; width: 100%; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0;
+  overflow: auto; overscroll-behavior: contain; background: #0a0a0a; opacity: 0;
+  transition: opacity 260ms var(--spring), display 260ms allow-discrete, overlay 260ms allow-discrete;
+}
+.navmenu[open] { display: flex; flex-direction: column; opacity: 1; }
+@starting-style { .navmenu[open] { opacity: 0; } }
+.navmenu::backdrop { background: none; }
+html:has(.navmenu[open]) { overflow: hidden; }
+.navmenu-row { width: 100%; max-width: calc(var(--page) + 2 * var(--gutter)); margin: 0 auto; padding: 14px var(--gutter); box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.navmenu nav { flex: 1; width: 100%; max-width: calc(var(--page) + 2 * var(--gutter)); margin: 0 auto; padding: 16px var(--gutter); box-sizing: border-box; display: grid; align-content: center; }
+.navmenu li a {
+  display: flex; align-items: baseline; gap: 16px; padding: 8px 0; color: rgb(255 255 255 / 0.7); font-size: clamp(1.9rem, 1.3rem + 2.6vw, 3.6rem); font-weight: 600; line-height: 1.15; letter-spacing: -0.02em; text-decoration: none;
+  transition: color 300ms; animation: menu-in 500ms var(--spring) calc(var(--i) * 45ms + 80ms) both;
+}
+.navmenu li a span { color: rgb(255 255 255 / 0.45); font-size: 1rem; font-weight: 400; letter-spacing: 0; transition: color 300ms; }
+.navmenu li a:hover, .navmenu li a[aria-current='page'] { color: #fff; }
+.navmenu li a:hover span, .navmenu li a[aria-current='page'] span { color: var(--accent-from); }
+@keyframes menu-in { from { opacity: 0; transform: translateY(16px); } }
+.navmenu-foot { border-top: 1px solid var(--line); color: var(--muted); font-size: var(--text-s); }
+.navmenu-foot a { color: var(--ink); }
+
+/* --------------------------------------------------------------- icon button */
+.tool {
+  display: inline-grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: var(--radius-pill);
+  border: 1px solid transparent; background: transparent; color: var(--muted); cursor: pointer;
+  transition: color var(--dur-fast), background-color var(--dur-fast);
+}
+.tool:hover:not(:disabled) { color: var(--ink); background: var(--hover); }
+.tool[aria-pressed='true'] { color: var(--ink); border-color: var(--line); background: var(--sunken); }
+.tool:disabled { opacity: 0.4; cursor: default; }
+
+/* ------------------------------------------------------------ text and selects */
+.input, .select, .textarea {
+  box-sizing: border-box; min-width: 0; min-height: var(--control); padding: 0 12px;
+  border: 1px solid var(--line-strong); border-radius: var(--radius-m);
+  background: var(--surface); color: var(--ink); font: var(--text-m) var(--font-ui);
+  transition: border-color var(--dur-fast);
+}
+.textarea { padding: 12px; font: 0.875rem/1.6 var(--font-code); resize: vertical; }
+.input:hover:not(:disabled), .select:hover:not(:disabled), .textarea:hover:not(:disabled) { border-color: var(--ink); }
+.input:focus-visible, .select:focus-visible, .textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 0; border-color: var(--accent); }
+.input:disabled, .select:disabled, .textarea:disabled { opacity: 0.55; }
+.input::placeholder, .textarea::placeholder { color: var(--muted); opacity: 0.85; }
+.select { cursor: pointer; }
+.searchbox { position: relative; display: flex; flex: 1; min-width: 0; }
+.searchbox .icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+.searchbox .input { flex: 1; padding-left: 42px; }
+.label { display: grid; gap: 6px; font-size: var(--text-s); font-weight: 600; color: var(--ink); }
+
+/* ------------------------------------------------------------------- choices */
+/* Two or more exclusive options side by side. */
+.segmented {
+  display: inline-flex; max-width: 100%; padding: 3px; gap: 2px; box-sizing: border-box;
+  border-radius: var(--radius-pill); background: var(--sunken);
+}
+.segmented button {
+  min-height: 32px; padding: 0 15px; border: 0; border-radius: var(--radius-pill); background: transparent;
+  color: var(--muted); font: 500 var(--text-s) var(--font-ui); white-space: nowrap; cursor: pointer;
+  transition: color var(--dur-fast), background-color var(--dur-fast);
+}
+.segmented button:hover { color: var(--ink); }
+.segmented button[aria-pressed='true'] { background: var(--raised); color: var(--ink); box-shadow: 0 0 0 1px var(--line); }
+
+/* A row of filters or suggestions. */
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip {
+  min-height: 34px; padding: 0 14px; border: 1px solid var(--line); border-radius: var(--radius-pill);
+  background: transparent; color: var(--muted); font: 500 var(--text-s) var(--font-ui); text-align: left; cursor: pointer;
+  transition: color var(--dur-fast), border-color var(--dur-fast), background-color var(--dur-fast);
+}
+.chip:hover:not(:disabled) { color: var(--ink); border-color: var(--line-strong); }
+.chip[aria-pressed='true'] { color: var(--on-action); background: var(--action); border-color: var(--action); }
+.chip:disabled { opacity: 0.5; cursor: default; }
+
+/* Tabs: one line, the chosen one underlined, the same in the header and panels. */
+.tabbar { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--line); }
+.tabbar::-webkit-scrollbar { display: none; }
+.tabbar button {
+  position: relative; flex: none; min-height: 38px; padding: 0 12px; border: 0; border-bottom: 2px solid transparent; background: none;
+  color: var(--muted); font: 500 var(--text-s) var(--font-ui); white-space: nowrap; cursor: pointer;
+  transition: color var(--dur-fast);
+}
+.tabbar button:hover { color: var(--ink); }
+.tabbar button[aria-selected='true'], .tabbar button[aria-pressed='true'] { color: var(--ink); border-bottom-color: var(--accent); }
+.tabbar button:focus-visible { outline-offset: -3px; }
+
+/* ------------------------------------------------------------------ messages */
+.notice { padding: 10px 14px; border-radius: var(--radius-m); background: var(--now-soft); font-size: var(--text-m); }
+.empty { padding: var(--space-5) var(--space-3); display: grid; gap: 8px; justify-items: center; color: var(--muted); text-align: center; }
+.empty strong { color: var(--ink); font-size: var(--text-l); }
+.empty p { max-width: 52ch; }
+
+/* -------------------------------------------------------------------- pages */
+.page { min-height: 100dvh; display: flex; flex-direction: column; color: var(--ink); }
+.page-main { width: 100%; max-width: calc(var(--page) + 2 * var(--gutter)); box-sizing: border-box; margin: 0 auto; padding: var(--space-5) var(--gutter) var(--space-6); }
+.page-head { display: grid; gap: 8px; margin-bottom: var(--space-4); }
+.page-head h1 { font-family: var(--font-display); font-size: var(--step-3); line-height: 1.1; letter-spacing: -0.02em; }
+.page-head p { max-width: 68ch; text-wrap: pretty; color: var(--muted); }
+.page-loading { padding: var(--space-6) var(--gutter); color: var(--muted); text-align: center; }
+.page-loading a { color: var(--accent); }
+
+.codeblock { min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-m); overflow: auto; }
+.codeblock ol { margin: 0; padding: 14px 16px 14px 0; counter-reset: line; width: max-content; min-width: 100%; box-sizing: border-box; font: 0.84rem/1.7 var(--font-code); }
+.codeblock li { display: block; white-space: pre; counter-increment: line; }
+.codeblock li::before { content: counter(line); display: inline-block; width: 3.4em; margin-right: 1.4em; text-align: right; color: var(--muted); opacity: 0.75; user-select: none; }
+
+.ai-answer { border-left: 3px solid var(--accent); padding: 2px 0 2px 14px; }
+.ai-answer.is-rules, .ai-answer.is-none, .ai-answer.is-catalog { border-left-color: var(--line-strong); }
+.ai-answer p { margin: 0 0 6px; white-space: pre-line; overflow-wrap: anywhere; }
+.ai-source { color: var(--muted); font-size: var(--text-xs); }
+
+@media (max-width: 1023px) {
+  .appnav { grid-template-columns: 1fr auto; gap: 12px; padding: 0 16px; }
+  .appnav > nav { display: none; }
+}
+@media (max-width: 640px) {
+  :root { --header-h: 58px; }
+  .page-main { padding-top: var(--space-3); }
+  .menu-button { padding: 0 12px; }
+  /* Beside a page's own control there is room for the menu, not for its extras:
+     the theme switch is in the menu too. */
+  .appnav:has(.appnav-actions > .segmented) :is(.appnav-home .logo-text, .appnav-actions .theme-toggle, .menu-word) { display: none; }
+}

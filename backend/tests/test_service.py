@@ -29,13 +29,20 @@ def test_health_reports_sandbox_state():
     assert "Docker is not running." in down.sandbox.detail
 
 
-def test_only_python_is_advertised_as_executable():
+def test_every_language_with_an_engine_is_advertised_as_executable():
     listed = make(FakeSandbox()).languages().languages
     executable = {l.id for l in listed if l.executable}
-    assert executable == {"python"}
+    assert executable == {"python", "javascript", "java", "c", "cpp"}
     for language in listed:
-        if not language.executable:
-            assert "cannot be run" in language.note
+        assert language.available is True
+
+
+def test_a_language_whose_image_is_missing_is_listed_as_unavailable():
+    sandbox = FakeSandbox(unavailable_languages={"java": "The sandbox image codeflow-sandbox-java:1 has not been built."})
+    listed = {l.id: l for l in make(sandbox).languages().languages}
+    assert listed["java"].available is False
+    assert "has not been built" in listed["java"].detail
+    assert listed["python"].available is True
 
 
 # ------------------------------------------------------------ refusals
@@ -46,10 +53,24 @@ def test_unknown_language_is_refused():
     assert result.trace is None
 
 
-def test_known_but_unrunnable_language_is_refused_honestly():
-    result = run(make(FakeSandbox()), language="java")
-    assert result.status is ExecutionStatus.UNSUPPORTED_LANGUAGE
-    assert "cannot be run yet" in result.message
+def test_a_language_without_its_image_is_refused_honestly_and_nothing_runs():
+    sandbox = FakeSandbox(unavailable_languages={"java": "Run: docker build -f backend/Dockerfile.sandbox-java -t codeflow-sandbox-java:1 ."})
+    result = run(make(sandbox), language="java", source="class Main {}\n")
+    assert result.status is ExecutionStatus.ENVIRONMENT_UNAVAILABLE
+    assert "Java execution environment is unavailable" in result.message
+    assert "Dockerfile.sandbox-java" in result.message
+    assert sandbox.jobs == []
+
+
+def test_each_language_gets_its_own_limits_and_messages():
+    sandbox = FakeSandbox(outcome=completed("syntax_error", error={"type": "CompileError", "message": "';' expected", "line": 3}))
+    result = run(make(sandbox), language="java", source="class Main {}\n")
+    assert result.status is ExecutionStatus.SYNTAX_ERROR
+    assert result.message == "The Java compiler could not compile your program on line 3. ';' expected"
+    assert sandbox.jobs[0].language == "java"
+    assert sandbox.jobs[0].memory_mb == 512 and sandbox.jobs[0].wall_clock_seconds == 20
+    python = FakeSandbox(outcome=completed("syntax_error", error={"type": "SyntaxError", "message": "bad", "line": 1}))
+    assert run(make(python)).message == "Python could not read your program on line 1. bad"
 
 
 def test_oversized_source_never_reaches_the_sandbox():

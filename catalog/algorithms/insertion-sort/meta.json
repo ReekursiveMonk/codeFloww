@@ -1,0 +1,64 @@
+{
+  "id": "insertion-sort",
+  "name": "Insertion sort",
+  "category": "Sorting",
+  "topics": [
+    "sorting",
+    "comparison sort",
+    "in-place",
+    "stable",
+    "online"
+  ],
+  "dataStructures": [
+    "array"
+  ],
+  "related": [
+    "shell-sort",
+    "bubble-sort"
+  ],
+  "aliases": [],
+  "difficulty": "beginner",
+  "description": "Takes each value in turn and shifts larger values in the sorted prefix one place right until the value fits.",
+  "complexity": {
+    "time": {
+      "best": "O(n)",
+      "average": "O(n²)",
+      "worst": "O(n²)"
+    },
+    "space": "O(1)"
+  },
+  "capabilities": [
+    "array"
+  ],
+  "implementations": {
+    "python": {
+      "file": "solution.py",
+      "expectedOutput": "[5, 6, 11, 12, 13]\n",
+      "views": [
+        "sorting"
+      ]
+    },
+    "javascript": {
+      "file": "solution.js",
+      "expectedOutput": "5 6 11 12 13\n",
+      "views": [
+        "sorting"
+      ]
+    },
+    "c": {
+      "file": "solution.c",
+      "expectedOutput": "1 3 5 7 \n",
+      "views": [
+        "sorting"
+      ]
+    },
+    "cpp": {
+      "file": "solution.cpp",
+      "expectedOutput": "5 6 11 12 13 \n",
+      "views": [
+        "sorting"
+      ]
+    }
+  },
+  "sample": "insertion-sort"
+}

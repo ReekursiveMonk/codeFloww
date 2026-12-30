@@ -83,13 +83,13 @@ export function SortViz({ view }: { view: SortView }) {
           <p className="sort-now">
             Compared <code>{justCompared.values[0]}</code> and <code>{justCompared.values[1]}</code>:{' '}
             <code>{justCompared.code}</code> was{' '}
-            <span className={`flow-result ${justCompared.result ? 'is-true' : 'is-false'}`}>{justCompared.result ? 'True' : 'False'}</span>
+            <span className={`flow-result ${justCompared.result ? 'is-true' : 'is-false'}`}>{justCompared.result ? view.bools[0] : view.bools[1]}</span>
             {view.afterFalse ? `, ${view.afterFalse}` : ''}.
           </p>
         ) : (
           <p className="sort-now">
             Checked <code>{justCompared.values[0]}</code>: <code>{justCompared.code}</code> was{' '}
-            <span className={`flow-result ${justCompared.result ? 'is-true' : 'is-false'}`}>{justCompared.result ? 'True' : 'False'}</span>.
+            <span className={`flow-result ${justCompared.result ? 'is-true' : 'is-false'}`}>{justCompared.result ? view.bools[0] : view.bools[1]}</span>.
           </p>
         )
       )}

@@ -27,6 +27,64 @@ ERROR_HELP: dict[str, str] = {
     "RecursionError": "The function kept calling itself without reaching a stopping case.",
 }
 
+LANGUAGE_NAMES = {"python": "Python", "javascript": "JavaScript", "java": "Java", "c": "C", "cpp": "C++"}
+
+# Help for the errors each other language reports most often. A type not listed
+# falls back to one neutral sentence; nothing here guesses at a cause.
+LANGUAGE_ERROR_HELP: dict[str, dict[str, str]] = {
+    "javascript": {
+        "TypeError": "A value was used in a way its type does not allow, such as reading a property of null or undefined, or calling something that is not a function.",
+        "ReferenceError": "A name was used that was never declared, or a `let`/`const` was used before its line ran.",
+        "RangeError": "A value was outside the allowed range. \"Maximum call stack size exceeded\" means a function kept calling itself without reaching a stopping case.",
+        "SyntaxError": "Some text could not be read as JavaScript.",
+    },
+    "java": {
+        "ArrayIndexOutOfBoundsException": "The program asked for a position that is not in the array. Positions start at 0, so the last one is the length minus 1.",
+        "IndexOutOfBoundsException": "The program asked for a position that is not in the list. Positions start at 0, so the last one is the size minus 1.",
+        "StringIndexOutOfBoundsException": "The program asked for a character position that is not in the string.",
+        "NullPointerException": "A variable that holds null was used as if it referred to an object.",
+        "ArithmeticException": "An integer was divided by zero, which has no result.",
+        "StackOverflowError": "The method kept calling itself without reaching a stopping case.",
+        "OutOfMemoryError": "The program used more memory than it is allowed.",
+        "NumberFormatException": "Text was converted to a number, but it does not look like one.",
+        "ClassCastException": "An object was treated as a type it is not.",
+    },
+    "c": {
+        "SegmentationFault": "The program read or wrote memory it does not own. A NULL or dangling pointer, or an index past the end of an array, is the usual cause.",
+        "ArithmeticError": "An integer was divided by zero, which has no result.",
+        "Abort": "The program stopped itself by calling abort(), or a failed check (assert, a damaged malloc block) stopped it.",
+    },
+    "cpp": {
+        "SegmentationFault": "The program read or wrote memory it does not own. A null or dangling pointer, or an index past the end of an array, is the usual cause.",
+        "ArithmeticError": "An integer was divided by zero, which has no result.",
+        "std::out_of_range": "`.at()` was asked for a position that is not there. Positions start at 0, so the last one is the size minus 1.",
+        "std::bad_alloc": "The program asked for more memory than it is allowed.",
+        "Abort": "The program stopped itself by calling abort().",
+    },
+}
+
+
+def language_name(trace: Trace) -> str:
+    return LANGUAGE_NAMES.get(trace.get("language", "python"), "The program")
+
+
+def error_help(trace: Trace, error_type: str) -> str:
+    language = trace.get("language", "python")
+    if language == "python":
+        return ERROR_HELP.get(error_type, "Python could not complete this line.")
+    return LANGUAGE_ERROR_HELP.get(language, {}).get(
+        error_type, f"{language_name(trace)} could not complete this line.")
+
+
+def loop_sentence(trace: Trace, header: str, entered: bool) -> str:
+    """Python's `for` takes items; so do JS for-of, Java for-each and C++ range-for.
+    A C-style `for (init; condition; update)` tests a condition instead."""
+    if trace.get("language", "python") != "python" and ";" in header:
+        return (f"The condition in `{header}` held, so a new pass of the loop began." if entered
+                else f"The condition in `{header}` no longer held, so the loop ended.")
+    return (f"`{header}` had another item, so a new pass of the loop began." if entered
+            else f"`{header}` had no items left, so the loop ended.")
+
 
 # --------------------------------------------------------------- formatting
 
@@ -42,10 +100,14 @@ def format_value(value: dict, heap: dict, seen: tuple[int, ...] = ()) -> str:
     if not obj:
         return "…"
     if value["id"] in seen:
-        return "[…]"
+        return f"{obj['className']}(…)" if obj["type"] == "object" else "[…]"
     nxt = (*seen, value["id"])
     more = ", …" if obj.get("truncated") else ""
 
+    if obj["type"] == "object":
+        body = ", ".join(f"{f['name']}={format_value(f['value'], heap, nxt)}" for f in obj["fields"])
+        tail = more if obj["fields"] else ("…" if obj.get("truncated") else "")
+        return f"{obj['className']}({body}{tail})"
     if obj["type"] == "dict":
         body = ", ".join(
             f"{format_value(k, heap, nxt)}: {format_value(v, heap, nxt)}"
@@ -76,6 +138,46 @@ def same_value(a: dict, b: dict) -> bool:
 
 def frame_label(name: str) -> str:
     return "Main program" if name == "<module>" else f"{name}()"
+
+
+def field_changes(object_id: int, previous: Step, step: Step) -> list[dict] | None:
+    """Which fields of one instance differ between two snapshots.
+
+    A field that still points at the same object is not listed even if that
+    object changed inside: that change belongs to the inner object.
+    """
+    before = previous["heap"].get(str(object_id))
+    after = step["heap"].get(str(object_id))
+    if not before or not after or before["type"] != "object" or after["type"] != "object":
+        return None
+    changes: list[dict] = []
+    old = {f["name"]: f["value"] for f in before["fields"]}
+    for f in after["fields"]:
+        was = old.get(f["name"])
+        if was is None:
+            changes.append({"field": f["name"], "before": None,
+                            "after": format_value(f["value"], step["heap"])})
+        elif not same_value(was, f["value"]):
+            changes.append({"field": f["name"], "before": format_value(was, previous["heap"]),
+                            "after": format_value(f["value"], step["heap"])})
+    now = {f["name"] for f in after["fields"]}
+    for f in before["fields"]:
+        if f["name"] not in now:
+            changes.append({"field": f["name"],
+                            "before": format_value(f["value"], previous["heap"]), "after": None})
+    return changes
+
+
+MAX_FIELD_SENTENCES = 3
+
+
+def field_sentence(name: str, change: dict) -> str:
+    where = f"`{name}.{change['field']}`"
+    if change["before"] is None:
+        return f"{where} was set to `{change['after']}`."
+    if change["after"] is None:
+        return f"{where} no longer exists."
+    return f"{where} changed from `{change['before']}` to `{change['after']}`."
 
 
 def top_frame(step: Step) -> dict:
@@ -126,15 +228,19 @@ def changes_at(trace: Trace, index: int) -> list[dict]:
 
                     def items(snapshot: Step, object_id: int = value["id"]) -> list[str]:
                         obj = snapshot["heap"].get(str(object_id))
-                        if not obj or obj["type"] == "dict":
+                        if not obj or "items" not in obj:
                             return []
                         return [format_value(i, snapshot["heap"]) for i in obj["items"]]
 
-                    changes.append({
+                    change = {
                         "kind": "mutate", "frameId": frame["id"], "name": name,
                         "objectId": value["id"], "before": before, "after": after,
                         "swapped": find_swap(items(previous), items(step)),
-                    })
+                    }
+                    fields = field_changes(value["id"], previous, step)
+                    if fields is not None:
+                        change["fields"] = fields
+                    changes.append(change)
         # A name can leave a scope (`del`, the end of an `except ... as` block).
         current_names = {v["name"] for v in frame["locals"]}
         for variable in old["locals"]:
@@ -207,19 +313,16 @@ def explain(trace: Trace, index: int) -> dict:
     if outcome and outcome["kind"] == "branch":
         test = outcome["branch"]["test"]
         is_while = outcome["branch"]["kind"] == "while"
+        name = language_name(trace)
         if outcome["result"]:
-            where = "loop" if is_while else "indented block"
-            details.append(f"The condition `{test}` was true, so Python went into the {where}.")
+            block = "indented block" if trace.get("language", "python") == "python" else "block"
+            where = "loop" if is_while else block
+            details.append(f"The condition `{test}` was true, so {name} went into the {where}.")
         else:
             where = "past the loop" if is_while else "that block"
-            details.append(f"The condition `{test}` was false, so Python skipped {where}.")
+            details.append(f"The condition `{test}` was false, so {name} skipped {where}.")
     elif outcome and outcome["kind"] == "loop":
-        header = outcome["loop"]["header"]
-        details.append(
-            f"`{header}` had another item, so a new pass of the loop began."
-            if outcome["entered"]
-            else f"`{header}` had no items left, so the loop ended."
-        )
+        details.append(loop_sentence(trace, outcome["loop"]["header"], outcome["entered"]))
 
     for change in changes_at(trace, index):
         if change["kind"] == "new":
@@ -227,9 +330,12 @@ def explain(trace: Trace, index: int) -> dict:
         elif change["kind"] == "update":
             details.append(f"`{change['name']}` changed from `{change['before']}` to `{change['after']}`.")
         elif change["kind"] == "mutate":
+            fields = change.get("fields") or []
             if change["swapped"]:
                 a, b = change["swapped"]
                 details.append(f"Positions {a} and {b} of `{change['name']}` traded places.")
+            elif fields and len(fields) <= MAX_FIELD_SENTENCES:
+                details.extend(field_sentence(change["name"], f) for f in fields)
             else:
                 details.append(
                     f"The contents of `{change['name']}` changed from "
@@ -276,10 +382,10 @@ def explain(trace: Trace, index: int) -> dict:
         error = step["error"]
         title = f"Error on line {step['line']}"
         details.append(f"`{error['type']}: {error['message']}`")
-        details.append(ERROR_HELP.get(error["type"], "Python could not complete this line."))
+        details.append(error_help(trace, error["type"]))
         last = index == len(trace["steps"]) - 1
         nxt = ("The program stopped here." if trace["status"] == "error" and last
-               else "Next, Python looks for code that handles this error.")
+               else f"Next, {language_name(trace)} looks for code that handles this error.")
     elif step["event"] == "end":
         title = "Program finished"
         nxt = "There are no more lines to run."

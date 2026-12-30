@@ -1,0 +1,49 @@
+{
+  "id": "fibonacci-memo",
+  "name": "Fibonacci (bottom-up DP)",
+  "category": "Dynamic Programming",
+  "topics": [
+    "dynamic programming",
+    "tabulation",
+    "overlapping subproblems"
+  ],
+  "dataStructures": [
+    "array"
+  ],
+  "related": [
+    "fibonacci",
+    "coin-change"
+  ],
+  "aliases": [
+    "Fibonacci tabulation"
+  ],
+  "difficulty": "beginner",
+  "description": "Fills a table from the smallest case up, so each Fibonacci number is computed once from the two already stored.",
+  "complexity": {
+    "time": {
+      "best": "O(n)",
+      "average": "O(n)",
+      "worst": "O(n)"
+    },
+    "space": "O(n)"
+  },
+  "capabilities": [
+    "array"
+  ],
+  "implementations": {
+    "python": {
+      "file": "solution.py",
+      "expectedOutput": "13\n",
+      "views": [
+        "fibonacci"
+      ]
+    },
+    "javascript": {
+      "file": "solution.js",
+      "expectedOutput": "13\n",
+      "views": [
+        "fibonacci"
+      ]
+    }
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "id": "interpolation-search",
+  "name": "Interpolation search",
+  "category": "Searching",
+  "topics": [
+    "searching",
+    "sorted array",
+    "uniform distribution"
+  ],
+  "dataStructures": [
+    "array"
+  ],
+  "related": [
+    "binary-search"
+  ],
+  "aliases": [],
+  "difficulty": "intermediate",
+  "description": "Like binary search, but guesses where the value should be from how it compares to the ends of the range, which is fast on evenly spread values.",
+  "complexity": {
+    "time": {
+      "best": "O(1)",
+      "average": "O(log log n)",
+      "worst": "O(n)"
+    },
+    "space": "O(1)"
+  },
+  "capabilities": [
+    "array"
+  ],
+  "implementations": {
+    "python": {
+      "file": "solution.py",
+      "expectedOutput": "4\n",
+      "views": []
+    }
+  }
+}

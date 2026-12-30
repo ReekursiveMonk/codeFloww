@@ -1,0 +1,43 @@
+{
+  "id": "count-set-bits",
+  "name": "Counting set bits",
+  "category": "Greedy & Other Techniques",
+  "topics": [
+    "bit manipulation",
+    "binary",
+    "Kernighan"
+  ],
+  "dataStructures": [],
+  "related": [
+    "fast-power"
+  ],
+  "aliases": [
+    "popcount",
+    "Hamming weight"
+  ],
+  "difficulty": "beginner",
+  "description": "n & (n − 1) clears the lowest 1 bit, so counting how many times that can happen counts the 1 bits.",
+  "complexity": {
+    "time": {
+      "best": "O(1)",
+      "average": "O(bits set)",
+      "worst": "O(log n)"
+    },
+    "space": "O(1)"
+  },
+  "capabilities": [
+    "general"
+  ],
+  "implementations": {
+    "python": {
+      "file": "solution.py",
+      "expectedOutput": "4\n",
+      "views": []
+    },
+    "java": {
+      "file": "Main.java",
+      "expectedOutput": "4\n",
+      "views": []
+    }
+  }
+}

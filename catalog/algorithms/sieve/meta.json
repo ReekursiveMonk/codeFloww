@@ -1,0 +1,42 @@
+{
+  "id": "sieve",
+  "name": "Sieve of Eratosthenes",
+  "category": "Greedy & Other Techniques",
+  "topics": [
+    "number theory",
+    "primes",
+    "marking"
+  ],
+  "dataStructures": [
+    "array"
+  ],
+  "related": [
+    "gcd"
+  ],
+  "aliases": [
+    "prime sieve"
+  ],
+  "difficulty": "beginner",
+  "description": "Crosses out the multiples of each prime, starting from its square; the numbers never crossed out are prime.",
+  "complexity": {
+    "time": {
+      "best": "O(n log log n)",
+      "average": "O(n log log n)",
+      "worst": "O(n log log n)"
+    },
+    "space": "O(n)"
+  },
+  "capabilities": [
+    "array",
+    "table"
+  ],
+  "implementations": {
+    "python": {
+      "file": "solution.py",
+      "expectedOutput": "[2, 3, 5, 7, 11, 13, 17, 19]\n",
+      "views": [
+        "table"
+      ]
+    }
+  }
+}

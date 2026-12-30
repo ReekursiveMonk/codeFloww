@@ -1,0 +1,41 @@
+{
+  "id": "matrix-chain",
+  "name": "Matrix chain multiplication",
+  "category": "Dynamic Programming",
+  "topics": [
+    "dynamic programming",
+    "interval DP",
+    "parenthesisation"
+  ],
+  "dataStructures": [
+    "2D table"
+  ],
+  "related": [
+    "knapsack-01"
+  ],
+  "aliases": [
+    "matrix chain order"
+  ],
+  "difficulty": "advanced",
+  "description": "cost[i][j] is the fewest scalar multiplications to multiply matrices i to j, found by trying every split point between them.",
+  "complexity": {
+    "time": {
+      "best": "O(n³)",
+      "average": "O(n³)",
+      "worst": "O(n³)"
+    },
+    "space": "O(n²)"
+  },
+  "capabilities": [
+    "table"
+  ],
+  "implementations": {
+    "python": {
+      "file": "solution.py",
+      "expectedOutput": "4500\n",
+      "views": [
+        "table"
+      ]
+    }
+  }
+}

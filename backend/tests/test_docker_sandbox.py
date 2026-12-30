@@ -126,7 +126,7 @@ def test_container_is_locked_down():
         assert flag in joined, f"missing {flag}"
     assert "--ulimit nofile=64:64" in joined
     assert "/tmp:rw,noexec,nosuid,nodev,size=16m" in joined
-    assert command[-1] == "codeflow-sandbox:1", "the image must be the final argument"
+    assert command[-1] == "codeflow-sandbox:2", "the image must be the final argument"
     assert "--privileged" not in joined
     assert "-v" not in command and "--volume" not in command, "no host path may be mounted"
 
@@ -267,3 +267,64 @@ def test_docker_output_is_decoded_as_utf8():
     DockerSandbox(Settings(limits=Limits()), run_command=fake, probe_ttl_seconds=0).run(JOB)
     for verb, kwargs in captured.items():
         assert kwargs.get("encoding") == "utf-8", f"docker {verb} is not decoded as UTF-8"
+
+
+# ------------------------------------------------------- other languages
+
+def _command_for(language: str) -> list[str]:
+    fake = FakeDocker(result=ok_run({"result": "ok"}))
+    sandbox(fake).run(Job(**{**JOB.__dict__, "language": language}))
+    return fake.commands("run")[0]
+
+
+def test_each_language_runs_in_its_own_image_with_the_same_lockdown():
+    images = {}
+    for language in ("python", "javascript", "java", "c", "cpp"):
+        command = _command_for(language)
+        joined = " ".join(command)
+        for flag in ["--network none", "--read-only", "--cap-drop ALL",
+                     "--security-opt no-new-privileges", "--user 65534:65534", "--rm",
+                     "/tmp:rw,noexec,nosuid,nodev,size=16m"]:
+            assert flag in joined, f"{language}: missing {flag}"
+        assert "--privileged" not in joined and "-v" not in command and "--volume" not in command
+        assert "--mount" not in command, f"{language}: no host path may be mounted"
+        images[language] = command[-1]
+    assert images == {"python": "codeflow-sandbox:2", "javascript": "codeflow-sandbox-javascript:1",
+                      "java": "codeflow-sandbox-java:1", "c": "codeflow-sandbox-c:2", "cpp": "codeflow-sandbox-cpp:3"}
+
+
+def test_only_c_and_cpp_get_an_executable_scratch_area():
+    for language in ("python", "javascript", "java"):
+        joined = " ".join(_command_for(language))
+        assert "exec," not in joined.replace("noexec,", ""), f"{language} must have no executable tmpfs"
+        assert "/scratch" not in joined
+    for language in ("c", "cpp"):
+        native = _command_for(language)
+        mounts = [native[i + 1] for i, arg in enumerate(native) if arg == "--tmpfs"]
+        assert mounts == ["/tmp:rw,noexec,nosuid,nodev,size=16m", "/scratch:rw,exec,nosuid,nodev,size=16m"]
+
+
+def test_missing_language_image_names_its_own_dockerfile():
+    box = sandbox(FakeDocker(image_present=False))
+    result = box.language_availability("java")
+    assert not result.available
+    assert "docker build -f backend/Dockerfile.sandbox-java -t codeflow-sandbox-java:1 ." in result.detail
+    outcome = box.run(Job(**{**JOB.__dict__, "language": "cpp"}))
+    assert outcome.kind == "unavailable" and "Dockerfile.sandbox-cpp" in outcome.detail
+
+
+def test_availability_is_cached_per_language():
+    fake = FakeDocker()
+    box = DockerSandbox(Settings(limits=Limits()), run_command=fake, probe_ttl_seconds=60)
+    box.language_availability("java")
+    box.language_availability("java")
+    box.language_availability("cpp")
+    images = [c[-1] for c in fake.commands("image")]
+    assert images == ["codeflow-sandbox-java:1", "codeflow-sandbox-cpp:3"]
+
+
+def test_a_language_run_without_its_limits_is_discarded_with_its_build_command():
+    fake = FakeDocker(result=ok_run({"result": "ok", "limitsApplied": ["cpu"]}, guarded=False))
+    outcome = sandbox(fake).run(Job(**{**JOB.__dict__, "language": "javascript"}))
+    assert outcome.kind == "sandbox_error"
+    assert "Dockerfile.sandbox-javascript" in outcome.detail

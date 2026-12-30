@@ -8,15 +8,38 @@
  */
 export const TRACE_VERSION = 1;
 
+/**
+ * Stage 6.0 additions, all optional or new members of a union, so every trace
+ * recorded before them is still a valid version 1 trace and means the same:
+ * - `language` may name the other languages CodeFlow plans to run. A language is
+ *   only executable once its adapter passes its tests; see backend/app/languages.py.
+ * - `label` keeps a value's or a list's type as the source language names it
+ *   (`double`, `int[]`, `std::vector<int>`). Python traces never set it.
+ * - `object` holds the fields of an instance of a class the program defined.
+ */
+export type TraceLanguage = 'python' | 'javascript' | 'java' | 'c' | 'cpp';
+
 export type Value =
-  | { k: 'prim'; t: 'int' | 'float' | 'str' | 'bool' | 'NoneType'; v: string }
+  | { k: 'prim'; t: 'int' | 'float' | 'str' | 'bool' | 'NoneType'; v: string; label?: string }
   | { k: 'ref'; id: number }
   | { k: 'func'; name: string }
   | { k: 'other'; t: string; v: string };
 
+export interface Field {
+  name: string;
+  value: Value;
+}
+
 export type HeapObject =
-  | { type: 'list' | 'tuple' | 'set'; items: Value[]; truncated?: boolean }
-  | { type: 'dict'; entries: [Value, Value][]; truncated?: boolean };
+  | { type: 'list' | 'tuple' | 'set'; items: Value[]; truncated?: boolean; label?: string }
+  | { type: 'dict'; entries: [Value, Value][]; truncated?: boolean; label?: string }
+  /**
+   * An instance of a class the program itself defined. Fields are read without
+   * running any of the program's code (no properties, getters or repr), and are
+   * capped like a list's items. Anything that cannot be read that way is an
+   * `other` value naming its class instead.
+   */
+  | { type: 'object'; className: string; fields: Field[]; truncated?: boolean };
 
 export interface Variable {
   name: string;
@@ -26,7 +49,7 @@ export interface Variable {
 export interface Frame {
   /** Unique per function invocation, so two recursive calls never share an id. */
   id: number;
-  /** "<module>" for top-level code. */
+  /** "<module>" for top-level Python code; other languages use the real entry function's name. */
   name: string;
   line: number;
   locals: Variable[];
@@ -96,7 +119,7 @@ export interface Structure {
 
 export interface Trace {
   version: typeof TRACE_VERSION;
-  language: 'python';
+  language: TraceLanguage;
   runtime: string;
   source: string;
   status: 'completed' | 'error' | 'truncated';

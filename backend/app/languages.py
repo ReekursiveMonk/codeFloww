@@ -21,9 +21,14 @@ class Language:
 
 LANGUAGES: tuple[Language, ...] = (
     Language("python", "Python", True, "Executed with CPython inside a sandboxed container."),
-    Language("javascript", "JavaScript", False, "No execution engine yet. You can write code, but it cannot be run."),
-    Language("java", "Java", False, "No execution engine yet. You can write code, but it cannot be run."),
-    Language("cpp", "C++", False, "No execution engine yet. You can write code, but it cannot be run."),
+    Language("javascript", "JavaScript", True,
+             "Executed with Node.js inside its own sandboxed container, recorded through the V8 inspector."),
+    Language("java", "Java", True,
+             "Compiled with javac and executed on the JVM inside its own sandboxed container, recorded through JDI."),
+    Language("c", "C", True,
+             "Compiled with gcc (C17) and executed inside its own sandboxed container, recorded with gdb."),
+    Language("cpp", "C++", True,
+             "Compiled with g++ (C++17) and executed inside its own sandboxed container, recorded with gdb."),
 )
 
 BY_ID = {language.id: language for language in LANGUAGES}

@@ -1,0 +1,44 @@
+{
+  "id": "hash-table",
+  "name": "Hash table with chaining",
+  "category": "Greedy & Other Techniques",
+  "topics": [
+    "hashing",
+    "collisions",
+    "buckets",
+    "lookup"
+  ],
+  "dataStructures": [
+    "hash table",
+    "array",
+    "list"
+  ],
+  "related": [
+    "two-sum-hash",
+    "trie"
+  ],
+  "aliases": [
+    "hash map",
+    "separate chaining"
+  ],
+  "difficulty": "beginner",
+  "description": "Turns a key into a bucket number with a hash function and keeps the colliding keys of a bucket in a small list.",
+  "complexity": {
+    "time": {
+      "best": "O(1)",
+      "average": "O(1)",
+      "worst": "O(n)"
+    },
+    "space": "O(n)"
+  },
+  "capabilities": [
+    "array"
+  ],
+  "implementations": {
+    "python": {
+      "file": "solution.py",
+      "expectedOutput": "4 5 None\n",
+      "views": []
+    }
+  }
+}

@@ -107,8 +107,8 @@ export function arrayViews(trace: Trace, index: number, hints: ViewHints = {}): 
     }
 
     const before = previous?.heap[String(objectId)];
-    const previousLength = before && before.type !== 'dict' ? before.items.length : null;
-    const changed = before && before.type !== 'dict'
+    const previousLength = before && 'items' in before ? before.items.length : null;
+    const changed = before && 'items' in before
       ? cells.map((_, i) => i).filter((i) => !before.items[i] || formatValue(before.items[i], previous.heap) !== cells[i])
       : [];
     const mutation = changes.find((c) => c.kind === 'mutate' && c.objectId === objectId);

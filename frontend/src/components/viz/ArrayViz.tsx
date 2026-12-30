@@ -24,7 +24,9 @@ export const ArrayViz = memo(function ArrayViz({ view, style, stepKey, sort }: P
       const body = li.firstElementChild as HTMLElement | null;
       if (from === undefined || !body) continue;
       const source = cells[Number(from)] as HTMLElement | undefined;
-      if (source) body.style.setProperty('--glide-dx', `${source.offsetLeft - li.offsetLeft}px`);
+      if (!source) continue;
+      body.style.setProperty('--glide-dx', `${source.offsetLeft - li.offsetLeft}px`);
+      body.style.setProperty('--glide-dy', `${source.offsetTop - li.offsetTop}px`); // a long list wraps onto rows
     }
   }, [stepKey]);
   const bars = style === 'bars' && view.numeric !== null && view.numeric.every((n) => n >= 0);

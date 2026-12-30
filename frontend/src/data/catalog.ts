@@ -14,6 +14,7 @@ export const SAMPLES: Sample[] = [
   { id: 'sum-list', title: 'Add up a list', concept: 'Loops', arrayStyle: 'boxes', summary: 'Watch a running total grow, one item per pass.' },
   { id: 'find-largest', title: 'Find the largest value', concept: 'Loops', arrayStyle: 'boxes', summary: 'See when an if statement lets a line run.' },
   { id: 'countdown', title: 'Countdown', concept: 'Loops', arrayStyle: 'boxes', summary: 'Follow a while loop until its condition fails.' },
+  { id: 'fibonacci-loop', title: 'Fibonacci sequence (loop)', concept: 'Loops', arrayStyle: 'boxes', summary: 'Each new number is the sum of the two before it.' },
   { id: 'linear-search', title: 'Linear search', concept: 'Searching', arrayStyle: 'boxes', summary: 'Check one position at a time.', hints: { search: { target: 'target', list: 'numbers' } } },
   { id: 'binary-search', title: 'Binary search', concept: 'Searching', arrayStyle: 'boxes', summary: 'Halve the search area with every check.', hints: { pointers: ['low', 'mid', 'high'], range: ['low', 'high'], search: { target: 'target', list: 'numbers' } } },
   { id: 'bubble-sort', title: 'Bubble sort', concept: 'Sorting', arrayStyle: 'bars', summary: 'Neighbours swap until large values reach the end.', hints: { sorting: true, afterFalse: 'so they stay where they are' } },

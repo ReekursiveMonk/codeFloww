@@ -3,6 +3,10 @@ import type { RunState } from '../../hooks/useExecution';
 
 type Tone = 'good' | 'warn' | 'error';
 
+const STDIN_HOW: Record<string, string> = {
+  python: 'input()', javascript: "require('fs').readFileSync(0)", java: 'Scanner(System.in)', c: 'scanf()', cpp: 'std::cin',
+};
+
 // A crash is not a failure of the tool: the trace is still there and stepping
 // through it is the point, so it is a warning rather than an error.
 const TONES: Record<ExecutionStatus, Tone> = {
@@ -29,6 +33,12 @@ interface Props {
   state: RunState;
   stdin: string;
   showRestore: boolean;
+  restoreLabel?: string;
+  /** The program's input is edited elsewhere (the Input panel). */
+  hideStdin?: boolean;
+  /** The run button is elsewhere (the editor's toolbar). */
+  hideRun?: boolean;
+  language?: string;
   onStdin(value: string): void;
   onRun(): void;
   onRestore(): void;
@@ -43,7 +53,10 @@ export function RunPanel(props: Props) {
   return (
     <div className="runpanel" data-backend={String(backendReachable)} data-run={state.phase}>
       <div className="runpanel-controls">
-        <button
+        {props.stale && !running && state.phase === 'idle' && (
+          <span className="runpanel-hint">You changed the code. Run it to see this version.</span>
+        )}
+        {!props.hideRun && <button
           type="button"
           className="button button-primary"
           onClick={props.onRun}
@@ -51,24 +64,21 @@ export function RunPanel(props: Props) {
           aria-busy={running}
         >
           {running ? 'Running…' : 'Visualize'}
-        </button>
+        </button>}
         {props.showRestore && (
           <button type="button" className="button" onClick={props.onRestore}>
-            Back to the example
+            {props.restoreLabel ?? 'Back to the example'}
           </button>
-        )}
-        {props.stale && !running && state.phase === 'idle' && (
-          <span className="runpanel-hint">You changed the code. Run it to see this version.</span>
         )}
       </div>
 
-      {languageExecutable && (
+      {languageExecutable && !props.hideStdin && (
         <details className="stdin">
           <summary>
             Input for the program{props.stdin ? ' · set' : ''}
           </summary>
           <label>
-            <span>Anything the program reads with <code>input()</code>, one value per line.</span>
+            <span>Anything the program reads with <code>{STDIN_HOW[props.language ?? 'python'] ?? 'standard input'}</code>, one value per line.</span>
             <textarea
               value={props.stdin}
               onChange={(event) => props.onStdin(event.target.value)}

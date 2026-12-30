@@ -1,0 +1,58 @@
+{
+  "id": "factorial",
+  "name": "Factorial (recursive)",
+  "category": "Recursion & Backtracking",
+  "topics": [
+    "recursion",
+    "base case",
+    "call stack"
+  ],
+  "dataStructures": [],
+  "related": [
+    "fibonacci"
+  ],
+  "aliases": [
+    "n!"
+  ],
+  "difficulty": "beginner",
+  "description": "n! is n times (n − 1)!, with 0! = 1 as the stopping case, so each call waits on a smaller call.",
+  "complexity": {
+    "time": {
+      "best": "O(n)",
+      "average": "O(n)",
+      "worst": "O(n)"
+    },
+    "space": "O(n)"
+  },
+  "capabilities": [
+    "call-stack"
+  ],
+  "implementations": {
+    "python": {
+      "file": "solution.py",
+      "expectedOutput": "120\n",
+      "views": []
+    },
+    "javascript": {
+      "file": "solution.js",
+      "expectedOutput": "120\n",
+      "views": []
+    },
+    "java": {
+      "file": "Main.java",
+      "expectedOutput": "120\n",
+      "views": []
+    },
+    "c": {
+      "file": "solution.c",
+      "expectedOutput": "120\n",
+      "views": []
+    },
+    "cpp": {
+      "file": "solution.cpp",
+      "expectedOutput": "120\n",
+      "views": []
+    }
+  },
+  "sample": "factorial"
+}

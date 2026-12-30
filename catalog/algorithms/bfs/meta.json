@@ -1,0 +1,75 @@
+{
+  "id": "bfs",
+  "name": "Breadth-first search",
+  "category": "Graphs",
+  "topics": [
+    "graph traversal",
+    "shortest path in unweighted graph",
+    "queue",
+    "level order"
+  ],
+  "dataStructures": [
+    "graph",
+    "queue",
+    "adjacency list"
+  ],
+  "related": [
+    "dfs",
+    "dijkstra",
+    "level-order-traversal"
+  ],
+  "aliases": [
+    "BFS"
+  ],
+  "difficulty": "beginner",
+  "description": "Visits a graph level by level from a start node, using a queue, so nodes are reached in order of how many edges away they are.",
+  "complexity": {
+    "time": {
+      "best": "O(V + E)",
+      "average": "O(V + E)",
+      "worst": "O(V + E)"
+    },
+    "space": "O(V)"
+  },
+  "capabilities": [
+    "graph"
+  ],
+  "implementations": {
+    "python": {
+      "file": "solution.py",
+      "expectedOutput": "['A', 'B', 'C', 'D', 'E', 'F']\n",
+      "views": [
+        "graph"
+      ]
+    },
+    "javascript": {
+      "file": "solution.js",
+      "expectedOutput": "A B C D E F\n",
+      "views": [
+        "graph"
+      ]
+    },
+    "java": {
+      "file": "Main.java",
+      "expectedOutput": "[0, 1, 2, 3]\n",
+      "views": [
+        "graph"
+      ]
+    },
+    "c": {
+      "file": "solution.c",
+      "expectedOutput": "0 1 2 3 4 \n",
+      "views": [
+        "table"
+      ]
+    },
+    "cpp": {
+      "file": "solution.cpp",
+      "expectedOutput": "0 1 2 3 \n",
+      "views": [
+        "graph",
+        "table"
+      ]
+    }
+  }
+}

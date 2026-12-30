@@ -1,6 +1,6 @@
 import type { Trace } from '../../../shared/trace';
 import { changesAt, lineThatRan, topFrame } from './diff';
-import { formatValue } from './format';
+import { boolText, formatValue } from './format';
 import { sourceLine } from './explain';
 import { outcomeAt } from './outcome';
 
@@ -48,9 +48,9 @@ function questionAt(trace: Trace, index: number): Question | null {
   const outcome = outcomeAt(trace, index + 1);
   if (outcome?.kind === 'branch') {
     return {
-      index, kind: 'condition', answer: outcome.result ? 'True' : 'False',
+      index, kind: 'condition', answer: boolText(trace.language, outcome.result),
       prompt: `Is the condition \`${outcome.branch.test}\` true right now?`,
-      options: ['True', 'False'],
+      options: [boolText(trace.language, true), boolText(trace.language, false)],
     };
   }
 

@@ -85,13 +85,21 @@ class ExecutionService:
             limits=self._limit_summary(),
         )
 
+    def _availability(self, language: str):
+        """Whether this language's execution environment is usable right now."""
+        probe = getattr(self._sandbox, "language_availability", None)
+        return probe(language) if probe else self._sandbox.availability()
+
     def languages(self) -> LanguagesResponse:
-        return LanguagesResponse(
-            languages=[
-                LanguageInfo(id=l.id, name=l.name, executable=l.executable, note=l.note)
-                for l in languages.LANGUAGES
-            ]
-        )
+        listed = []
+        for l in languages.LANGUAGES:
+            ready = self._availability(l.id) if l.executable else None
+            listed.append(LanguageInfo(
+                id=l.id, name=l.name, executable=l.executable, note=l.note,
+                available=ready.available if ready else None,
+                detail=ready.detail if ready else None,
+            ))
+        return LanguagesResponse(languages=listed)
 
     def _limit_summary(self) -> dict[str, int]:
         limits = self._settings.limits
@@ -166,14 +174,18 @@ class ExecutionService:
                 ExecutionStatus.INVALID_REQUEST, "There is no code to run."
             )
 
-        availability = self._sandbox.availability()
+        availability = self._availability(language.id)
         if not availability.available:
             return self._refuse(
                 ExecutionStatus.ENVIRONMENT_UNAVAILABLE,
+                f"The {language.name} execution environment is unavailable, so no code can be run. "
+                + availability.detail
+                if language.id != "python" else
                 "The execution environment is unavailable, so no code can be run. "
                 + availability.detail,
             )
 
+        limits = self._settings.limits_for(language.id)
         job = Job(
             language=language.id,
             source=request.source,
@@ -200,12 +212,12 @@ class ExecutionService:
             )
         duration_ms = outcome.duration_ms or int((time.monotonic() - started) * 1000)
 
-        return self._from_outcome(outcome, duration_ms)
+        return self._from_outcome(outcome, duration_ms, language.id)
 
     # --------------------------------------------------------------- mapping
 
-    def _from_outcome(self, outcome: Any, duration_ms: int) -> ExecuteResponse:
-        limits = self._settings.limits
+    def _from_outcome(self, outcome: Any, duration_ms: int, language: str = "python") -> ExecuteResponse:
+        limits = self._settings.limits_for(language)
 
         if outcome.kind == "unavailable":
             return self._refuse(
@@ -273,7 +285,7 @@ class ExecutionService:
 
         return ExecuteResponse(
             status=status,
-            message=self._message_for(status, payload, error),
+            message=self._message_for(status, payload, error, language),
             trace=trace,
             stdout=stdout,
             error=error,
@@ -294,9 +306,10 @@ class ExecutionService:
         )
 
     def _message_for(
-        self, status: ExecutionStatus, payload: dict[str, Any], error: ErrorInfo | None
+        self, status: ExecutionStatus, payload: dict[str, Any], error: ErrorInfo | None,
+        language: str = "python",
     ) -> str:
-        limits = self._settings.limits
+        limits = self._settings.limits_for(language)
         steps = payload.get("steps")
         where = f" on line {error.line}" if error and error.line else ""
 
@@ -304,7 +317,14 @@ class ExecutionService:
             return "Your program ran to the end."
         if status is ExecutionStatus.SYNTAX_ERROR:
             detail = f" {error.message}" if error and error.message else ""
-            return f"Python could not read your program{where}.{detail}"
+            reader = {
+                "python": "Python could not read your program",
+                "javascript": "JavaScript could not read your program",
+                "java": "The Java compiler could not compile your program",
+                "c": "The C compiler could not compile your program",
+                "cpp": "The C++ compiler could not compile your program",
+            }.get(language, "Your program could not be read")
+            return f"{reader}{where}.{detail}"
         if status is ExecutionStatus.RUNTIME_ERROR:
             name = error.type if error else "An error"
             return f"Your program stopped{where} with {name}. Step through it to see why."

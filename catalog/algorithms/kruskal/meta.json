@@ -1,0 +1,42 @@
+{
+  "id": "kruskal",
+  "name": "Kruskal's minimum spanning tree",
+  "category": "Graphs",
+  "topics": [
+    "minimum spanning tree",
+    "greedy",
+    "union-find",
+    "disjoint set"
+  ],
+  "dataStructures": [
+    "graph",
+    "edge list",
+    "disjoint set"
+  ],
+  "related": [
+    "prim"
+  ],
+  "aliases": [
+    "Kruskal"
+  ],
+  "difficulty": "intermediate",
+  "description": "Takes edges from cheapest to dearest and keeps each one that joins two separate groups, tracked with a union-find structure.",
+  "complexity": {
+    "time": {
+      "best": "O(E log E)",
+      "average": "O(E log E)",
+      "worst": "O(E log E)"
+    },
+    "space": "O(V)"
+  },
+  "capabilities": [
+    "table"
+  ],
+  "implementations": {
+    "python": {
+      "file": "solution.py",
+      "expectedOutput": "[('B', 'C', 1), ('A', 'B', 2), ('B', 'D', 4)]\n",
+      "views": []
+    }
+  }
+}

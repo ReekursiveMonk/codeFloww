@@ -40,6 +40,10 @@ export interface BackendLanguage {
   name: string;
   executable: boolean;
   note: string;
+  /** Whether its sandbox image is built and Docker is running; null if it cannot run at all. */
+  available?: boolean | null;
+  /** What to do when it is not available. */
+  detail?: string | null;
 }
 
 export interface Health {
@@ -58,7 +62,7 @@ export type Outcome<T> = { ok: true; value: T } | { ok: false; failure: Failure 
 
 const REQUEST_TIMEOUT_MS = 30_000;
 
-async function call<T>(path: string, init?: RequestInit): Promise<Outcome<T>> {
+export async function call<T>(path: string, init?: RequestInit): Promise<Outcome<T>> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
   // A Content-Type header on a body-less GET means nothing and would turn a

@@ -1,0 +1,43 @@
+{
+  "id": "prim",
+  "name": "Prim's minimum spanning tree",
+  "category": "Graphs",
+  "topics": [
+    "minimum spanning tree",
+    "greedy",
+    "weighted graph"
+  ],
+  "dataStructures": [
+    "graph",
+    "priority queue"
+  ],
+  "related": [
+    "kruskal",
+    "dijkstra"
+  ],
+  "aliases": [
+    "Prim"
+  ],
+  "difficulty": "intermediate",
+  "description": "Grows a tree from one node, always adding the cheapest edge that reaches a node not yet in the tree.",
+  "complexity": {
+    "time": {
+      "best": "O(E log V)",
+      "average": "O(E log V)",
+      "worst": "O(E log V)"
+    },
+    "space": "O(V)"
+  },
+  "capabilities": [
+    "graph"
+  ],
+  "implementations": {
+    "python": {
+      "file": "solution.py",
+      "expectedOutput": "['A', 'B', 'C', 'D'] 7\n",
+      "views": [
+        "graph"
+      ]
+    }
+  }
+}

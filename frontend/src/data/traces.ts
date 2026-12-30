@@ -1,6 +1,7 @@
 import sumList from './traces/sum-list.json';
 import findLargest from './traces/find-largest.json';
 import countdown from './traces/countdown.json';
+import fibonacciLoop from './traces/fibonacci-loop.json';
 import linearSearch from './traces/linear-search.json';
 import binarySearch from './traces/binary-search.json';
 import bubbleSort from './traces/bubble-sort.json';
@@ -18,6 +19,7 @@ const recorded: Record<string, unknown> = {
   'sum-list': sumList,
   'find-largest': findLargest,
   'countdown': countdown,
+  'fibonacci-loop': fibonacciLoop,
   'linear-search': linearSearch,
   'binary-search': binarySearch,
   'bubble-sort': bubbleSort,

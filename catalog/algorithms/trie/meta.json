@@ -1,0 +1,40 @@
+{
+  "id": "trie",
+  "name": "Trie (prefix tree)",
+  "category": "Trees",
+  "topics": [
+    "prefix tree",
+    "strings",
+    "autocomplete"
+  ],
+  "dataStructures": [
+    "trie",
+    "dictionary"
+  ],
+  "related": [
+    "hash-table"
+  ],
+  "aliases": [
+    "prefix tree"
+  ],
+  "difficulty": "intermediate",
+  "description": "Stores words letter by letter in a tree of dictionaries, so words that share a beginning share a path.",
+  "complexity": {
+    "time": {
+      "best": "O(m)",
+      "average": "O(m)",
+      "worst": "O(m)"
+    },
+    "space": "O(total characters)"
+  },
+  "capabilities": [
+    "general"
+  ],
+  "implementations": {
+    "python": {
+      "file": "solution.py",
+      "expectedOutput": "True False\n",
+      "views": []
+    }
+  }
+}

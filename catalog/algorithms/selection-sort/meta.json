@@ -1,0 +1,55 @@
+{
+  "id": "selection-sort",
+  "name": "Selection sort",
+  "category": "Sorting",
+  "topics": [
+    "sorting",
+    "comparison sort",
+    "in-place"
+  ],
+  "dataStructures": [
+    "array"
+  ],
+  "related": [
+    "bubble-sort",
+    "heap-sort"
+  ],
+  "aliases": [],
+  "difficulty": "beginner",
+  "description": "Finds the smallest value in the unsorted part and swaps it to the front of that part, growing a sorted prefix one value at a time.",
+  "complexity": {
+    "time": {
+      "best": "O(n²)",
+      "average": "O(n²)",
+      "worst": "O(n²)"
+    },
+    "space": "O(1)"
+  },
+  "capabilities": [
+    "array"
+  ],
+  "implementations": {
+    "python": {
+      "file": "solution.py",
+      "expectedOutput": "[10, 13, 14, 29, 37]\n",
+      "views": [
+        "sorting"
+      ]
+    },
+    "java": {
+      "file": "Main.java",
+      "expectedOutput": "[10, 13, 14, 29, 37]\n",
+      "views": [
+        "sorting"
+      ]
+    },
+    "c": {
+      "file": "solution.c",
+      "expectedOutput": "10 13 14 29 37 \n",
+      "views": [
+        "sorting"
+      ]
+    }
+  },
+  "sample": "selection-sort"
+}

@@ -1,0 +1,48 @@
+{
+  "id": "gcd",
+  "name": "Euclid's greatest common divisor",
+  "category": "Greedy & Other Techniques",
+  "topics": [
+    "number theory",
+    "recursion",
+    "remainder"
+  ],
+  "dataStructures": [],
+  "related": [
+    "fast-power"
+  ],
+  "aliases": [
+    "GCD",
+    "Euclidean algorithm"
+  ],
+  "difficulty": "beginner",
+  "description": "The greatest common divisor of a and b equals that of b and a mod b; repeat until the remainder is 0.",
+  "complexity": {
+    "time": {
+      "best": "O(1)",
+      "average": "O(log min(a, b))",
+      "worst": "O(log min(a, b))"
+    },
+    "space": "O(1)"
+  },
+  "capabilities": [
+    "general"
+  ],
+  "implementations": {
+    "python": {
+      "file": "solution.py",
+      "expectedOutput": "6\n",
+      "views": []
+    },
+    "c": {
+      "file": "solution.c",
+      "expectedOutput": "6\n",
+      "views": []
+    },
+    "cpp": {
+      "file": "solution.cpp",
+      "expectedOutput": "6\n",
+      "views": []
+    }
+  }
+}

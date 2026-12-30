@@ -17,7 +17,7 @@ import time
 import uuid
 from typing import Callable
 
-from ..config import Settings
+from ..config import EXECUTABLE_SCRATCH, Settings
 from .base import Availability, Job, SandboxOutcome
 
 # Exit code Docker reports when the container was killed with SIGKILL, which is
@@ -61,26 +61,31 @@ class DockerSandbox:
         self._settings = settings
         self._run = run_command or subprocess.run
         self._probe_ttl = probe_ttl_seconds
-        self._cached: tuple[float, Availability] | None = None
+        self._cached: dict[str, tuple[float, Availability]] = {}
 
     # ----------------------------------------------------------- availability
 
     def availability(self) -> Availability:
-        """Whether Docker and the sandbox image are both usable.
+        """Whether Docker and the Python sandbox image are both usable."""
+        return self.language_availability("python")
+
+    def language_availability(self, language: str) -> Availability:
+        """Whether Docker and one language's sandbox image are both usable.
 
         Cached briefly so that polling /api/health does not start a Docker client
         process per request, while still noticing within seconds when Docker is
-        started or stopped.
+        started or stopped, or an image is built.
         """
         now = time.monotonic()
-        if self._cached and now - self._cached[0] < self._probe_ttl:
-            return self._cached[1]
-        result = self._probe()
-        self._cached = (now, result)
+        cached = self._cached.get(language)
+        if cached and now - cached[0] < self._probe_ttl:
+            return cached[1]
+        result = self._probe(language)
+        self._cached[language] = (now, result)
         return result
 
-    def _probe(self) -> Availability:
-        image = self._settings.sandbox_image
+    def _probe(self, language: str = "python") -> Availability:
+        image = self._settings.image_for(language)
         try:
             daemon = self._run(
                 [self._settings.docker_binary, "version", "--format", "{{.Server.Version}}"],
@@ -111,7 +116,7 @@ class DockerSandbox:
             return Availability(
                 False, "docker",
                 f"The sandbox image {image} has not been built. Run: "
-                f"docker build -f backend/Dockerfile.sandbox -t {image} .",
+                f"{self._settings.build_command(language)}",
             )
 
         version = (daemon.stdout or "").strip() or "unknown"
@@ -121,6 +126,11 @@ class DockerSandbox:
 
     def _command(self, job: Job, container_name: str) -> list[str]:
         """The full docker run command. Separated out so tests can inspect it."""
+        # Only C++ gets an executable scratch area, for its compiled program.
+        # It is in memory, as small as /tmp, and nosuid: nothing in it can gain
+        # privileges, and nothing written anywhere else can be executed.
+        scratch = EXECUTABLE_SCRATCH.get(job.language)
+        extra = ["--tmpfs", scratch] if scratch else []
         return [
             self._settings.docker_binary, "run",
             "--rm",
@@ -131,6 +141,7 @@ class DockerSandbox:
             # The image is immutable; only an explicit small tmpfs is writable.
             "--read-only",
             "--tmpfs", "/tmp:rw,noexec,nosuid,nodev,size=16m",
+            *extra,
             "--cap-drop", "ALL",
             "--security-opt", "no-new-privileges",
             "--user", "65534:65534",
@@ -142,11 +153,11 @@ class DockerSandbox:
             "--ulimit", f"nofile={job.open_files}:{job.open_files}",
             "--ulimit", f"fsize={job.write_bytes}:{job.write_bytes}",
             "--ulimit", "core=0:0",
-            self._settings.sandbox_image,
+            self._settings.image_for(job.language),
         ]
 
     def run(self, job: Job) -> SandboxOutcome:
-        availability = self.availability()
+        availability = self.language_availability(job.language)
         if not availability.available:
             return SandboxOutcome(kind="unavailable", detail=availability.detail)
 
@@ -209,7 +220,7 @@ class DockerSandbox:
                     "The sandbox ran without required limits ("
                     + ", ".join(missing)
                     + "), so its result was discarded. Rebuild the sandbox image: "
-                    f"docker build -f backend/Dockerfile.sandbox -t {self._settings.sandbox_image} ."
+                    + self._settings.build_command(job.language)
                 ),
             )
 

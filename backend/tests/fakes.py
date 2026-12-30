@@ -17,9 +17,16 @@ class FakeSandbox:
     detail: str = "fake"
     raises: Exception | None = None
     jobs: list[Job] = field(default_factory=list)
+    # Languages whose image is missing, with the reason the real sandbox gives.
+    unavailable_languages: dict[str, str] = field(default_factory=dict)
 
     def availability(self) -> Availability:
         return Availability(self.available, "fake", self.detail)
+
+    def language_availability(self, language: str) -> Availability:
+        if language in self.unavailable_languages:
+            return Availability(False, "fake", self.unavailable_languages[language])
+        return self.availability()
 
     def run(self, job: Job) -> SandboxOutcome:
         self.jobs.append(job)

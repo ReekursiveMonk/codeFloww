@@ -1,0 +1,44 @@
+{
+  "id": "bucket-sort",
+  "name": "Bucket sort",
+  "category": "Sorting",
+  "topics": [
+    "sorting",
+    "distribution sort",
+    "buckets"
+  ],
+  "dataStructures": [
+    "array",
+    "buckets"
+  ],
+  "related": [
+    "counting-sort",
+    "radix-sort",
+    "insertion-sort"
+  ],
+  "aliases": [
+    "bin sort"
+  ],
+  "difficulty": "intermediate",
+  "description": "Spreads values into buckets by range, sorts each bucket, then joins the buckets back in order.",
+  "complexity": {
+    "time": {
+      "best": "O(n + k)",
+      "average": "O(n + k)",
+      "worst": "O(n²)"
+    },
+    "space": "O(n + k)"
+  },
+  "capabilities": [
+    "array"
+  ],
+  "implementations": {
+    "python": {
+      "file": "solution.py",
+      "expectedOutput": "[0.12, 0.25, 0.32, 0.42, 0.73, 0.94]\n",
+      "views": [
+        "sorting"
+      ]
+    }
+  }
+}

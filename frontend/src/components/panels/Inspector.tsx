@@ -11,7 +11,7 @@ const STATUS_TEXT: Record<VariableView['status'], string> = {
   unchanged: '',
 };
 
-export const Inspector = memo(function Inspector({ trace, index }: { trace: Trace; index: number }) {
+export const Inspector = memo(function Inspector({ trace, index, withOutput = true }: { trace: Trace; index: number; withOutput?: boolean }) {
   const step = trace.steps[index];
   const previous = trace.steps[index - 1];
   const scope = scopeAt(trace, index);
@@ -57,6 +57,17 @@ export const Inspector = memo(function Inspector({ trace, index }: { trace: Trac
                           {v.previous !== undefined && <>, was <code>{v.previous}</code></>}
                         </span>
                       )}
+                      {v.fields && (
+                        <ul className="object-fields" aria-label={`Fields of ${v.name}`}>
+                          {v.fields.length === 0 && <li className="muted">No fields set.</li>}
+                          {v.fields.map((f) => (
+                            <li key={f.name} className={f.changed ? 'is-changed' : undefined}>
+                              <code>.{f.name}</code> <code>{f.display}</code>
+                              {f.changed && <span className="status-tag">changed</span>}
+                            </li>
+                          ))}
+                        </ul>
+                      )}
                     </dd>
                   </div>
                 ))}
@@ -72,10 +83,10 @@ export const Inspector = memo(function Inspector({ trace, index }: { trace: Trac
         ))}
       </section>
 
-      <section className="panel" aria-labelledby="output-title">
+      {withOutput && <section className="panel" aria-labelledby="output-title">
         <h2 id="output-title">Output</h2>
         {step.stdout ? <pre className="output">{step.stdout}</pre> : <p className="muted">Nothing printed yet.</p>}
-      </section>
+      </section>}
 
       <div className="panel panel-section">
         <Section

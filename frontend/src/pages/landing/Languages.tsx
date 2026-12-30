@@ -11,10 +11,10 @@ function partOf(sample: LanguageSample, line: number): 'loop' | 'compare' | 'swa
 }
 
 /**
- * Chapter 5. The same bubble sort in Python, JavaScript, Java and C++, with
+ * Chapter 5. The same bubble sort in Python, JavaScript, Java, C and C++, with
  * the loops, the comparison and the swap marked in each so the shared idea is
- * easy to see. Python is the program CodeFlow runs; the other three are shown
- * as code only, and say so on the tab, the panel and the action.
+ * easy to see. Python is the recorded program of the story; the others run in
+ * their own sandboxes, which are set up separately, and the page says so.
  */
 export function Languages() {
   const [selected, setSelected] = useState(0);
@@ -36,7 +36,7 @@ export function Languages() {
 
   return (
     <section id="languages" className="chapter languages" aria-labelledby="languages-title">
-      <h2 id="languages-title" tabIndex={-1} className="display-2 chapter-title">The same idea, four ways to write it.</h2>
+      <h2 id="languages-title" tabIndex={-1} className="display-2 chapter-title">The same idea, five ways to write it.</h2>
       <p className="lede chapter-lede">
         Bubble sort compares neighbours and swaps them until the list is in order. The loops, the comparison and the
         swap are marked in every language, so you can see how each one says the same thing.
@@ -56,12 +56,12 @@ export function Languages() {
               onClick={() => setSelected(k)}
             >
               {item.name}
-              <span className={`lang-tab-status${item.runs ? ' is-runs' : ''}`}>{item.runs ? 'Runs here' : 'Code only'}</span>
+              <span className={`lang-tab-status${item.bundled ? ' is-runs' : ''}`}>{item.bundled ? 'Recorded example' : 'Runs in its sandbox'}</span>
             </button>
           ))}
         </div>
         <div className="lang-panel" role="tabpanel" id="lang-panel" aria-labelledby={`lang-tab-${sample.id}`}>
-          <div className="lang-code-wrap">
+          <div className="lang-code-wrap ink">
             <div className="lang-file">
               <span className="story-file">{sample.file}</span>
               <ul className="lang-legend" aria-label="Marked lines">
@@ -82,17 +82,17 @@ export function Languages() {
             </ol>
           </div>
           <div className="lang-side">
-            {sample.runs ? (
+            {sample.bundled ? (
               <p className="lang-status is-runs"><strong>Runs in CodeFlow.</strong> This is the exact program the story has been running. Step through it yourself.</p>
             ) : (
-              <p className="lang-status is-display"><strong>Display only.</strong> CodeFlow cannot run {sample.name} yet, so there is no recording to step through. The code is here to compare.</p>
+              <p className="lang-status is-display"><strong>Runs in its own sandbox.</strong> Build the {sample.name} sandbox once, then write, run and step through {sample.name} like Python.</p>
             )}
             <h3>What to notice</h3>
             <ul className="lang-notes">{sample.notes.map((note) => <li key={note}>{note}</li>)}</ul>
             <p className="lang-prints">Prints <code>{sample.prints}</code></p>
-            {sample.runs
+            {sample.bundled
               ? <a className="button button-primary" href={WORKSPACE_LINK}>Step through the Python version</a>
-              : <p className="lang-cannot">Cannot run yet</p>}
+              : <a className="button" href="#/playground">Write your own code</a>}
           </div>
         </div>
       </div>

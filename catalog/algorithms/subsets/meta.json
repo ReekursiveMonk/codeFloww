@@ -1,0 +1,39 @@
+{
+  "id": "subsets",
+  "name": "All subsets (power set)",
+  "category": "Recursion & Backtracking",
+  "topics": [
+    "backtracking",
+    "combinatorics",
+    "include or exclude"
+  ],
+  "dataStructures": [
+    "array"
+  ],
+  "related": [
+    "permutations"
+  ],
+  "aliases": [
+    "power set"
+  ],
+  "difficulty": "intermediate",
+  "description": "For each item, explores both choices, leaving it out and taking it, which reaches every subset exactly once.",
+  "complexity": {
+    "time": {
+      "best": "O(2ⁿ·n)",
+      "average": "O(2ⁿ·n)",
+      "worst": "O(2ⁿ·n)"
+    },
+    "space": "O(n)"
+  },
+  "capabilities": [
+    "call-stack"
+  ],
+  "implementations": {
+    "python": {
+      "file": "solution.py",
+      "expectedOutput": "['', 'c', 'b', 'bc', 'a', 'ac', 'ab', 'abc']\n",
+      "views": []
+    }
+  }
+}

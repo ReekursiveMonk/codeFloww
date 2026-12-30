@@ -1,0 +1,37 @@
+{
+  "id": "divide-and-conquer-max",
+  "name": "Maximum by divide and conquer",
+  "category": "Greedy & Other Techniques",
+  "topics": [
+    "divide and conquer",
+    "recursion"
+  ],
+  "dataStructures": [
+    "array"
+  ],
+  "related": [
+    "merge-sort",
+    "binary-search"
+  ],
+  "aliases": [],
+  "difficulty": "beginner",
+  "description": "Splits the list in two, finds the largest value of each half recursively, and keeps the larger of the two.",
+  "complexity": {
+    "time": {
+      "best": "O(n)",
+      "average": "O(n)",
+      "worst": "O(n)"
+    },
+    "space": "O(log n)"
+  },
+  "capabilities": [
+    "call-stack"
+  ],
+  "implementations": {
+    "python": {
+      "file": "solution.py",
+      "expectedOutput": "9\n",
+      "views": []
+    }
+  }
+}

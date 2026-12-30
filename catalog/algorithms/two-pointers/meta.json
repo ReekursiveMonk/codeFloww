@@ -1,0 +1,44 @@
+{
+  "id": "two-pointers",
+  "name": "Two pointers (pair with sum)",
+  "category": "Greedy & Other Techniques",
+  "topics": [
+    "two pointers",
+    "sorted array"
+  ],
+  "dataStructures": [
+    "array"
+  ],
+  "related": [
+    "two-sum-hash",
+    "binary-search"
+  ],
+  "aliases": [
+    "pair sum"
+  ],
+  "difficulty": "beginner",
+  "description": "Starts one pointer at each end of a sorted list and moves the left one up when the sum is too small, the right one down when too large.",
+  "complexity": {
+    "time": {
+      "best": "O(1)",
+      "average": "O(n)",
+      "worst": "O(n)"
+    },
+    "space": "O(1)"
+  },
+  "capabilities": [
+    "array"
+  ],
+  "implementations": {
+    "python": {
+      "file": "solution.py",
+      "expectedOutput": "(4, 6)\n",
+      "views": []
+    },
+    "cpp": {
+      "file": "solution.cpp",
+      "expectedOutput": "4 6\n",
+      "views": []
+    }
+  }
+}

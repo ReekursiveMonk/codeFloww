@@ -1,0 +1,74 @@
+{
+  "id": "binary-search",
+  "name": "Binary search",
+  "category": "Searching",
+  "topics": [
+    "searching",
+    "divide and conquer",
+    "sorted array",
+    "halving"
+  ],
+  "dataStructures": [
+    "array"
+  ],
+  "related": [
+    "linear-search",
+    "exponential-search",
+    "interpolation-search"
+  ],
+  "aliases": [
+    "half-interval search",
+    "bisection"
+  ],
+  "difficulty": "beginner",
+  "description": "Looks at the middle of a sorted list and throws away the half that cannot contain the value, until it is found or nothing is left.",
+  "complexity": {
+    "time": {
+      "best": "O(1)",
+      "average": "O(log n)",
+      "worst": "O(log n)"
+    },
+    "space": "O(1)"
+  },
+  "capabilities": [
+    "array"
+  ],
+  "implementations": {
+    "python": {
+      "file": "solution.py",
+      "expectedOutput": "5\n",
+      "views": [
+        "sorting"
+      ]
+    },
+    "javascript": {
+      "file": "solution.js",
+      "expectedOutput": "5\n",
+      "views": [
+        "sorting"
+      ]
+    },
+    "java": {
+      "file": "Main.java",
+      "expectedOutput": "5\n",
+      "views": [
+        "sorting"
+      ]
+    },
+    "c": {
+      "file": "solution.c",
+      "expectedOutput": "5\n",
+      "views": [
+        "sorting"
+      ]
+    },
+    "cpp": {
+      "file": "solution.cpp",
+      "expectedOutput": "5\n",
+      "views": [
+        "sorting"
+      ]
+    }
+  },
+  "sample": "binary-search"
+}

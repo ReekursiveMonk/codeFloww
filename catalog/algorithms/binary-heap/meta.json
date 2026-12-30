@@ -1,0 +1,43 @@
+{
+  "id": "binary-heap",
+  "name": "Binary heap (min-heap)",
+  "category": "Trees",
+  "topics": [
+    "heap",
+    "priority queue",
+    "sift up",
+    "sift down"
+  ],
+  "dataStructures": [
+    "heap",
+    "array"
+  ],
+  "related": [
+    "heap-sort",
+    "dijkstra"
+  ],
+  "aliases": [
+    "priority queue",
+    "min-heap"
+  ],
+  "difficulty": "intermediate",
+  "description": "Stores a complete binary tree in a list so the smallest value is always first; pushing sifts a value up and popping sifts the last value down.",
+  "complexity": {
+    "time": {
+      "best": "O(1) peek",
+      "average": "O(log n) push/pop",
+      "worst": "O(log n) push/pop"
+    },
+    "space": "O(n)"
+  },
+  "capabilities": [
+    "array"
+  ],
+  "implementations": {
+    "python": {
+      "file": "solution.py",
+      "expectedOutput": "[1, 3, 8, 5]\n",
+      "views": []
+    }
+  }
+}

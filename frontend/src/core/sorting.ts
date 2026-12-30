@@ -2,7 +2,7 @@ import type { Step, SubscriptInfo, Trace, Value } from '../../../shared/trace';
 import { lookup, type ViewHints } from './arrays';
 import { allDecisions } from './controlFlow';
 import { changesAt, lineThatRan } from './diff';
-import { formatValue, intValue } from './format';
+import { boolText, formatValue, intValue } from './format';
 import { activeLoops } from './loops';
 
 /**
@@ -58,6 +58,8 @@ export interface SortView {
   justCompared: Comparison | null;
   /** Shown after a False result, only when the recording confirms it. */
   afterFalse: string | null;
+  /** How the program's language writes true and false. */
+  bools: [string, string];
   /** Two positions that exchanged values in the line that just ran. */
   swapped: { positions: [number, number]; values: [string, string] } | null;
   /** A value copied one place along by the line that just ran. */
@@ -113,7 +115,7 @@ interface Analysis {
 
 function itemsOf(step: Step | undefined, objectId: number): Value[] | null {
   const object = step?.heap[String(objectId)];
-  return object && object.type !== 'dict' ? object.items : null;
+  return object && 'items' in object ? object.items : null;
 }
 
 /**
@@ -389,6 +391,7 @@ export function sortView(trace: Trace, index: number, objectId: number, hints: V
     lastComparison: visible[visible.length - 1] ?? null,
     justCompared,
     afterFalse,
+    bools: [boolText(trace.language, true), boolText(trace.language, false)],
     swapped: move?.kind === 'swap' ? {
       positions: move.positions,
       values: [formatValue(items[move.positions[0]], step.heap), formatValue(items[move.positions[1]], step.heap)],

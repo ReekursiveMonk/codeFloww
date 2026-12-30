@@ -1,0 +1,42 @@
+{
+  "id": "lcs",
+  "name": "Longest common subsequence",
+  "category": "Dynamic Programming",
+  "topics": [
+    "dynamic programming",
+    "strings",
+    "subsequence"
+  ],
+  "dataStructures": [
+    "2D table"
+  ],
+  "related": [
+    "edit-distance",
+    "lis"
+  ],
+  "aliases": [
+    "LCS"
+  ],
+  "difficulty": "intermediate",
+  "description": "table[i][j] is the length of the longest subsequence the first i letters of one word share with the first j of the other.",
+  "complexity": {
+    "time": {
+      "best": "O(m·n)",
+      "average": "O(m·n)",
+      "worst": "O(m·n)"
+    },
+    "space": "O(m·n)"
+  },
+  "capabilities": [
+    "table"
+  ],
+  "implementations": {
+    "python": {
+      "file": "solution.py",
+      "expectedOutput": "3\n",
+      "views": [
+        "table"
+      ]
+    }
+  }
+}

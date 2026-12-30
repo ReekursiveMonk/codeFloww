@@ -1,0 +1,41 @@
+{
+  "id": "segment-tree",
+  "name": "Segment tree (range sum)",
+  "category": "Trees",
+  "topics": [
+    "range query",
+    "segment tree",
+    "prefix sums"
+  ],
+  "dataStructures": [
+    "segment tree",
+    "array"
+  ],
+  "related": [
+    "binary-heap"
+  ],
+  "aliases": [],
+  "difficulty": "advanced",
+  "description": "Keeps the sum of every range a binary split produces, in an array, so a range sum or a point update touches only O(log n) entries.",
+  "complexity": {
+    "time": {
+      "best": "O(log n) query",
+      "average": "O(log n) query",
+      "worst": "O(log n) query"
+    },
+    "space": "O(n)"
+  },
+  "capabilities": [
+    "array",
+    "table"
+  ],
+  "implementations": {
+    "python": {
+      "file": "solution.py",
+      "expectedOutput": "6\n",
+      "views": [
+        "table"
+      ]
+    }
+  }
+}

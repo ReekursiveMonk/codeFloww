@@ -2,7 +2,10 @@
 fastapi>=0.115,<1.0
 uvicorn[standard]>=0.30,<1.0
 pydantic>=2.7,<3.0
+groq>=1.0,<2.0          # Learn with AI; used only when GROQ_API_KEY is set
+python-dotenv>=1.0       # reads backend/.env (uvicorn[standard] brings it too)
 
 # Tests
 pytest>=8.0
-httpx>=0.27          # required by fastapi.testclient
+httpx2>=2.0,<3.0     # required by fastapi.testclient (Starlette 1.x)
+httpx>=0.27          # mocked Groq responses in tests/test_groq.py; the Groq SDK uses it too

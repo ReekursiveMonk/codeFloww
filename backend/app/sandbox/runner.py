@@ -172,8 +172,12 @@ def execute(job: dict) -> dict:
         return answer("memory_limit",
                        error={"type": "MemoryError", "message": "The program ran out of memory.", "line": None})
     except BaseException as exc:  # the runner must always answer
+        # This can be the program's own exception (one derived directly from
+        # BaseException escapes the recorder), so it is described without
+        # running its __str__ or __repr__.
         return answer("runner_error", error={
-            "type": type(exc).__name__, "message": str(exc)[:500], "line": None,
+            "type": recorder.exception_type_name(exc),
+            "message": recorder.exception_message(exc)[:500], "line": None,
         })
     finally:
         _disarm_wall_clock()
@@ -227,9 +231,12 @@ def main() -> int:
             raise ValueError("job is not an object")
         payload = execute(job)
     except BaseException as exc:
-        sys.stderr.write(traceback.format_exc()[-2000:])
+        # format_exc() would call str() on the exception, which may be the
+        # program's own; the frames alone are enough to debug the runner.
+        name = recorder.exception_type_name(exc)
+        sys.stderr.write((name + "\n" + "".join(traceback.format_tb(exc.__traceback__)))[-2000:])
         payload = _result("runner_error", error={
-            "type": type(exc).__name__, "message": str(exc)[:500], "line": None})
+            "type": name, "message": recorder.exception_message(exc)[:500], "line": None})
 
     try:
         os.write(result_fd, json.dumps(payload).encode("utf-8"))

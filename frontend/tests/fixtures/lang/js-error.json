@@ -1,0 +1,517 @@
+{
+ "version": 1,
+ "language": "javascript",
+ "runtime": "Node.js v22.23.5",
+ "source": "const items = [1, 2];\nlet total = 0;\nfor (const item of items) {\n  total += item;\n}\nconst missing = null;\nconsole.log(missing.length);\n",
+ "status": "error",
+ "structure": {
+  "loops": [
+   {
+    "kind": "for",
+    "line": 3,
+    "bodyStart": 4,
+    "endLine": 4,
+    "header": "for (const item of items)"
+   }
+  ],
+  "branches": [],
+  "subscripts": []
+ },
+ "steps": [
+  {
+   "event": "line",
+   "line": 1,
+   "frames": [
+    {
+     "id": 1,
+     "name": "<module>",
+     "line": 1,
+     "locals": []
+    }
+   ],
+   "heap": {},
+   "stdout": ""
+  },
+  {
+   "event": "line",
+   "line": 2,
+   "frames": [
+    {
+     "id": 1,
+     "name": "<module>",
+     "line": 2,
+     "locals": [
+      {
+       "name": "items",
+       "value": {
+        "k": "ref",
+        "id": 1
+       }
+      }
+     ]
+    }
+   ],
+   "heap": {
+    "1": {
+     "type": "list",
+     "items": [
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "1",
+       "label": "number"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "2",
+       "label": "number"
+      }
+     ],
+     "label": "Array"
+    }
+   },
+   "stdout": ""
+  },
+  {
+   "event": "line",
+   "line": 3,
+   "frames": [
+    {
+     "id": 1,
+     "name": "<module>",
+     "line": 3,
+     "locals": [
+      {
+       "name": "items",
+       "value": {
+        "k": "ref",
+        "id": 1
+       }
+      },
+      {
+       "name": "total",
+       "value": {
+        "k": "prim",
+        "t": "int",
+        "v": "0",
+        "label": "number"
+       }
+      }
+     ]
+    }
+   ],
+   "heap": {
+    "1": {
+     "type": "list",
+     "items": [
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "1",
+       "label": "number"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "2",
+       "label": "number"
+      }
+     ],
+     "label": "Array"
+    }
+   },
+   "stdout": ""
+  },
+  {
+   "event": "line",
+   "line": 4,
+   "frames": [
+    {
+     "id": 1,
+     "name": "<module>",
+     "line": 4,
+     "locals": [
+      {
+       "name": "items",
+       "value": {
+        "k": "ref",
+        "id": 1
+       }
+      },
+      {
+       "name": "total",
+       "value": {
+        "k": "prim",
+        "t": "int",
+        "v": "0",
+        "label": "number"
+       }
+      },
+      {
+       "name": "item",
+       "value": {
+        "k": "prim",
+        "t": "int",
+        "v": "1",
+        "label": "number"
+       }
+      }
+     ]
+    }
+   ],
+   "heap": {
+    "1": {
+     "type": "list",
+     "items": [
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "1",
+       "label": "number"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "2",
+       "label": "number"
+      }
+     ],
+     "label": "Array"
+    }
+   },
+   "stdout": ""
+  },
+  {
+   "event": "line",
+   "line": 3,
+   "frames": [
+    {
+     "id": 1,
+     "name": "<module>",
+     "line": 3,
+     "locals": [
+      {
+       "name": "items",
+       "value": {
+        "k": "ref",
+        "id": 1
+       }
+      },
+      {
+       "name": "total",
+       "value": {
+        "k": "prim",
+        "t": "int",
+        "v": "1",
+        "label": "number"
+       }
+      }
+     ]
+    }
+   ],
+   "heap": {
+    "1": {
+     "type": "list",
+     "items": [
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "1",
+       "label": "number"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "2",
+       "label": "number"
+      }
+     ],
+     "label": "Array"
+    }
+   },
+   "stdout": ""
+  },
+  {
+   "event": "line",
+   "line": 4,
+   "frames": [
+    {
+     "id": 1,
+     "name": "<module>",
+     "line": 4,
+     "locals": [
+      {
+       "name": "items",
+       "value": {
+        "k": "ref",
+        "id": 1
+       }
+      },
+      {
+       "name": "total",
+       "value": {
+        "k": "prim",
+        "t": "int",
+        "v": "1",
+        "label": "number"
+       }
+      },
+      {
+       "name": "item",
+       "value": {
+        "k": "prim",
+        "t": "int",
+        "v": "2",
+        "label": "number"
+       }
+      }
+     ]
+    }
+   ],
+   "heap": {
+    "1": {
+     "type": "list",
+     "items": [
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "1",
+       "label": "number"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "2",
+       "label": "number"
+      }
+     ],
+     "label": "Array"
+    }
+   },
+   "stdout": ""
+  },
+  {
+   "event": "line",
+   "line": 3,
+   "frames": [
+    {
+     "id": 1,
+     "name": "<module>",
+     "line": 3,
+     "locals": [
+      {
+       "name": "items",
+       "value": {
+        "k": "ref",
+        "id": 1
+       }
+      },
+      {
+       "name": "total",
+       "value": {
+        "k": "prim",
+        "t": "int",
+        "v": "3",
+        "label": "number"
+       }
+      }
+     ]
+    }
+   ],
+   "heap": {
+    "1": {
+     "type": "list",
+     "items": [
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "1",
+       "label": "number"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "2",
+       "label": "number"
+      }
+     ],
+     "label": "Array"
+    }
+   },
+   "stdout": ""
+  },
+  {
+   "event": "line",
+   "line": 6,
+   "frames": [
+    {
+     "id": 1,
+     "name": "<module>",
+     "line": 6,
+     "locals": [
+      {
+       "name": "items",
+       "value": {
+        "k": "ref",
+        "id": 1
+       }
+      },
+      {
+       "name": "total",
+       "value": {
+        "k": "prim",
+        "t": "int",
+        "v": "3",
+        "label": "number"
+       }
+      }
+     ]
+    }
+   ],
+   "heap": {
+    "1": {
+     "type": "list",
+     "items": [
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "1",
+       "label": "number"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "2",
+       "label": "number"
+      }
+     ],
+     "label": "Array"
+    }
+   },
+   "stdout": ""
+  },
+  {
+   "event": "line",
+   "line": 7,
+   "frames": [
+    {
+     "id": 1,
+     "name": "<module>",
+     "line": 7,
+     "locals": [
+      {
+       "name": "items",
+       "value": {
+        "k": "ref",
+        "id": 1
+       }
+      },
+      {
+       "name": "total",
+       "value": {
+        "k": "prim",
+        "t": "int",
+        "v": "3",
+        "label": "number"
+       }
+      },
+      {
+       "name": "missing",
+       "value": {
+        "k": "prim",
+        "t": "NoneType",
+        "v": "null",
+        "label": "null"
+       }
+      }
+     ]
+    }
+   ],
+   "heap": {
+    "1": {
+     "type": "list",
+     "items": [
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "1",
+       "label": "number"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "2",
+       "label": "number"
+      }
+     ],
+     "label": "Array"
+    }
+   },
+   "stdout": ""
+  },
+  {
+   "event": "exception",
+   "line": 7,
+   "frames": [
+    {
+     "id": 1,
+     "name": "<module>",
+     "line": 7,
+     "locals": [
+      {
+       "name": "items",
+       "value": {
+        "k": "ref",
+        "id": 1
+       }
+      },
+      {
+       "name": "total",
+       "value": {
+        "k": "prim",
+        "t": "int",
+        "v": "3",
+        "label": "number"
+       }
+      },
+      {
+       "name": "missing",
+       "value": {
+        "k": "prim",
+        "t": "NoneType",
+        "v": "null",
+        "label": "null"
+       }
+      }
+     ]
+    }
+   ],
+   "heap": {
+    "1": {
+     "type": "list",
+     "items": [
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "1",
+       "label": "number"
+      },
+      {
+       "k": "prim",
+       "t": "int",
+       "v": "2",
+       "label": "number"
+      }
+     ],
+     "label": "Array"
+    }
+   },
+   "stdout": "",
+   "error": {
+    "type": "TypeError",
+    "message": "Cannot read properties of null (reading 'length')"
+   }
+  }
+ ]
+}

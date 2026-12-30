@@ -1,0 +1,69 @@
+{
+  "id": "fibonacci",
+  "name": "Fibonacci (recursive)",
+  "category": "Recursion & Backtracking",
+  "topics": [
+    "recursion",
+    "tree recursion",
+    "overlapping subproblems"
+  ],
+  "dataStructures": [],
+  "related": [
+    "fibonacci-memo",
+    "factorial"
+  ],
+  "aliases": [
+    "Fibonacci numbers"
+  ],
+  "difficulty": "beginner",
+  "description": "fib(n) = fib(n − 1) + fib(n − 2); written directly, the calls branch into a tree that recomputes the same values many times.",
+  "complexity": {
+    "time": {
+      "best": "O(φⁿ)",
+      "average": "O(φⁿ)",
+      "worst": "O(φⁿ)"
+    },
+    "space": "O(n)"
+  },
+  "capabilities": [
+    "call-stack"
+  ],
+  "implementations": {
+    "python": {
+      "file": "solution.py",
+      "expectedOutput": "5\n",
+      "views": [
+        "fibonacci"
+      ]
+    },
+    "javascript": {
+      "file": "solution.js",
+      "expectedOutput": "5\n",
+      "views": [
+        "fibonacci"
+      ]
+    },
+    "java": {
+      "file": "Main.java",
+      "expectedOutput": "5\n",
+      "views": [
+        "fibonacci"
+      ]
+    },
+    "c": {
+      "file": "solution.c",
+      "expectedOutput": "13\n",
+      "views": [
+        "fibonacci"
+      ]
+    },
+    "cpp": {
+      "file": "solution.cpp",
+      "expectedOutput": "5\n",
+      "views": [
+        "fibonacci"
+      ]
+    }
+  },
+  "sample": "fibonacci"
+}

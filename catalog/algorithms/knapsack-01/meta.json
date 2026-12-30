@@ -1,0 +1,63 @@
+{
+  "id": "knapsack-01",
+  "name": "0/1 knapsack",
+  "category": "Dynamic Programming",
+  "topics": [
+    "dynamic programming",
+    "optimisation",
+    "subset selection"
+  ],
+  "dataStructures": [
+    "2D table"
+  ],
+  "related": [
+    "coin-change",
+    "subsets"
+  ],
+  "aliases": [
+    "knapsack"
+  ],
+  "difficulty": "intermediate",
+  "description": "table[i][w] is the best value using the first i items within weight w: either skip item i, or take it if it fits.",
+  "complexity": {
+    "time": {
+      "best": "O(n·W)",
+      "average": "O(n·W)",
+      "worst": "O(n·W)"
+    },
+    "space": "O(n·W)"
+  },
+  "capabilities": [
+    "table"
+  ],
+  "implementations": {
+    "python": {
+      "file": "solution.py",
+      "expectedOutput": "35\n",
+      "views": [
+        "table"
+      ]
+    },
+    "java": {
+      "file": "Main.java",
+      "expectedOutput": "35\n",
+      "views": [
+        "table"
+      ]
+    },
+    "c": {
+      "file": "solution.c",
+      "expectedOutput": "45\n",
+      "views": [
+        "table"
+      ]
+    },
+    "cpp": {
+      "file": "solution.cpp",
+      "expectedOutput": "35\n",
+      "views": [
+        "table"
+      ]
+    }
+  }
+}
